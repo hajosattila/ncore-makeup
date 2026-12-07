@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.6
+// @version      0.6.7
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Victoare
 // @match        https://ncore.pro/torrents.php*
@@ -356,7 +356,7 @@
       <form>
         <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
         <textarea id="makeup-blocklist" rows="4"></textarea>
-        <button type="submit">Mentés</button>
+        <button type="submit" class="makeup-button">Mentés</button>
       </form>
     </div>
   `).insertBefore($headings);
@@ -425,34 +425,36 @@
       }
     }
 
-    let hiddenCount = 0;
+    let hiddenGroups = 0;
     let visibleRows = 0;
     for (const group of groups) {
       const hideGroup = ids.has(group.imdbId);
       let visible = false;
+      let hasHiddenEntry = false;
       let firstCover;
       for (const entry of group.entries) {
         const hidden = hideGroup || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
         entry.element.hidden = hidden;
         if (hidden) {
-          hiddenCount++;
-        } else {
-          const even = visibleRows++ % 2 === 0;
-          entry.rowClasses?.toggle('box_nagy', even);
-          entry.rowClasses?.toggle('box_nagy2', !even);
-          entry.detailClasses?.toggle('torrent_lenyilo2', even);
-          entry.detailClasses?.toggle('torrent_lenyilo', !even);
-          firstCover ||= entry.cover;
-          visible = true;
+          hasHiddenEntry = true;
+          continue;
         }
+        const even = visibleRows++ % 2 === 0;
+        entry.rowClasses?.toggle('box_nagy', even);
+        entry.rowClasses?.toggle('box_nagy2', !even);
+        entry.detailClasses?.toggle('torrent_lenyilo2', even);
+        entry.detailClasses?.toggle('torrent_lenyilo', !even);
+        firstCover ||= entry.cover;
+        visible = true;
       }
+      if (hasHiddenEntry) hiddenGroups++;
       group.element.hidden = !visible;
       if (group.cover) {
         if (firstCover && group.cover.getAttribute('src') !== firstCover) group.cover.src = firstCover;
         group.cover.hidden = !firstCover;
       }
     }
-    $status.text(hiddenCount ? `Elrejtve: ${hiddenCount}` : '');
+    $status.text(hiddenGroups ? `Elrejtve: ${hiddenGroups}` : '');
     $empty.prop('hidden', visibleRows > 0);
   }
 
