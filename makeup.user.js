@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.10
+// @version      0.6.11
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -79,11 +79,12 @@
       box-sizing: border-box;
       width: 100%;
     }
-    .makeup-details .hsz_comment {
+    .makeup-details .makeup-comment {
       display: flow-root;
+      width: auto;
       margin-left: 0;
     }
-    .makeup-details .hsz_comment > .hsz_jobb_felso {
+    .makeup-details .hsz_jobb_felso {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -97,23 +98,27 @@
       padding: 3px 6px;
       text-align: left;
     }
-    .makeup-details .hsz_comment > .hsz_jobb_felso .hsz_jobb_felso_txt {
+    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_txt {
       width: auto;
       min-width: 0;
       margin: 0;
       overflow-wrap: anywhere;
     }
-    .makeup-details .hsz_comment > .hsz_jobb_felso .hsz_jobb_felso_date {
+    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_date {
       margin: 0 0 0 auto;
     }
-    .makeup-details .hsz_comment > .hsz_jobb_felso ~ .hsz_bal,
-    .makeup-details .hsz_comment > .hsz_jobb_felso ~ .hsz_jobb .hsz_jobb_comment {
+    .makeup-details .makeup-comment > .hsz_bal,
+    .makeup-details .hsz_jobb .hsz_jobb_comment {
       margin-top: 0;
     }
-    .makeup-details .hsz_comment > .hsz_jobb_felso ~ .hsz_jobb {
+    .makeup-details .hsz_jobb {
       display: flow-root;
       float: none;
       width: auto;
+    }
+    .makeup-details #ncoreKoszonetAjax,
+    .makeup-details .torrent_leiras[hidden] {
+      display: none !important;
     }
     .makeup-list .makeup-browser:not(.makeup-has-covers) {
       --makeup-cover: 0px;
@@ -344,17 +349,41 @@
   if (isDetails) {
     const otherVersions = document.getElementById('otherlist');
     if (otherVersions) {
-      const detailsBox = otherVersions.closest('.torrent_reszletek');
-      if (detailsBox) detailsBox.after(otherVersions);
+      placeOtherVersions(otherVersions);
       const showOtherTitles = () => otherVersions.querySelectorAll('.box_txt_ownfree ' + detailLink).forEach(showFullTitle);
       showOtherTitles();
       new MutationObserver(showOtherTitles).observe(otherVersions, { childList: true, subtree: true });
     }
-    document.querySelectorAll('.hsz_comment .hsz_jobb_felso').forEach((header) => {
-      const comment = header.closest('.hsz_comment');
-      if (header.parentElement !== comment) comment.prepend(header);
-    });
+    for (const header of document.querySelectorAll('.hsz_jobb_felso')) {
+      const body = header.closest('.hsz_jobb') || header.parentElement.querySelector(':scope > .hsz_jobb');
+      const comment = body?.parentElement;
+      if (comment?.querySelector(':scope > .hsz_bal') && comment.querySelectorAll(':scope > .hsz_jobb').length === 1) {
+        comment.classList.add('makeup-comment');
+        if (header.parentElement !== comment) comment.prepend(header);
+      }
+    }
+    for (const block of document.querySelectorAll('.torrent_leiras')) {
+      if (/^Akik (?:eddig )?megköszönték\b/i.test(block.textContent.trim())) block.hidden = true;
+    }
     return;
+  }
+
+  function placeOtherVersions(otherVersions) {
+    const panel = otherVersions.closest('.fobox_tartalom, .fobox_tartalom_alone, #main_tartalom');
+    if (!panel) return;
+
+    // The site can nest its AJAX target inside a centered box with a fixed width.
+    let anchor = otherVersions;
+    for (let parent = otherVersions.parentElement; parent && parent !== panel; parent = parent.parentElement) {
+      if (parent.clientWidth < panel.clientWidth - 24) anchor = parent;
+    }
+    if (anchor === otherVersions) return;
+
+    // A table's internal elements cannot contain a block as a sibling.
+    while (anchor.parentElement?.matches('table, thead, tbody, tfoot, tr, colgroup')) {
+      anchor = anchor.parentElement;
+    }
+    anchor.after(otherVersions);
   }
 
   function torrentId(link) {
