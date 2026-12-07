@@ -8,6 +8,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 ## Mi változik az oldalon?
 
+- **Egységes szélesség az nCore főbb fülén.** A tartalmi panelek, a felső menü, a felhasználói sáv és a lábléc a Letöltés nézet szélességéhez igazodnak. A széles elrendezés a Főoldalon, a Kéréseknél, a Fórumon, a Wikin és a többi fő menüponton is működik.
 - **Csoportosítás közös borítóval.** Az aktuális torrentlista azonos IMDb-azonosítójú release-ei egy helyen látszanak. A **Más verziók keresése** gombbal további release-eket tölthetsz be az adott tartalomhoz.
 - **Szélesebb Név oszlop a torrentlistában.** A hosszú release-nevek szükség esetén több sorba törnek.
 - **Lenyitható Egyéb verziók lista teljes release-nevekkel.** A torrent adatlapján a **Más verziók** melletti **Mutat** gomb nyitja meg a listát. A táblázat kitölti az adatlap szélességét, így a korábban rövidre vágott hosszú release-nevek is teljes egészükben olvashatók.

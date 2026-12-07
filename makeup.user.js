@@ -1,10 +1,21 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.15
+// @version      0.6.18
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
+// @match        https://ncore.pro/
+// @match        https://ncore.pro/index.php*
+// @match        https://ncore.pro/upload.php*
+// @match        https://ncore.pro/requests.php*
+// @match        https://ncore.pro/recommended.php*
+// @match        https://ncore.pro/forum.php*
+// @match        https://ncore.pro/wiki.php*
+// @match        https://ncore.pro/users.php*
+// @match        https://ncore.pro/helpdesk.php*
+// @match        https://ncore.pro/profile.php*
+// @match        https://ncore.pro/hitnrun.php*
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js
 // @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js
@@ -21,16 +32,21 @@
 (function () {
   'use strict';
 
-  const params = new URLSearchParams(location.search);
-  const isDetails = params.get('action') === 'details';
-  const $list = $('.box_torrent_all').first();
-  const $originalRows = $list.children('.box_torrent');
-  if (!isDetails && !$originalRows.length) return;
+  if (!document.getElementById('main_all')) return;
 
-  const detailLink = 'a[href*="torrents.php?action=details"][title]';
+  const params = new URLSearchParams(location.search);
+  const isTorrents = location.pathname === '/torrents.php';
+  const isDetails = isTorrents && params.get('action') === 'details';
+  const $list = isTorrents ? $('.box_torrent_all').first() : $();
+  const $originalRows = $list.children('.box_torrent');
   const storageKey = 'blocklist';
-  const layoutClass = isDetails ? 'makeup-details' : 'makeup-list';
-  document.body.classList.add(layoutClass);
+  const detailLink = 'a[href*="torrents.php?action=details"][title]';
+
+  document.body.classList.add('makeup-wide');
+  if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
+  if (isDetails) document.body.classList.add('makeup-details');
+  else if ($originalRows.length) document.body.classList.add('makeup-list');
+  else document.body.classList.add('makeup-site-page');
 
   const style = document.createElement('style');
   style.textContent = `
@@ -40,26 +56,232 @@
       --makeup-columns: minmax(0, 1fr) clamp(65px, 8vw, 100px)
                         clamp(55px, 7vw, 88px) repeat(3, clamp(22px, 4vw, 42px));
     }
-    :is(.makeup-list, .makeup-details) :is(#container, #container_in) {
+    .makeup-wide {
+      --makeup-site-width: 1160px;
+      --makeup-site-gutter: 16px;
+    }
+    .makeup-wide :is(#container, #container_in) {
       width: 100%;
       table-layout: fixed;
       background-position: center top;
     }
-    :is(.makeup-list, .makeup-details) :is(#fej_fejlec, #menu_all, #infosav, #footer) {
+    .makeup-wide #fej_fejlec {
       max-width: 100%;
     }
-    :is(.makeup-list, .makeup-details) #main {
+    .makeup-wide #main {
       background-position: center top;
     }
-    :is(.makeup-list, .makeup-details) #main_all {
-      width: calc(100% - 32px);
-      max-width: 1160px;
+    .makeup-wide :is(#main_all, #menu_all, #infosav, #footer) {
+      box-sizing: border-box;
+      width: calc(100% - 2 * var(--makeup-site-gutter));
+      max-width: var(--makeup-site-width);
+      margin-inline: auto;
     }
-    .makeup-list #torrents1, .makeup-list .makeup-browser,
+    .makeup-wide :is(#menu_all, #footer) {
+      display: flex;
+    }
+    .makeup-wide #menu_center {
+      box-sizing: border-box;
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      width: auto;
+      height: auto;
+      min-width: 0;
+    }
+    .makeup-wide #menu_center .menu_text {
+      flex-shrink: 0;
+    }
+    .makeup-wide #infosav {
+      display: flex;
+    }
+    .makeup-wide .infosav_c {
+      display: flex;
+      flex: 1;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .makeup-wide #infosav_adatok {
+      width: auto;
+    }
+    .makeup-wide #infosav_extra {
+      flex-shrink: 0;
+    }
+    .makeup-wide #footer_center {
+      flex: 1;
+      min-width: 0;
+    }
+    .makeup-site-page #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .box_forumtopic_all, .commentbox_all, #profile_top) {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-site-page #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .box_forumtopic_all, .commentbox_all)
+        > :is(.fobox_fej, .fobox_fej_alone, .fobox_fej_t, .fobox_fej_b, .fobox_tartalom_t,
+              .fobox_tartalom, .fobox_tartalom_alone, .fobox_lab, .fobox_lab_minimal,
+              .lista_fej, .lista_fej_t, .lista_fej_b, .lista_lab, .box_forumtopic_all_fej,
+              .forum_fobox_lab, .commentbox_fej, .commentbox_tartalom,
+              .box_alcimek_all, .box_forum_all, .box_keresek_all, .box_toplista_all) {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-helpdesk #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .commentbox_fej, .userbox_fej, .lista_mini_fej) {
+      background-repeat: no-repeat !important;
+      background-size: 100% 100% !important;
+    }
+    .makeup-helpdesk #main_tartalom .commentbox_fej {
+      display: flex;
+      align-items: center;
+      height: auto;
+      min-height: 34px;
+      padding: 4px 15px;
+    }
+    .makeup-site-page {
+      --makeup-request-columns: minmax(0, 1fr) 64px 60px 82px 90px 100px 100px;
+      --makeup-forum-columns: minmax(0, 1fr) 80px 80px clamp(180px, 23vw, 290px);
+    }
+    .makeup-site-page .box_alcimek_all:has(.box_keres_nev),
+    .makeup-site-page .box_torrent_keresek:has(.box_nev_keres) {
+      display: grid;
+      grid-template-columns: 58px var(--makeup-request-columns);
+    }
+    .makeup-site-page .box_alcimek_all:has(.box_forum_tema):not(:has(.box_forum_indito)),
+    .makeup-site-page .box_forum:has(.box_forum_tema_txt) {
+      display: grid;
+      grid-template-columns: 50px var(--makeup-forum-columns);
+    }
+    .makeup-site-page :is(.box_torrent_keresek:has(.box_nev_keres), .box_forum:has(.box_forum_tema_txt)) {
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 41px;
+    }
+    .makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres),
+    .makeup-site-page .box_forum > :is(.box_nagy_forum_right, .box_nagy2_forum_right) {
+      display: grid;
+      grid-column: 2 / -1;
+      grid-row: 1;
+      align-items: center;
+      box-sizing: border-box;
+      min-width: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border-inline-width: 0;
+      transition-property: background-color, border-color;
+    }
+    .makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres) {
+      grid-template-columns: var(--makeup-request-columns);
+    }
+    .makeup-site-page .box_forum > :is(.box_nagy_forum_right, .box_nagy2_forum_right) {
+      grid-template-columns: var(--makeup-forum-columns);
+    }
+    .makeup-site-page .box_torrent_keresek:has(.box_nev_keres) > .box_alap_img,
+    .makeup-site-page .box_forum:has(.box_forum_tema_txt) > :is(.box_nagy_forum_left, .box_nagy2_forum_left) {
+      position: static;
+      grid-column: 1;
+      grid-row: 1;
+      box-sizing: border-box;
+      width: auto;
+      margin: 0;
+    }
+    .makeup-site-page .box_torrent_keresek:has(.box_nev_keres) > .box_alap_img {
+      align-self: center;
+      height: auto;
+      text-align: center;
+    }
+    .makeup-site-page :is(.box_nev_keres, .box_kerve_keres, .box_pont_keres, .box_teljesitve_keres,
+        .box_feltolto_keres, .box_ideje_keres, .box_kerte_keres, .box_forum_tema_txt,
+        .box_forum_temak_txt, .box_forum_szoltak_txt, .box_forum_utolso_txt) {
+      box-sizing: border-box;
+      min-width: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-site-page .box_alcimek_all:is(:has(.box_keres_nev), :has(.box_forum_tema):not(:has(.box_forum_indito))) {
+      width: 100%;
+      height: auto;
+    }
+    .makeup-site-page .box_alcimek_all:is(:has(.box_keres_nev), :has(.box_forum_tema):not(:has(.box_forum_indito))) > div {
+      box-sizing: border-box;
+      min-width: 0;
+      margin: 0;
+    }
+    .makeup-site-page .box_alcimek_all:is(:has(.box_keres_nev), :has(.box_forum_tema):not(:has(.box_forum_indito))) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .makeup-site-page .box_alcimek_all:is(:has(.box_keres_nev), :has(.box_forum_tema):not(:has(.box_forum_indito))) .alcim :is(td:first-child, td:last-child) {
+      width: 8px;
+    }
+    .makeup-site-page .box_alcimek_all:is(:has(.box_keres_nev), :has(.box_forum_tema):not(:has(.box_forum_indito))) .alcim td:nth-child(2) > div {
+      width: auto;
+    }
+    .makeup-site-page .forum_oldalnev {
+      width: auto;
+      max-width: 65%;
+    }
+    .makeup-site-page .forum_kedvencek {
+      float: right;
+      width: auto;
+    }
+    .makeup-site-page .news_block_left {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-site-page .news_block_left:has(~ .news_block_right) {
+      width: calc(100% - 252px);
+    }
+    .makeup-site-page .news_block_right {
+      box-sizing: border-box;
+      float: right;
+      width: 218px;
+      margin-left: 0;
+    }
+    .makeup-site-page .news_block_left .news_right2 {
+      width: 100%;
+    }
+    .makeup-site-page .news_block_left .news_right {
+      width: calc(100% - 85px);
+    }
+    .makeup-site-page #wiki_left:has(~ #wiki_right) {
+      box-sizing: border-box;
+      width: calc(100% - 244px);
+      margin-right: 0;
+    }
+    .makeup-site-page #wiki_right {
+      box-sizing: border-box;
+      float: right;
+      width: 220px;
+      margin-left: 0;
+    }
+    @media (max-width: 1000px) {
+      .makeup-wide #menu_all {
+        height: auto;
+      }
+    }
+    @media (max-width: 850px) {
+      .makeup-site-page {
+        --makeup-request-columns: minmax(0, 1fr) 46px 42px 65px 70px 82px 72px;
+        --makeup-forum-columns: minmax(0, 1fr) 58px 60px clamp(125px, 25vw, 220px);
+      }
+    }
+    @media (max-width: 720px) {
+      .makeup-site-page .news_block_left:has(~ .news_block_right),
+      .makeup-site-page :is(.news_block_right, #wiki_left:has(~ #wiki_right), #wiki_right) {
+        float: none;
+        width: 100%;
+      }
+    }
+    .makeup-list :is(#torrents1, #torrents2), .makeup-list .makeup-browser,
     .makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone) {
       width: 100%;
     }
-    .makeup-list #torrents1 > :is(.fobox_tartalom, .fobox_fej, .fobox_fej_t, .fobox_fej_b, .fobox_tartalom_t, .fobox_lab),
+    .makeup-list :is(#torrents1, #torrents2) > :is(.fobox_tartalom, .fobox_fej, .fobox_fej_t, .fobox_fej_b, .fobox_tartalom_t, .fobox_lab),
     .makeup-list .makeup-browser > :is(.lista_fej, .lista_fej_t, .lista_fej_b, .box_alcimek_all, .box_torrent_all, .lista_lab),
     .makeup-details #main_tartalom :is(.fobox_fej, .fobox_fej_t, .fobox_fej_b, .fobox_tartalom_t, .fobox_tartalom, .fobox_tartalom_alone, .fobox_lab) {
       box-sizing: border-box;
@@ -358,6 +580,7 @@
     }
   `;
   document.head.append(style);
+  if (!isTorrents || (!isDetails && !$originalRows.length)) return;
 
   function showFullTitle(link) {
     if (!link.title) return;
