@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.9
+// @version      0.6.10
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -74,6 +74,46 @@
     .makeup-details #main_tartalom .torrent_leiras {
       box-sizing: border-box;
       width: 100%;
+    }
+    .makeup-details :is(.commentbox_all, .commentbox_fej, .commentbox_tartalom) {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-details .hsz_comment {
+      display: flow-root;
+      margin-left: 0;
+    }
+    .makeup-details .hsz_comment > .hsz_jobb_felso {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px 12px;
+      position: relative;
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 23px;
+      margin: 0 0 10px;
+      padding: 3px 6px;
+      text-align: left;
+    }
+    .makeup-details .hsz_comment > .hsz_jobb_felso .hsz_jobb_felso_txt {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .makeup-details .hsz_comment > .hsz_jobb_felso .hsz_jobb_felso_date {
+      margin: 0 0 0 auto;
+    }
+    .makeup-details .hsz_comment > .hsz_jobb_felso ~ .hsz_bal,
+    .makeup-details .hsz_comment > .hsz_jobb_felso ~ .hsz_jobb .hsz_jobb_comment {
+      margin-top: 0;
+    }
+    .makeup-details .hsz_comment > .hsz_jobb_felso ~ .hsz_jobb {
+      display: flow-root;
+      float: none;
+      width: auto;
     }
     .makeup-list .makeup-browser:not(.makeup-has-covers) {
       --makeup-cover: 0px;
@@ -205,6 +245,9 @@
     .makeup-details #otherlist :is(.box_nagy_mini, .box_nev_mini_ownfree, .box_txt_ownfree, .box_nev_ownfree) {
       width: auto !important;
     }
+    .makeup-details #otherlist .box_nev_ownfree {
+      text-align: left;
+    }
     .makeup-list .makeup-entry :is(.torrent_lenyilo, .torrent_lenyilo2) {
       margin: 0;
     }
@@ -301,10 +344,16 @@
   if (isDetails) {
     const otherVersions = document.getElementById('otherlist');
     if (otherVersions) {
+      const detailsBox = otherVersions.closest('.torrent_reszletek');
+      if (detailsBox) detailsBox.after(otherVersions);
       const showOtherTitles = () => otherVersions.querySelectorAll('.box_txt_ownfree ' + detailLink).forEach(showFullTitle);
       showOtherTitles();
       new MutationObserver(showOtherTitles).observe(otherVersions, { childList: true, subtree: true });
     }
+    document.querySelectorAll('.hsz_comment .hsz_jobb_felso').forEach((header) => {
+      const comment = header.closest('.hsz_comment');
+      if (header.parentElement !== comment) comment.prepend(header);
+    });
     return;
   }
 
