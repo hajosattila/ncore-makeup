@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.4
+// @version      0.6.5
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Victoare
 // @match        https://ncore.pro/torrents.php*
@@ -231,7 +231,7 @@
     .makeup-browser-title {
       font-weight: 700;
     }
-    .makeup-group-info, .makeup-blocklist-controls {
+    .makeup-group-info, .makeup-group-actions, .makeup-blocklist-controls {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -240,9 +240,11 @@
     .makeup-group-info {
       padding: 5px 8px;
     }
-    .makeup-blocklist-controls {
+    .makeup-group-actions, .makeup-blocklist-controls {
       margin-left: auto;
       justify-content: flex-end;
+    }
+    .makeup-blocklist-controls {
       gap: 10px;
     }
     .makeup-list button {
@@ -298,13 +300,18 @@
     return;
   }
 
+  function torrentId(link) {
+    return link?.getAttribute('href')?.match(/[?&]id=(\d+)(?:[&#]|$)/)?.[1];
+  }
+
   const releaseLink = 'a[onclick^="torrent("]';
   const torrentRows = $originalRows.get().map((row) => {
     const $row = $(row);
     const link = row.querySelector(releaseLink);
     return {
       row,
-      detail: $row.nextAll('.torrent_lenyilo, .torrent_lenyilo2').first()[0],
+      id: torrentId(link),
+      detail: $row.nextUntil('.box_torrent', '.torrent_lenyilo, .torrent_lenyilo2').first()[0],
       imdbId: (($row.find('.infolink').attr('href') || '').match(/\/(ev\d{7}\/\d{4}(?:-\d)?|(?:ch|co|ev|nm|tt)\d{7,})/i) || [])[1]?.toLowerCase() || '',
       cover: (($row.find('img.infobar_ico').attr('onmouseover') || '').match(/'([^']*)'/) || [])[1],
       title: link ? link.title || link.textContent.trim() : '',
@@ -312,6 +319,7 @@
     };
   });
 
+  const torrentIds = new Set(torrentRows.map((torrent) => torrent.id));
   const hasCovers = torrentRows.some((torrent) => torrent.imdbId);
   const $browser = $list.closest('.lista_all').addClass('makeup-browser').toggleClass('makeup-has-covers', hasCovers);
   const $headings = $browser.children('.box_alcimek_all');
@@ -446,7 +454,8 @@
     const first = torrents[0];
     const $group = $('<div class="makeup-group">').appendTo($list);
     const $cover = $('<div class="makeup-cover">').appendTo($group);
-    const $entries = $('<div>').appendTo($group);
+    const $content = $('<div>').appendTo($group);
+    const $entries = $('<div>').appendTo($content);
     const group = { imdbId: first.imdbId, element: $group[0], entries: [] };
     groups.push(group);
 
@@ -460,8 +469,16 @@
     if (!first.imdbId) return;
 
     $rank.find('span[title]').each(function () { $(this).text(this.title); });
-    const $info = $('<div class="makeup-group-info">').append($rank).appendTo($entries);
-    $('<button type="button">Tartalom letiltása</button>').appendTo($info).on('click', () => {
+    const $info = $('<div class="makeup-group-info">').append($rank).appendTo($content);
+    const $actions = $('<div class="makeup-group-actions">').appendTo($info);
+    const source = torrents.find((torrent) => torrent.id);
+    if (source) {
+      const $feedback = $('<span role="status">').appendTo($actions);
+      $('<button type="button">Más verziók keresése</button>').appendTo($actions).on('click', function () {
+        loadOtherVersions(group, $entries, source.id, $(this), $feedback);
+      });
+    }
+    $('<button type="button">Tartalom elrejtése</button>').appendTo($actions).on('click', () => {
       const rules = $editor.val().trim();
       saveBlocklist([rules, first.imdbId].filter(Boolean).join('\n'));
     });
@@ -487,5 +504,83 @@
 
     const $entry = $('<div class="makeup-entry">').append(torrent.row, torrent.detail).appendTo($target);
     group.entries.push({ element: $entry[0], torrent, normalizedTitle: normalizeTitle(torrent.title) });
+  }
+
+  function loadOtherVersions(group, $entries, id, $button, $feedback) {
+    const loadError = 'A verziók lekérése sikertelen. Próbáld újra.';
+    $button.prop('disabled', true);
+    $feedback.text('Betöltés…');
+
+    $.get('ajax.php', { action: 'other_versions', id: group.imdbId.slice(2), fid: id, details: 1 }, null, 'html')
+      .done((html) => {
+        const response = new DOMParser().parseFromString(html, 'text/html');
+        const rows = response.querySelectorAll('.box_torrent_mini, .box_torrent_mini2');
+        const initialLength = group.entries.length;
+        let hasRelease = false;
+        for (const row of rows) {
+          const link = row.querySelector('.box_txt_ownfree a[href*="action=details"], .torrent_txt_mini a[href*="action=details"], .torrent_txt_mini2 a[href*="action=details"]')
+            || row.querySelector('a[href*="torrents.php?action=details"]:not([href*="peers="])');
+          const versionId = torrentId(link);
+          if (!versionId) continue;
+          hasRelease = true;
+          if (torrentIds.has(versionId)) continue;
+
+          addEntry(group, $entries, createVersion(row, link, versionId));
+          torrentIds.add(versionId);
+        }
+
+        if (!hasRelease && (rows.length || (html.trim() && !response.querySelector('.lista_mini_error, .lista_mini_all')))) {
+          $feedback.text(loadError);
+          return;
+        }
+        const added = group.entries.length - initialLength;
+        if (added) applyBlocklist();
+        $feedback.text(added ? `Új verziók betöltve: ${added}` : 'Nincs új verzió.');
+      })
+      .fail(() => $feedback.text(loadError))
+      .always(() => $button.prop('disabled', false));
+  }
+
+  function createVersion(source, link, id) {
+    const title = link.title || link.textContent.trim();
+    const $row = $(`
+      <div class="box_torrent">
+        <div class="box_alap_img"></div>
+        <div class="box_nagy2">
+          <div class="box_nev2">
+            <div class="tabla_szoveg">
+              <div class="torrent_konyvjelzo2" style="cursor:pointer"></div>
+              <div class="torrent_txt2"><a></a></div>
+            </div>
+          </div>
+          <div class="box_feltoltve2"></div><div class="box_meret2"></div>
+          <div class="box_d2"></div><div class="box_s2"></div><div class="box_l2"></div>
+        </div>
+      </div>
+    `);
+    $row.find('.torrent_txt2 a').attr({
+      href: 'torrents.php?action=details&id=' + id,
+      onclick: `torrent(${id}); return false;`,
+      title,
+    }).text(title);
+    $row.find('.torrent_konyvjelzo2').attr('onclick', `konyvjelzo('${id}');`);
+
+    const icon = source.querySelector('.box_alap_img img');
+    if (icon) {
+      $('<img>').attr({ src: icon.getAttribute('src'), alt: icon.alt, title: icon.title })
+        .appendTo($row.find('.box_alap_img'));
+    }
+    const uploaded = source.querySelector('.box_feltoltve_other_short, .box_feltoltve2_short, .box_feltoltve2');
+    if (uploaded) {
+      const $date = $row.find('.box_feltoltve2');
+      for (const part of uploaded.childNodes) {
+        $date.append(part.nodeName === 'BR' ? $('<br>') : document.createTextNode(part.textContent));
+      }
+    }
+    for (const column of ['.box_meret2', '.box_d2', '.box_s2', '.box_l2']) {
+      $row.find(column).text(source.querySelector(column)?.textContent.trim() || '');
+    }
+    const detail = $('<div class="torrent_lenyilo" style="display:none">').attr('id', id)[0];
+    return { row: $row[0], detail, title };
   }
 })();
