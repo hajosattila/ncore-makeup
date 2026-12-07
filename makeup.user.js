@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.18
+// @version      0.6.19
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -44,6 +44,7 @@
 
   document.body.classList.add('makeup-wide');
   if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
+  if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
   if (isDetails) document.body.classList.add('makeup-details');
   else if ($originalRows.length) document.body.classList.add('makeup-list');
   else document.body.classList.add('makeup-site-page');
@@ -135,6 +136,105 @@
       height: auto;
       min-height: 34px;
       padding: 4px 15px;
+    }
+    .makeup-profile #profile_top {
+      display: flex;
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 32px;
+    }
+    .makeup-profile #profile_top .profile_top_c {
+      flex: 1;
+      min-width: 0;
+      height: auto;
+      width: auto;
+      padding-inline: 8px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-profile #profil_right {
+      --makeup-profile-stats: minmax(0, 1fr) repeat(5, clamp(46px, 7vw, 75px));
+      display: flow-root;
+      float: none;
+      width: auto;
+    }
+    .makeup-profile #profil_right :is(.lista_mini_all, .profile_torrent_lenyilo_middle) {
+      box-sizing: border-box;
+      width: 100% !important;
+    }
+    .makeup-profile #profil_right :is(.lista_mini_fej, .userbox_fej) {
+      background-repeat: no-repeat !important;
+      background-size: 100% 100% !important;
+    }
+    .makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany),
+    .makeup-profile #profil_right :is(.box_torrent_mini, .box_torrent_mini2):has(.box_profil_arany2) {
+      display: grid;
+      grid-template-columns: 58px var(--makeup-profile-stats);
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+    }
+    .makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany) > div {
+      box-sizing: border-box;
+      min-width: 0;
+      margin: 0;
+    }
+    .makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany) .alcim
+        :is(td:first-child, td:last-child) {
+      width: 8px;
+    }
+    .makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany) .alcim td:nth-child(2) > div {
+      width: auto;
+      overflow-wrap: anywhere;
+    }
+    .makeup-profile #profil_right :is(.box_torrent_mini, .box_torrent_mini2):has(.box_profil_arany2) > .box_alap_img {
+      position: static;
+      box-sizing: border-box;
+      grid-column: 1;
+      grid-row: 1;
+      align-self: center;
+      height: auto;
+      margin: 0;
+      padding: 2px;
+      text-align: center;
+    }
+    .makeup-profile #profil_right .box_nagy_mini:has(.box_profil_arany2) {
+      display: grid;
+      grid-column: 2 / -1;
+      grid-row: 1;
+      grid-template-columns: var(--makeup-profile-stats);
+      align-items: center;
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      min-height: 34px;
+      margin: 0;
+      padding: 0;
+      border-inline-width: 0;
+    }
+    .makeup-profile #profil_right .box_nagy_mini:has(.box_profil_arany2) > div:not(.users_box_sepa),
+    .makeup-profile #profil_right .box_nagy_mini:has(.box_profil_arany2) :is(.torrent_txt_mini, .torrent_txt_mini2) {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 5px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    .makeup-profile #profil_right .box_nagy_mini:has(.box_profil_arany2) :is(.torrent_txt_mini, .torrent_txt_mini2) :is(a, nobr) {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    @media (max-width: 700px) {
+      .makeup-profile #profil_left {
+        float: none;
+        max-width: 100%;
+        margin: 0 auto 12px;
+      }
     }
     .makeup-site-page {
       --makeup-request-columns: minmax(0, 1fr) 64px 60px 82px 90px 100px 100px;
