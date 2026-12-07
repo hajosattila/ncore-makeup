@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.2
+// @version      0.6.3
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Victoare
 // @match        https://ncore.pro/torrents.php*
@@ -218,23 +218,61 @@
     .makeup-list .makeup-entry .torrent_lenyilo_tartalom .banner {
       zoom: 50%;
     }
-    .makeup-group-info, .makeup-blocklist {
+    .makeup-list .makeup-browser > .makeup-browser-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      height: auto;
+      min-height: 36px;
+      padding: 5px 12px;
+    }
+    .makeup-browser-title {
+      font-weight: 700;
+    }
+    .makeup-group-info, .makeup-blocklist-controls {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
+    }
+    .makeup-group-info {
       padding: 5px 8px;
     }
-    .makeup-blocklist summary, .makeup-list button {
+    .makeup-blocklist-controls {
+      margin-left: auto;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .makeup-list button {
       cursor: pointer;
     }
-    .makeup-blocklist form {
-      margin-top: 6px;
+    .makeup-blocklist-toggle {
+      color: inherit;
+      background: color-mix(in srgb, currentColor 12%, transparent);
+      border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+      border-radius: 4px;
+      font: inherit;
+      font-weight: 700;
+      padding: 4px 10px;
     }
-    .makeup-blocklist textarea {
+    .makeup-blocklist-toggle:hover,
+    .makeup-blocklist-toggle[aria-expanded="true"] {
+      background: color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .makeup-blocklist-panel {
+      padding: 10px 12px;
+      background: color-mix(in srgb, currentColor 7%, transparent);
+    }
+    .makeup-blocklist-panel form {
+      width: min(100%, 38em);
+      margin-left: auto;
+    }
+    .makeup-blocklist-panel textarea {
       display: block;
       box-sizing: border-box;
-      width: min(100%, 38em);
+      width: 100%;
       margin: 4px 0;
       font: inherit;
     }
@@ -292,24 +330,34 @@
   }
 
   let blocklist = GM_getValue(storageKey, '');
-  const $settings = $(`
-    <div class="makeup-blocklist">
-      <details>
-        <summary>Tiltólista</summary>
-        <form>
-          <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
-          <textarea id="makeup-blocklist" rows="4" placeholder="Bundesliga&#10;Korean&#10;tt1234567"></textarea>
-          <button type="submit">Mentés</button>
-        </form>
-      </details>
+  const $header = $browser.children('.lista_fej').addClass('makeup-browser-header');
+  $header.contents().wrapAll('<span class="makeup-browser-title"></span>');
+  const $controls = $(`
+    <div class="makeup-blocklist-controls">
       <span role="status"></span>
+      <button type="button" class="makeup-blocklist-toggle" aria-expanded="false"
+              aria-controls="makeup-blocklist-panel">Tiltólista</button>
+    </div>
+  `).appendTo($header);
+  const $settings = $(`
+    <div class="makeup-blocklist-panel" id="makeup-blocklist-panel" hidden>
+      <form>
+        <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
+        <textarea id="makeup-blocklist" rows="4" placeholder="Bundesliga&#10;Korean&#10;tt1234567"></textarea>
+        <button type="submit">Mentés</button>
+      </form>
     </div>
   `).insertBefore($headings);
   const $editor = $settings.find('textarea').val(blocklist);
-  const $status = $settings.find('[role="status"]');
+  const $status = $controls.find('[role="status"]');
   const $empty = $('<div class="makeup-empty" hidden>A tiltólista az összes itteni találatot elrejti.</div>');
   const groups = [];
 
+  $controls.find('button').on('click', function () {
+    const open = $settings.prop('hidden');
+    $(this).attr('aria-expanded', String(open));
+    $settings.prop('hidden', !open);
+  });
   $editor.on('keydown', (event) => event.stopPropagation());
   $settings.find('form').on('submit', (event) => {
     event.preventDefault();
