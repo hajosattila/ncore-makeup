@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.5
+// @version      0.6.6
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Victoare
 // @match        https://ncore.pro/torrents.php*
@@ -250,7 +250,7 @@
     .makeup-list button {
       cursor: pointer;
     }
-    .makeup-blocklist-toggle {
+    .makeup-button {
       color: inherit;
       background: color-mix(in srgb, currentColor 12%, transparent);
       border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
@@ -259,9 +259,13 @@
       font-weight: 700;
       padding: 4px 10px;
     }
-    .makeup-blocklist-toggle:hover,
-    .makeup-blocklist-toggle[aria-expanded="true"] {
+    .makeup-button:hover:not(:disabled),
+    .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .makeup-button:disabled {
+      cursor: default;
+      opacity: 0.65;
     }
     .makeup-blocklist-panel {
       padding: 10px 12px;
@@ -343,7 +347,7 @@
   const $controls = $(`
     <div class="makeup-blocklist-controls">
       <span role="status"></span>
-      <button type="button" class="makeup-blocklist-toggle" aria-expanded="false"
+      <button type="button" class="makeup-button" aria-expanded="false"
               aria-controls="makeup-blocklist-panel">Tiltólista</button>
     </div>
   `).appendTo($header);
@@ -425,7 +429,8 @@
     let visibleRows = 0;
     for (const group of groups) {
       const hideGroup = ids.has(group.imdbId);
-      let visible = 0;
+      let visible = false;
+      let firstCover;
       for (const entry of group.entries) {
         const hidden = hideGroup || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
         entry.element.hidden = hidden;
@@ -433,16 +438,17 @@
           hiddenCount++;
         } else {
           const even = visibleRows++ % 2 === 0;
-          $(entry.torrent.row).children('.box_nagy, .box_nagy2')
-            .toggleClass('box_nagy', even).toggleClass('box_nagy2', !even);
-          $(entry.torrent.detail).toggleClass('torrent_lenyilo2', even).toggleClass('torrent_lenyilo', !even);
-          visible++;
+          entry.rowClasses?.toggle('box_nagy', even);
+          entry.rowClasses?.toggle('box_nagy2', !even);
+          entry.detailClasses?.toggle('torrent_lenyilo2', even);
+          entry.detailClasses?.toggle('torrent_lenyilo', !even);
+          firstCover ||= entry.cover;
+          visible = true;
         }
       }
       group.element.hidden = !visible;
       if (group.cover) {
-        const firstCover = group.entries.find((entry) => !entry.element.hidden && entry.torrent.cover);
-        if (firstCover) group.cover.src = firstCover.torrent.cover;
+        if (firstCover && group.cover.getAttribute('src') !== firstCover) group.cover.src = firstCover;
         group.cover.hidden = !firstCover;
       }
     }
@@ -474,11 +480,11 @@
     const source = torrents.find((torrent) => torrent.id);
     if (source) {
       const $feedback = $('<span role="status">').appendTo($actions);
-      $('<button type="button">Más verziók keresése</button>').appendTo($actions).on('click', function () {
+      $('<button type="button" class="makeup-button">Más verziók keresése</button>').appendTo($actions).on('click', function () {
         loadOtherVersions(group, $entries, source.id, $(this), $feedback);
       });
     }
-    $('<button type="button">Tartalom elrejtése</button>').appendTo($actions).on('click', () => {
+    $('<button type="button" class="makeup-button">Tartalom elrejtése</button>').appendTo($actions).on('click', () => {
       const rules = $editor.val().trim();
       saveBlocklist([rules, first.imdbId].filter(Boolean).join('\n'));
     });
@@ -503,7 +509,13 @@
     }
 
     const $entry = $('<div class="makeup-entry">').append(torrent.row, torrent.detail).appendTo($target);
-    group.entries.push({ element: $entry[0], torrent, normalizedTitle: normalizeTitle(torrent.title) });
+    group.entries.push({
+      element: $entry[0],
+      rowClasses: $row.children('.box_nagy, .box_nagy2')[0]?.classList,
+      detailClasses: torrent.detail?.classList,
+      cover: torrent.cover,
+      normalizedTitle: normalizeTitle(torrent.title),
+    });
   }
 
   function loadOtherVersions(group, $entries, id, $button, $feedback) {
