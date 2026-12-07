@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.11
+// @version      0.6.12
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -79,11 +79,6 @@
       box-sizing: border-box;
       width: 100%;
     }
-    .makeup-details .makeup-comment {
-      display: flow-root;
-      width: auto;
-      margin-left: 0;
-    }
     .makeup-details .hsz_jobb_felso {
       display: flex;
       align-items: center;
@@ -107,7 +102,10 @@
     .makeup-details .hsz_jobb_felso .hsz_jobb_felso_date {
       margin: 0 0 0 auto;
     }
-    .makeup-details .makeup-comment > .hsz_bal,
+    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_thumbs {
+      order: 1;
+      margin: 0;
+    }
     .makeup-details .hsz_jobb .hsz_jobb_comment {
       margin-top: 0;
     }
@@ -241,11 +239,21 @@
       font-size: 13px;
       line-height: 1.35;
     }
-    .makeup-details #otherlist,
+    .makeup-details #otherlist {
+      box-sizing: border-box;
+    }
     .makeup-details #otherlist :is(.lista_mini_all, .box_torrent_all, .box_alcimek_all_mini, .box_torrent_mini, .box_torrent_mini2) {
       box-sizing: border-box;
       width: 100% !important;
       max-width: 100%;
+    }
+    .makeup-details :is(#otherlist, .hsz_jobb_felso) {
+      position: relative;
+      left: var(--makeup-panel-offset, 0px);
+      right: auto;
+      width: var(--makeup-panel-width, 100%) !important;
+      max-width: none;
+      margin-inline: 0 !important;
     }
     .makeup-details #otherlist :is(.box_nagy_mini, .box_nev_mini_ownfree, .box_txt_ownfree, .box_nev_ownfree) {
       width: auto !important;
@@ -349,41 +357,57 @@
   if (isDetails) {
     const otherVersions = document.getElementById('otherlist');
     if (otherVersions) {
-      placeOtherVersions(otherVersions);
       const showOtherTitles = () => otherVersions.querySelectorAll('.box_txt_ownfree ' + detailLink).forEach(showFullTitle);
       showOtherTitles();
       new MutationObserver(showOtherTitles).observe(otherVersions, { childList: true, subtree: true });
     }
-    for (const header of document.querySelectorAll('.hsz_jobb_felso')) {
-      const body = header.closest('.hsz_jobb') || header.parentElement.querySelector(':scope > .hsz_jobb');
-      const comment = body?.parentElement;
-      if (comment?.querySelector(':scope > .hsz_bal') && comment.querySelectorAll(':scope > .hsz_jobb').length === 1) {
-        comment.classList.add('makeup-comment');
-        if (header.parentElement !== comment) comment.prepend(header);
-      }
-    }
+    alignDetailPanels(otherVersions);
     for (const block of document.querySelectorAll('.torrent_leiras')) {
       if (/^Akik (?:eddig )?megköszönték\b/i.test(block.textContent.trim())) block.hidden = true;
     }
     return;
   }
 
-  function placeOtherVersions(otherVersions) {
-    const panel = otherVersions.closest('.fobox_tartalom, .fobox_tartalom_alone, #main_tartalom');
-    if (!panel) return;
+  function alignDetailPanels(otherVersions) {
+    const selector = '.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom';
+    const panels = new Map();
+    const elements = document.querySelectorAll('.hsz_jobb_felso, #otherlist');
 
-    // The site can nest its AJAX target inside a centered box with a fixed width.
-    let anchor = otherVersions;
-    for (let parent = otherVersions.parentElement; parent && parent !== panel; parent = parent.parentElement) {
-      if (parent.clientWidth < panel.clientWidth - 24) anchor = parent;
+    for (const element of elements) {
+      let panel = element.closest('#main_tartalom');
+      // Use the outer panel even when nCore nests the list inside another content box.
+      for (let parent = element.parentElement; parent && parent.id !== 'main_tartalom'; parent = parent.parentElement) {
+        if (parent.matches(selector)) panel = parent;
+      }
+      if (!panel) continue;
+      if (!panels.has(panel)) panels.set(panel, []);
+      panels.get(panel).push(element);
     }
-    if (anchor === otherVersions) return;
 
-    // A table's internal elements cannot contain a block as a sibling.
-    while (anchor.parentElement?.matches('table, thead, tbody, tfoot, tr, colgroup')) {
-      anchor = anchor.parentElement;
+    function align() {
+      const positions = [];
+      for (const [panel, children] of panels) {
+        const { paddingLeft, paddingRight } = getComputedStyle(panel);
+        const leftInset = parseFloat(paddingLeft);
+        const left = panel.getBoundingClientRect().left + panel.clientLeft + leftInset;
+        const width = panel.clientWidth - leftInset - parseFloat(paddingRight);
+        if (width <= 0) continue;
+        for (const child of children) positions.push({ child, left, width });
+      }
+      for (const { child, width } of positions) {
+        child.style.setProperty('--makeup-panel-width', width + 'px');
+        child.style.removeProperty('--makeup-panel-offset');
+      }
+      const offsets = positions.map(({ child, left }) => left - child.getBoundingClientRect().left);
+      positions.forEach(({ child }, index) => {
+        child.style.setProperty('--makeup-panel-offset', offsets[index] + 'px');
+      });
     }
-    anchor.after(otherVersions);
+
+    align();
+    const observer = new ResizeObserver(align);
+    for (const panel of panels.keys()) observer.observe(panel);
+    if (otherVersions) observer.observe(otherVersions);
   }
 
   function torrentId(link) {
