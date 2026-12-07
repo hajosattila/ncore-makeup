@@ -16,6 +16,20 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 **Tesztelve:** Brutecore témával.
 
+## Képernyőképek
+
+Kattints egy előnézetre a teljes méretű kép megnyitásához.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>Más verziók mutatása</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/mas-verziok-mutatasa.png"><img src="images/mas-verziok-mutatasa.png" alt="A torrent adatlapján lenyitott Egyéb verziók lista teljes release-nevekkel" width="350"></a></td>
+    <td width="50%" align="center" valign="top"><strong>Tiltólista szerkesztése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/tiltolista-szerkesztese.png"><img src="images/tiltolista-szerkesztese.png" alt="A megnyitott Tiltólista szerkesztő IMDb-azonosítókkal és Mentés gombbal" width="350"></a></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top"><strong>Más verziók keresése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/mas-verziok-keresese.png"><img src="images/mas-verziok-keresese.png" alt="A torrentböngészőben egy IMDb-csoporthoz betöltött további release-ek" width="350"></a></td>
+  </tr>
+</table>
+
 ## Telepítés
 
 1. Telepítsd a Tampermonkey böngészőbővítményt. [Tampermonkey](https://www.tampermonkey.net/)
