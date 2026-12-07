@@ -20,8 +20,6 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 2. Kattints a fenti **Telepítés** gombra, és erősítsd meg a telepítést a bővítményben. [Userscriptfájl](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 3. Nyisd meg vagy töltsd újra az nCore torrentlistáját.
 
-Ha a korábbi **nCore - makeup** példányról váltasz, a tiltólista sorait másold ki, majd kapcsold ki a régi scriptet a Tampermonkeyban. Telepítsd az **nCore Makeup Extra** változatot, és illeszd be a mentett sorokat az új példány tiltólistájába. A Makeup Extra a fork `main` ágáról kapja az automatikus frissítéseket, ha a bővítményben engedélyezted őket.
-
 ## Eredeti projekt
 
 Az nCore Makeup Extra Victoare ncore-makeup userscriptjének önálló továbbfejlesztése. [Eredeti projekt](https://github.com/Victoare/ncore-makeup) · [MIT licenc](LICENSE)
