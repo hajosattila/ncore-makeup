@@ -1,7 +1,8 @@
-# ncore-makeup
+# nCore Makeup+
 
-Userscript az ncore felületének átalakításához.  
-Egy kis púder és szájfény.
+Egy kis púder és szájfény az nCore-hoz. A Makeup+ Victoare eredeti ncore-makeup userscriptjének önálló továbbfejlesztése. [Eredeti projekt](https://github.com/Victoare/ncore-makeup)
+
+Az eredeti IMDb-alapú, borítós csoportosítás és a többi verzió lekérése mellé szélesebb torrentlistát és adatlapot, teljes release-neveket, valamint szerkeszthető tiltólistát ad. A tiltólistával release-név alapján szűrhetsz, vagy egy kattintással elrejthetsz egy teljes IMDb-csoportot.
 
 ## Najó, de mit csinál
 
