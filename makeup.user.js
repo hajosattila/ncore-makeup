@@ -1,14 +1,16 @@
 // ==UserScript==
 // @name         nCore - makeup
 // @namespace    https://github.com/Victoare/ncore-makeup
-// @version      0.5.6
+// @version      0.6.0
 // @description  Ncore púder és szájfény
 // @author       Victoare
 // @match        https://ncore.pro/torrents.php*
-// @downloadURL  https://raw.githubusercontent.com/Victoare/ncore-makeup/main/makeup.user.js
-// @updateURL    https://raw.githubusercontent.com/Victoare/ncore-makeup/main/makeup.user.js
+// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup/main/makeup.user.js
+// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup/main/makeup.user.js
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js
 // @grant        GM_log
+// @grant        GM_getValue
+// @grant        GM_setValue
 // ==/UserScript==
 
 /* DEVNOTE:
@@ -19,280 +21,484 @@
 (function () {
   'use strict';
 
-  // ===========================================================================================
-  // Extract torrent info
-  // ===========================================================================================
+  const params = new URLSearchParams(location.search);
+  const isDetails = params.get('action') === 'details';
+  const $list = $('.box_torrent_all').first();
+  const $originalRows = $list.children('.box_torrent');
+  if (!isDetails && !$originalRows.length) return;
 
-  var torrents = [];
-  var $rowDivs = $('.box_torrent_all>div[style!="clear:both;"]');
+  const detailLink = 'a[href*="torrents.php?action=details"][title]';
+  const storageKey = 'blocklist';
+  const layoutClass = isDetails ? 'makeup-details' : 'makeup-list';
+  document.body.classList.add(layoutClass);
 
-  var getImdbID = function ($row) {
-    var attr = $row.find('.infolink').attr('href');
-    if(!attr) return '';
-    var match = attr.match(/\/(ev\d{7}\/\d{4}(-\d)?|(ch|co|ev|nm|tt)\d{7,})/i);
-    if(!(match && match.length)) return '';
-    return match[1];
+  const style = document.createElement('style');
+  style.textContent = `
+    .makeup-list, .makeup-details {
+      --makeup-cover: clamp(72px, 10vw, 128px);
+      --makeup-type: 58px;
+      --makeup-columns: minmax(0, 1fr) clamp(65px, 8vw, 100px)
+                        clamp(55px, 7vw, 88px) repeat(3, clamp(22px, 4vw, 42px));
+    }
+    :is(.makeup-list, .makeup-details) :is(#container, #container_in) {
+      width: 100%;
+      table-layout: fixed;
+      background-position: center top;
+    }
+    :is(.makeup-list, .makeup-details) :is(#fej_fejlec, #menu_all, #infosav, #footer) {
+      max-width: 100%;
+    }
+    :is(.makeup-list, .makeup-details) #main {
+      background-position: center top;
+    }
+    :is(.makeup-list, .makeup-details) #main_all {
+      width: calc(100% - 32px);
+      max-width: 1440px;
+    }
+    .makeup-list #torrents1, .makeup-list .makeup-browser,
+    .makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone) {
+      width: 100%;
+    }
+    .makeup-list #torrents1 > :is(.fobox_tartalom, .fobox_fej, .fobox_fej_t, .fobox_fej_b, .fobox_tartalom_t, .fobox_lab),
+    .makeup-list .makeup-browser > :is(.lista_fej, .lista_fej_t, .lista_fej_b, .box_alcimek_all, .box_torrent_all, .lista_lab),
+    .makeup-details #main_tartalom :is(.fobox_fej, .fobox_fej_t, .fobox_fej_b, .fobox_tartalom_t, .fobox_tartalom, .fobox_tartalom_alone, .fobox_lab) {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-list #torrents1 table, .makeup-details #main_tartalom img {
+      max-width: 100%;
+    }
+    .makeup-details #main_tartalom :is(.fobox_tartalom, .torrent_leiras) {
+      overflow-wrap: anywhere;
+    }
+    .makeup-details #main_tartalom .torrent_leiras {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-list .makeup-browser:not(.makeup-has-covers) {
+      --makeup-cover: 0px;
+      --makeup-uploader: 100px;
+    }
+    .makeup-list .makeup-browser .box_alcimek_all,
+    .makeup-details #otherlist .box_alcimek_all_mini {
+      display: grid;
+      grid-template-columns: var(--makeup-type) var(--makeup-columns);
+      height: auto;
+    }
+    .makeup-list .makeup-browser .box_alcimek_all {
+      grid-template-columns: var(--makeup-type) var(--makeup-columns) var(--makeup-uploader, 0px);
+    }
+    .makeup-list .makeup-has-covers .box_alcimek_all {
+      grid-template-columns: var(--makeup-cover) var(--makeup-type) var(--makeup-columns);
+    }
+    .makeup-list .makeup-browser .box_alcimek_all > div,
+    .makeup-details #otherlist .box_alcimek_all_mini > div {
+      box-sizing: border-box;
+      min-width: 0;
+      margin: 0;
+    }
+    :is(.makeup-list .makeup-browser .box_alcimek_all, .makeup-details #otherlist) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    :is(.makeup-list .makeup-browser .box_alcimek_all, .makeup-details #otherlist) .alcim :is(td:first-child, td:last-child) {
+      width: 8px;
+    }
+    :is(.makeup-list .makeup-browser .box_alcimek_all, .makeup-details #otherlist .box_alcimek_all_mini) .alcim td:nth-child(2) > div {
+      width: auto;
+    }
+    .makeup-group {
+      display: grid;
+      grid-template-columns: var(--makeup-cover) minmax(0, 1fr);
+    }
+    .makeup-cover img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .makeup-group[hidden], .makeup-entry[hidden], .makeup-empty[hidden] {
+      display: none;
+    }
+    .makeup-list .makeup-entry > .box_torrent,
+    .makeup-details #otherlist :is(.box_torrent_mini, .box_torrent_mini2) {
+      display: grid;
+      grid-template-columns: var(--makeup-type) minmax(0, 1fr);
+      width: 100%;
+      height: auto;
+      min-height: 34px;
+    }
+    .makeup-list .makeup-entry :is(.box_nagy, .box_nagy2),
+    .makeup-details #otherlist .box_nagy_mini {
+      display: grid;
+      align-items: center;
+      grid-template-columns: var(--makeup-columns);
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+      width: auto;
+      height: auto;
+      min-width: 0;
+    }
+    .makeup-list .makeup-browser:not(.makeup-has-covers) .makeup-entry :is(.box_nagy, .box_nagy2) {
+      grid-template-columns: var(--makeup-columns) var(--makeup-uploader);
+    }
+    :is(.makeup-list .makeup-entry :is(.box_nagy, .box_nagy2), .makeup-details #otherlist .box_nagy_mini) > div {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    :is(.makeup-list .makeup-entry, .makeup-details #otherlist) .users_box_sepa {
+      display: none;
+    }
+    :is(.makeup-list .makeup-entry, .makeup-details #otherlist) .box_alap_img {
+      position: static;
+      box-sizing: border-box;
+      grid-column: 1;
+      grid-row: 1;
+      align-self: center;
+      height: auto;
+      padding: 2px;
+      margin: 0;
+      text-align: center;
+    }
+    :is(.makeup-list .makeup-entry, .makeup-details #otherlist) .box_alap_img img {
+      max-width: 100%;
+      vertical-align: middle;
+    }
+    .makeup-list .makeup-entry .tabla_szoveg {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 5px;
+    }
+    .makeup-list .makeup-entry :is(.torrent_konyvjelzo, .torrent_konyvjelzo2) {
+      flex: none;
+      margin: 0;
+    }
+    .makeup-list .makeup-entry :is(.torrent_txt, .torrent_txt2),
+    .makeup-details #otherlist .box_txt_ownfree {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 5px;
+      overflow: visible;
+    }
+    .makeup-list .makeup-entry :is(.torrent_txt, .torrent_txt2) {
+      padding: 0;
+    }
+    :is(.makeup-list .makeup-entry :is(.torrent_txt, .torrent_txt2), .makeup-details #otherlist .box_txt_ownfree) :is(a, nobr) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    :is(.makeup-list .makeup-entry :is(.torrent_txt, .torrent_txt2), .makeup-details #otherlist .box_txt_ownfree) a[href*="action=details"] {
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .makeup-details #otherlist,
+    .makeup-details #otherlist :is(.lista_mini_all, .box_torrent_all, .box_alcimek_all_mini, .box_torrent_mini, .box_torrent_mini2) {
+      box-sizing: border-box;
+      width: 100% !important;
+      max-width: 100%;
+    }
+    .makeup-details #otherlist :is(.box_nagy_mini, .box_nev_mini_ownfree, .box_txt_ownfree, .box_nev_ownfree) {
+      width: auto !important;
+    }
+    .makeup-list .makeup-entry :is(.torrent_lenyilo, .torrent_lenyilo2) {
+      margin: 0;
+    }
+    .makeup-list .makeup-entry :is(.torrent_lenyilo_lehetoseg, .torrent_lenyilo_tartalom, .torrent_leiras, .hr_stuff) {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-list .makeup-entry .torrent_lenyilo_tartalom {
+      overflow-x: auto;
+    }
+    .makeup-list .makeup-entry .torrent_lenyilo_tartalom .banner {
+      zoom: 50%;
+    }
+    .makeup-group-info, .makeup-blocklist {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 5px 8px;
+    }
+    .makeup-group-info .siterank {
+      margin-right: auto;
+    }
+    .makeup-blocklist summary, .makeup-list button {
+      cursor: pointer;
+    }
+    .makeup-blocklist form {
+      margin-top: 6px;
+    }
+    .makeup-blocklist textarea {
+      display: block;
+      box-sizing: border-box;
+      width: min(100%, 38em);
+      margin: 4px 0;
+      font: inherit;
+    }
+    .makeup-empty {
+      padding: 8px;
+    }
+  `;
+  document.head.append(style);
+
+  function showFullTitle(link) {
+    if (!link.title) return;
+    const label = link.querySelector('nobr') || link;
+    if (link.title !== label.textContent.trim()) label.textContent = link.title;
   }
-  var getCoverImg = function ($row) {
-    var attr = $row.find('img.infobar_ico').attr('onmouseover');
-    return attr ? attr.match(/'([^']*)'/)[1] : '';
-  }
-  var getTorrentId = function ($row) {
-    var attr = $row.find('a[onclick^="torrent("]').attr('onclick');
-    return attr ? attr.match(/\((\d*)\)/)[1] : '';
-  }
-  var getUploadDate = function ($row) {
-    var val = $row.find('.box_feltoltve2').html()
-    var p = val.split(/-|<br>|:/g).map((n)=>parseInt(n,10));
-    return new Date(p[0], p[1]-1, p[2], p[3], p[4], p[5]).getTime() / 1000; // unix timestamp like 1649433945
+
+  if (isDetails) {
+    const otherVersions = document.getElementById('otherlist');
+    if (otherVersions) {
+      const showOtherTitles = () => otherVersions.querySelectorAll('.box_txt_ownfree ' + detailLink).forEach(showFullTitle);
+      showOtherTitles();
+      new MutationObserver(showOtherTitles).observe(otherVersions, { childList: true, subtree: true });
+    }
+    return;
   }
 
-  var hasIMDBid = false;
-  for (var i = 0; i < $rowDivs.length - 1; i += 2) {
-    var $mainRow = $($rowDivs[i]);
-    var imdbId = getImdbID($mainRow);
-    hasIMDBid |= imdbId.length>0;
-    torrents.push({
-      imdbId,
-      torrentId: getTorrentId($mainRow),
-      coverImg: getCoverImg($mainRow),
-      uploaded: getUploadDate($mainRow),
-      $mainRow: $mainRow,      // .box_torrent
-      detailRow: $rowDivs[i + 1], // .torrent_lenyilo v. .torrent_lenyilo2
-    });
-  }
+  const releaseLink = 'a[onclick^="torrent("]';
+  const torrentRows = $originalRows.get().map((row) => {
+    const $row = $(row);
+    const link = row.querySelector(releaseLink);
+    return {
+      row,
+      detail: $row.nextAll('.torrent_lenyilo, .torrent_lenyilo2').first()[0],
+      imdbId: (($row.find('.infolink').attr('href') || '').match(/\/(ev\d{7}\/\d{4}(?:-\d)?|(?:ch|co|ev|nm|tt)\d{7,})/i) || [])[1]?.toLowerCase() || '',
+      cover: (($row.find('img.infobar_ico').attr('onmouseover') || '').match(/'([^']*)'/) || [])[1],
+      id: link && new URL(link.href).searchParams.get('id'),
+      title: link ? link.title || link.textContent.trim() : '',
+      uploaded: Date.parse(($row.find('.box_feltoltve2').html() || '').replace(/<br\s*\/?>/i, 'T')),
+    };
+  });
 
-  if(!hasIMDBid) return; // if results contains no IMDB ID then don't alter the table
-
-  // ===========================================================================================
-  // CSS overload
-  // ===========================================================================================
-
-  // extract theme from stylesheet path     <link rel="stylesheet" href="https://static.ncore.pro/styles/default2/style_sslv11.css" type="text/css">
-  var theme = $('link[rel="stylesheet"][href^="https://static.ncore.pro/styles/"]').attr('href').match(/\/styles\/([^\/]*)\/style_/)[1];
-  $('body').addClass('theme_' + theme);
-
-  var qs = (new URL(document.location)).searchParams; // https://ncore.pro/torrents.php?miszerint=name&hogyan=DESC&tipus=hd_hun&mire=202&miben=name
-  var qsOrderBy   = qs.get("miszerint");
-  var qsOrderDesc = qs.get("hogyan") != 'ASC';
-  var specOrder   = (!qsOrderBy || qsOrderBy=='fid') && qsOrderDesc; //dátum szerint, csökkenő, de csoporton belül a legrégebbi dátum szerint, így előre kerülnek az új feltöltések
-
-  // overload some styles
-  var myStyle = document.createElement('style');
-  document.head.appendChild(myStyle);
-  var cssMod = myStyle.sheet;
-
-  cssMod.insertRule('.ajaxGetOtherVersions { cursor: pointer; float: right; border: 1px solid #838383; padding: 2px; background-color: #3c869a; font-weight: bold; }');
-
-  // table header
-  cssMod.insertRule('.box_borito { width: 164px; }');
-  cssMod.insertRule('.box_nev    { width: 343px; }');
-
-  // table items
-  cssMod.insertRule('.box_borito_img     { width: 182px; border: 1px solid #828282; float: left; margin-top: 1px; min-height: 32px; text-align: center;}');
-  cssMod.insertRule('.box_borito_img img { width: 182px; }');
-  cssMod.insertRule('.box_nev2           { width: 358px; height: 32px; }');
-  cssMod.insertRule('.box_nagy, .box_nagy2 { width: 659px; float: right; }');
-  cssMod.insertRule('.box_nagy.imdbinfo, .box_nagy2.imdbinfo { width:701px; padding:6px; height:auto; }');
-  cssMod.insertRule('.torrent_txt, .torrent_txt2      { text-overflow: ellipsis; width: 293px; overflow:hidden;}'); //313px for single icon, 293 for double
-  cssMod.insertRule('.torrent_txt a, .torrent_txt2 a  { text-overflow: ellipsis; }');
-  cssMod.insertRule('.box_borito         { width: 164px; }');
-  cssMod.insertRule('.box_nev            { width: 255px; }');
-  cssMod.insertRule('.box_alap_img       { float: right; }');
-  cssMod.insertRule('.box_torrent_all    { width: 900px; }');
-
-  cssMod.insertRule('.torrent_lenyilo, .torrent_lenyilo2 { width: 715px; float: right; }');
-  cssMod.insertRule('.torrent_lenyilo_lehetoseg { width: 715px; }');
-  cssMod.insertRule('.torrent_lenyilo  .torrent_lenyilo_tartalom  { width: 693px; }');
-  cssMod.insertRule('.torrent_lenyilo2 .torrent_lenyilo_tartalom  { width: 693px; }');
-  cssMod.insertRule('.torrent_leiras { width: 666px; }');
-  cssMod.insertRule('.hr_stuff       { width: 693px; }');
-
-  cssMod.insertRule('.torrent_lenyilo_tartalom .banner { zoom: 50%; }');
-
-  // theme specific overrides
-  cssMod.insertRule('.theme_brutecore .box_nagy, .theme_brutecore .box_nagy2 { width: 650px; padding-left: 0; }');
-  cssMod.insertRule('.theme_brutecore .box_alap_img { position: inherit; }');
-  cssMod.insertRule('.theme_brutecore .torrent_lenyilo_lehetoseg { width: 700px; }');
-  cssMod.insertRule('.theme_brutecore .torrent_konyvjelzo2 { margin: 16px 5px 0 0; }');
-
-  // ===========================================================================================
-  // Modify table header, Add cover, remove uploader column
-  // ===========================================================================================
-
-  $('.box_alcimek_all').prepend(`
+  const hasCovers = torrentRows.some((torrent) => torrent.imdbId);
+  const $browser = $list.closest('.lista_all').addClass('makeup-browser').toggleClass('makeup-has-covers', hasCovers);
+  const $headings = $browser.children('.box_alcimek_all');
+  if (hasCovers) {
+    $headings.prepend(`
       <div class="box_alap">
         <table class="alcim"><tbody><tr>
           <td><div class="alcim_bal"></div></td>
-          <td><div class="box_borito">Borító</div></td>
+          <td>Borító</td>
           <td><div class="alcim_jobb"></div></td>
         </tr></tbody></table>
       </div>
     `);
-
-  $('.box_alcimek_all .box_alap_utolso').remove();
-  $('.box_alcimek_all .box_alap:last').removeClass('box_alap').addClass('box_alap_utolso');
-  $('.box_torrent_all .box_feltolto2').remove();
-
-  // ===========================================================================================
-  // Detach originals from GUI
-  // ===========================================================================================
-
-  $('.box_torrent_all>div[style="clear:both;"]').remove();
-  $rowDivs.detach();
-
-  // ===========================================================================================
-  // Rebuild table using IMDB ID if available
-  // ===========================================================================================
-
-  // Distinct IMDB ids
-  var distinct = function (arr) {
-    var ret = [];
-    for (var i = 0; i < arr.length; i++)
-      if (ret.indexOf(arr[i]) == -1) ret.push(arr[i]);
-    return ret;
+    $headings.children('.box_alap_utolso').remove();
+    $headings.children('.box_alap').last().removeClass('box_alap').addClass('box_alap_utolso');
   }
 
-  var idList = distinct(torrents.map(function (t) { return t.imdbId; }));
+  let blocklist = GM_getValue(storageKey, '');
+  const $settings = $(`
+    <div class="makeup-blocklist">
+      <details>
+        <summary>Tiltólista</summary>
+        <form>
+          <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
+          <textarea id="makeup-blocklist" rows="4" placeholder="Bundesliga&#10;Korean&#10;tt1234567"></textarea>
+          <button type="submit">Mentés</button>
+        </form>
+      </details>
+      <span role="status"></span>
+    </div>
+  `).insertBefore($headings);
+  const $editor = $settings.find('textarea').val(blocklist);
+  const $status = $settings.find('[role="status"]');
+  const $empty = $('<div class="makeup-empty" hidden>A tiltólista az összes itteni találatot elrejti.</div>');
+  const groups = [];
 
-  if(specOrder){
-      var newestFirst = (d1, d2) => (d1 > d2)?-1:(d1 < d2)?1:0;
-      var oldestFirst = (t1, t2) => newestFirst(t1.uploaded, t2.uploaded)*-1;
-      var byImdbId = (id)=>(t)=>t.imdbId==id;
-      idList.sort((a,b)=>{
-          var a_minDate = torrents.filter(byImdbId(a)).sort(oldestFirst)[0].uploaded;
-          var b_minDate = torrents.filter(byImdbId(b)).sort(oldestFirst)[0].uploaded;
-          return newestFirst(a_minDate, b_minDate);
-      });
-  }
-
-  //re-populate list
-  for (var i = 0; i < idList.length; i++) {
-    var html = [];
-    var $siterank = null;
-    var noId = idList[i] == '';
-    var firstTorrentData = null;
-    for (var j = 0; j < torrents.length; j++) {
-      if (torrents[j].imdbId == idList[i]) {
-        var $mainRow = torrents[j].$mainRow;
-        if (html.length == 0 || noId) {
-            if(noId){
-                html.push(`<div class="box_borito_img"></div>`);
-            }else{
-                var src = torrents[j].coverImg;
-                if(!src){
-                    var imgs = torrents.filter((t)=>t.imdbId==idList[i] && t.coverImg).map((t)=>t.coverImg);
-                    if(imgs.length) src = imgs[0];
-                }
-                html.push(`<div class="box_borito_img" id="borito_img_${torrents[j].imdbId}">${(src ? '<img src="' + src + '">' : '')}</div>`);
-            }
-        }
-        if (firstTorrentData == null) firstTorrentData = torrents[j];
-        if (!$siterank) $siterank = $mainRow.find('.siterank');
-        if (torrents[j].coverImg) $mainRow.find('.infobar').remove();
-        if (!noId) $mainRow.find('.siterank').remove();
-
-        if (!$mainRow.find('.torrent_txt_also').html()) {
-          $mainRow.find('.torrent_txt_also').remove();
-          $mainRow.find('.torrent_txt').removeClass('torrent_txt').addClass('torrent_txt2');
-        }
-
-        $mainRow.find('nobr').text($mainRow.find('a').attr('title')); //replace shortend text with proper one
-
-        if(!noId && torrents[j].coverImg){
-          $mainRow.attr('onmouseover', `$('#borito_img_${torrents[j].imdbId} img').attr('src', '${torrents[j].coverImg}')`);
-        }
-
-        html.push($mainRow);
-        html.push(torrents[j].detailRow);
-
-        if (noId) {
-          html.push('<div style="clear:both;"></div>');
-        }
-      }
-    }
-    if (!noId) {
-      if ($siterank) {
-        var $infoBar = $('<div class="box_nagy imdbinfo">');
-        $siterank.find('span:first').text($siterank.find('span:first').attr('title'));
-        $infoBar.append($siterank);
-        $infoBar.append($('<div class="ajaxGetOtherVersions">Más verziók keresése</div>').click(
-          (function (ftd, $ib) { return function () { GetDetails(ftd, $ib); } })(firstTorrentData, $infoBar)
-        ));
-        html.push($infoBar);
-        //html.push('<div class="box_nagy imdbinfo">' + $siterank.html() + '<div class="ajaxGetOtherVersions" data-ftidx="' + firstTorrentIdx + '">Más verziók lekérdezése</div></div>');
-      }
-      html.push('<div style="clear:both;"></div>');
-    }
-    $('.box_torrent_all').append(html);
-  }
-
-  $('.box_torrent_all .ajaxGetOtherVersions').each(function (idx, itm) { });
-  $(html).find('.ajaxGetOtherVersions').click((function (ftd) { return function () { GetDetails(ftd); } })(firstTorrentData));
-
-  // change order of divs because of float:right
-  $('.box_torrent_all .box_torrent').each(function () {
-    $(this).prepend($(this).find('>div:last'));
+  $editor.on('keydown', (event) => event.stopPropagation());
+  $settings.find('form').on('submit', (event) => {
+    event.preventDefault();
+    saveBlocklist($editor.val());
   });
 
-  reArrangeOddEvenClasses();
-
-  // ===========================================================================================
-  // Functions to call
-  // ===========================================================================================
-
-  // rearrange odd/even row styles
-  function reArrangeOddEvenClasses() {
-    $('.box_torrent_all .box_nagy, .box_torrent_all .box_nagy2').each(function (idx, item) { $(item).toggleClass('box_nagy', idx % 2 == 0).toggleClass('box_nagy2', idx % 2 == 1) });
-    $('.box_torrent_all .torrent_lenyilo, .box_torrent_all .torrent_lenyilo2').each(function (idx, item) { $(item).toggleClass('torrent_lenyilo', idx % 2 == 1).toggleClass('torrent_lenyilo2', idx % 2 == 0) });
+  // Preserve the existing group order, including for entries without an IMDb ID.
+  const byImdb = new Map();
+  for (const torrent of torrentRows) {
+    if (!byImdb.has(torrent.imdbId)) byImdb.set(torrent.imdbId, []);
+    byImdb.get(torrent.imdbId).push(torrent);
   }
 
-  function GetDetails(torrentData, $infoBar) {
-    var id = torrentData.imdbId.substr(2); // remove "tt" from the id
-    var torrentsOnScreen = distinct($('.box_torrent_all a[href^="torrents.php?action=details&id="]').map(function () { return $(this).attr('href').match(/id=(\d+)/)[1] }));
-    $infoBar.find('.ajaxGetOtherVersions').html('<img src="https://static.ncore.pro/styles/ajax.gif">');
-    $.get("ajax.php?action=other_versions&id=" + id + "&fid=" + torrentData.torrentId + "&details=1")
-      .fail(function () {
-        $infoBar.find('.ajaxGetOtherVersions').html('Más verziók keresése');
-      })
-      .done(function (data) {
-        var $data = $(data);
-        var html = $data.find('.box_torrent_mini2').map(function () {
-          var $itm = $(this);
-          var torrentID = $itm.find('a[href^="torrents.php?action=details&id="]').attr('href').match(/id=(\d+)/)[1];
-          if (torrentsOnScreen.indexOf(torrentID) > -1) return '';
-          var title = $itm.find('.box_txt_ownfree a').attr('title');
-          return `<div class="box_torrent">
-                      <div class="box_nagy2">
-                        <div class="box_nev2">
-                          <div class="tabla_szoveg">
-                            <div style="cursor:pointer" onclick="konyvjelzo('${torrentID}');" class="torrent_konyvjelzo2"></div>
-                            <div class="torrent_txt2">
-                              <a href="torrents.php?action=details&amp;id=${torrentID}" onclick="torrent(${torrentID}); return false;" title="${title}"><nobr>${title}</nobr></a>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="users_box_sepa"></div>
-                        <div class="box_feltoltve2">${$itm.find('.box_feltoltve_other_short').html()}</div>
-                        <div class="users_box_sepa"></div>
-                        <div class="box_meret2">${$itm.find('.box_meret2').html()}</div>
-                        <div class="users_box_sepa"></div>
-                        <div class="box_d2">${$itm.find('.box_d2').html()}</div>
-                        <div class="users_box_sepa"></div>
-                        <div class="box_s2">${$itm.find('.box_s2').html()}</div>
-                        <div class="users_box_sepa"></div>
-                        <div class="box_l2">${$itm.find('.box_l2').html()}</div>
-                        <div class="users_box_sepa"></div>
-                      </div>
-                      <div class="box_alap_img">
-                        ${$itm.find('.box_alap_img').html()}
-                      </div>
-                    </div>
-                    <div class="torrent_lenyilo" style="display:none;" id="${torrentID}"></div>`;
+  const orderedGroups = [...byImdb.values()];
+  const sortBy = params.get('miszerint');
+  if (hasCovers && (!sortBy || sortBy === 'fid') && params.get('hogyan') !== 'ASC') {
+    orderedGroups.sort((a, b) => Math.min(...b.map((t) => t.uploaded)) - Math.min(...a.map((t) => t.uploaded)));
+  }
+
+  $list.children().detach();
+  for (const torrents of orderedGroups) {
+    if (torrents[0].imdbId) {
+      addGroup(torrents);
+    } else {
+      for (const torrent of torrents) addGroup([torrent]);
+    }
+  }
+  $list.append($empty);
+  applyBlocklist();
+
+  function normalizeTitle(title) {
+    return title.normalize('NFD').toLowerCase().replace(/\p{M}+/gu, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+
+  function saveBlocklist(value) {
+    blocklist = value.trim();
+    GM_setValue(storageKey, blocklist);
+    $editor.val(blocklist);
+    applyBlocklist();
+  }
+
+  function applyBlocklist() {
+    const ids = new Set();
+    const keywords = [];
+    for (const line of blocklist.split(/\r?\n/)) {
+      const rule = line.trim().toLowerCase();
+      if (/^(?:ch|co|ev|nm|tt)\d{7,}(?:\/\d{4}(?:-\d)?)?$/.test(rule)) {
+        ids.add(rule);
+      } else {
+        const keyword = normalizeTitle(rule);
+        if (keyword) keywords.push(keyword);
+      }
+    }
+
+    let hiddenCount = 0;
+    let visibleRows = 0;
+    for (const group of groups) {
+      const hideGroup = ids.has(group.imdbId);
+      let visible = 0;
+      for (const entry of group.entries) {
+        const hidden = hideGroup || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
+        entry.element.hidden = hidden;
+        if (hidden) {
+          hiddenCount++;
+        } else {
+          const even = visibleRows++ % 2 === 0;
+          $(entry.torrent.row).children('.box_nagy, .box_nagy2')
+            .toggleClass('box_nagy', even).toggleClass('box_nagy2', !even);
+          $(entry.torrent.detail).toggleClass('torrent_lenyilo2', even).toggleClass('torrent_lenyilo', !even);
+          visible++;
+        }
+      }
+      group.element.hidden = !visible;
+      if (group.cover) {
+        const firstCover = group.entries.find((entry) => !entry.element.hidden && entry.torrent.cover);
+        if (firstCover) group.cover.src = firstCover.torrent.cover;
+        group.cover.hidden = !firstCover;
+      }
+    }
+    $status.text(hiddenCount ? `Elrejtve: ${hiddenCount}` : '');
+    $empty.prop('hidden', visibleRows > 0);
+  }
+
+  function addGroup(torrents) {
+    const first = torrents[0];
+    const $group = $('<div class="makeup-group">').appendTo($list);
+    const $cover = $('<div class="makeup-cover">').appendTo($group);
+    const $entries = $('<div>').appendTo($group);
+    const group = { imdbId: first.imdbId, element: $group[0], entries: [] };
+    groups.push(group);
+
+    if (first.imdbId) {
+      group.cover = $('<img alt="">').appendTo($cover)[0];
+    }
+
+    const $rank = first.imdbId ? $(first.row).find('.siterank').first().detach() : $();
+    for (const torrent of torrents) addEntry(group, $entries, torrent);
+
+    if (!first.imdbId) return;
+
+    $rank.find('span[title]').each(function () { $(this).text(this.title); });
+    const $info = $('<div class="makeup-group-info">').append($rank).appendTo($entries);
+    if (first.id) {
+      $('<button type="button">Más verziók keresése</button>').appendTo($info).on('click', function () {
+        loadOtherVersions(group, $info, first, this);
+      });
+    }
+    $('<button type="button">Csoport letiltása</button>').appendTo($info).on('click', () => {
+      const rules = $editor.val().trim();
+      saveBlocklist([rules, first.imdbId].filter(Boolean).join('\n'));
+    });
+  }
+
+  function addEntry(group, $target, torrent, before) {
+    const $row = $(torrent.row);
+    const link = torrent.row.querySelector(releaseLink);
+    if (link) showFullTitle(link);
+    if (hasCovers) $row.find('.box_feltolto2').remove();
+    if (group.imdbId) {
+      $row.find('.siterank').remove();
+      if (torrent.cover) {
+        $row.find('.infobar').remove();
+        $row.on('mouseenter', () => { group.cover.src = torrent.cover; group.cover.hidden = false; });
+      }
+    }
+    const $extra = $row.find('.torrent_txt_also');
+    if (!$extra.children().length) {
+      $extra.remove();
+      $row.find('.torrent_txt').removeClass('torrent_txt').addClass('torrent_txt2');
+    }
+
+    const $entry = $('<div class="makeup-entry">').append(torrent.row, torrent.detail);
+    if (before) $entry.insertBefore($target);
+    else $entry.appendTo($target);
+    group.entries.push({ element: $entry[0], torrent, normalizedTitle: normalizeTitle(torrent.title) });
+  }
+
+  function loadOtherVersions(group, $info, first, button) {
+    const $button = $(button).prop('disabled', true).text('Betöltés…');
+    $.get('ajax.php', { action: 'other_versions', id: first.imdbId.slice(2), fid: first.id, details: 1 })
+      .fail(() => $button.prop('disabled', false).text('Más verziók keresése'))
+      .done((data) => {
+        const knownIds = new Set(groups.flatMap((item) => item.entries.map((entry) => entry.torrent.id)));
+        const $data = $($.parseHTML(data));
+        $data.find('.box_torrent_mini2').addBack('.box_torrent_mini2').each(function () {
+          const $source = $(this);
+          const sourceLink = this.querySelector('.box_txt_ownfree a[href*="action=details"]');
+          if (!sourceLink) return;
+          const id = new URL(sourceLink.href).searchParams.get('id');
+          if (!id || !/^\d+$/.test(id) || knownIds.has(id)) return;
+          knownIds.add(id);
+
+          const title = sourceLink.title || sourceLink.textContent.trim();
+          const $row = $(`
+            <div class="box_torrent">
+              <div class="box_alap_img"></div>
+              <div class="box_nagy2">
+                <div class="box_nev2">
+                  <div class="tabla_szoveg">
+                    <div class="torrent_konyvjelzo2" style="cursor:pointer"></div>
+                    <div class="torrent_txt2"><a></a></div>
+                  </div>
+                </div>
+                <div class="box_feltoltve2"></div><div class="box_meret2"></div>
+                <div class="box_d2"></div><div class="box_s2"></div><div class="box_l2"></div>
+              </div>
+            </div>
+          `);
+          $row.find('.torrent_txt2 a').attr({
+            href: sourceLink.getAttribute('href'),
+            onclick: `torrent(${id}); return false;`,
+            title,
+          }).text(title);
+          $row.find('.torrent_konyvjelzo2').attr('onclick', `konyvjelzo('${id}');`);
+          $row.find('.box_alap_img').append($source.find('.box_alap_img').contents());
+          $row.find('.box_feltoltve2').append($source.find('.box_feltoltve_other_short').contents());
+          for (const column of ['.box_meret2', '.box_d2', '.box_s2', '.box_l2']) {
+            $row.find(column).append($source.find(column).contents());
+          }
+          const detail = $('<div class="torrent_lenyilo" style="display:none">').attr('id', id)[0];
+          addEntry(group, $info, { row: $row[0], detail, id, title }, true);
         });
-        $(html.get().join('')).insertBefore($infoBar);
-        $infoBar.find('.ajaxGetOtherVersions').remove();
-        reArrangeOddEvenClasses();
+        $button.remove();
+        applyBlocklist();
       });
   }
 })();
