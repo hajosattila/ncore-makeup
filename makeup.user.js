@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.59
+// @version      0.6.60
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1329,7 +1329,7 @@
     let visibleRows = 0;
     let showGroup = false;
     for (const group of groups) {
-      const groupCover = hideCoverless && group.cover ? group.entries.find((entry) => entry.cover)?.cover : undefined;
+      const groupCover = group.cover ? group.entries.find((entry) => entry.cover)?.cover : undefined;
       const listed = ids.has(group.imdbId);
       const hideWithoutCover = hideCoverless && !groupCover;
       let visible = false;
