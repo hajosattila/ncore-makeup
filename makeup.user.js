@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.69
+// @version      0.6.71
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1092,6 +1092,14 @@
     .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
+    .makeup-button.makeup-filter-apply {
+      background: #505356;
+      color: #f3f4f4;
+      border-color: #717477;
+    }
+    .makeup-button.makeup-filter-apply:hover {
+      background: #606467;
+    }
     .makeup-button:disabled {
       cursor: default;
       opacity: 0.65;
@@ -1506,13 +1514,13 @@
     seriesFields.className = 'makeup-series-filter-fields';
     group.seriesFields = seriesFields;
     group.releaseFilters = Object.entries({
-      season: 'Évad',
-      episode: 'Epizód',
       resolution: 'Felbontás',
       source: 'Forrás',
       edition: 'Kiadás',
       hdr: 'Dinamika',
       team: 'Release',
+      season: 'Évad',
+      episode: 'Epizód',
     }).map(([key, title]) => {
       const label = document.createElement('label');
       label.textContent = title;
@@ -1535,24 +1543,20 @@
 
     const apply = document.createElement('button');
     apply.type = 'button';
-    apply.className = 'makeup-button';
+    apply.className = 'makeup-button makeup-filter-apply';
     apply.textContent = 'Szűrés';
     apply.addEventListener('click', applySelection);
-    const clear = document.createElement('button');
-    clear.type = 'button';
-    clear.className = 'makeup-button';
-    clear.textContent = 'Alaphelyzet';
-    clear.addEventListener('click', () => {
-      for (const { select } of group.releaseFilters) select.value = '';
-      refreshReleaseFilters(group);
-      applySelection();
-    });
     group.releaseCount = document.createElement('span');
     group.releaseCount.setAttribute('role', 'status');
     fields.prepend(seriesFields);
-    fields.append(apply, clear, group.releaseCount);
+    fields.append(apply, group.releaseCount);
+    const season = group.releaseFilters.find(({ key }) => key === 'season').select;
     fields.addEventListener('change', event => {
-      if (seriesFields.contains(event.target)) refreshReleaseFilters(group);
+      if (event.target.tagName !== 'SELECT') return;
+      if (event.target === season) {
+        group.releaseFilters.find(({ key }) => key === 'episode').select.value = '';
+      }
+      refreshReleaseFilters(group);
     });
     panel.append(summary, fields);
     content.append(panel);
@@ -1562,12 +1566,13 @@
   function refreshReleaseFilters(group) {
     if (!group.releaseFilters) return;
     let hasOptions = false;
-    const [{ select: season }, { select: episode }] = group.releaseFilters;
+    const season = group.releaseFilters.find(({ key }) => key === 'season').select;
     for (const { key, select, label } of group.releaseFilters) {
       const selected = select.value;
+      const constraints = group.releaseFilters.filter(field =>
+        field.key !== key && field.select.value && !(key === 'season' && field.key === 'episode'));
       const entries = group.entries.filter(({ tags }) =>
-        (key === 'season' || !season.value || tags.season.includes(season.value))
-        && (key === 'season' || key === 'episode' || !episode.value || tags.episode.includes(episode.value)));
+        constraints.every(field => tags[field.key].includes(field.select.value)));
       const available = new Set(entries.flatMap(({ tags }) => tags[key]));
       const values = key === 'hdr'
         ? ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG'].filter(value => available.has(value))
