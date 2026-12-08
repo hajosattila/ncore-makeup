@@ -43,4 +43,6 @@ Kattints egy előnézetre a teljes méretű kép megnyitásához.
 
 ## Eredeti projekt
 
-Az nCore Makeup Extra Victoare ncore-makeup userscriptjének önálló továbbfejlesztése. [Eredeti projekt](https://github.com/Victoare/ncore-makeup) · [MIT licenc](LICENSE)
+Az nCore Makeup Extra Victoare ncore-makeup userscriptjének önálló továbbfejlesztése.
+
+[Eredeti projekt](https://github.com/Victoare/ncore-makeup) · [MIT licenc](LICENSE)
