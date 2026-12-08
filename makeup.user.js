@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.24
+// @version      0.6.25
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -84,7 +84,8 @@
       margin-inline: auto;
     }
     .makeup-default {
-      --makeup-site-gutter: clamp(8px, 2.5vw, 32px);
+      /* The default frame has two 32 px edges in a 982 px texture. */
+      --makeup-site-gutter: min(3.259vw, 40.44px);
     }
     .makeup-default #container {
       max-width: calc(var(--makeup-site-width) + 2 * var(--makeup-site-gutter));
@@ -562,6 +563,22 @@
       padding: 2px;
       margin: 0;
       text-align: center;
+    }
+    .makeup-default.makeup-list .makeup-entry > .box_torrent,
+    .makeup-default.makeup-details #otherlist :is(.box_torrent_mini, .box_torrent_mini2) {
+      box-sizing: border-box;
+      border: 1px solid #828282;
+    }
+    .makeup-default.makeup-list .makeup-entry > .box_torrent > :is(.box_nagy, .box_nagy2),
+    .makeup-default.makeup-details #otherlist .box_nagy_mini {
+      border: 0;
+    }
+    .makeup-default :is(.makeup-entry, #otherlist) .box_alap_img {
+      display: grid;
+      place-items: center;
+      align-self: stretch;
+      min-width: 0;
+      border-width: 0 1px 0 0;
     }
     :is(.makeup-list .makeup-entry, .makeup-details #otherlist) .box_alap_img img {
       max-width: 100%;
