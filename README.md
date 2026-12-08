@@ -7,7 +7,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 
 > [!IMPORTANT]
-> A scriptet egyelőre csak a **Brutecore** témával teszteltük. A többi témánál előfordulhatnak elrendezési hibák. Használat előtt válts a Brutecore témára az nCore profilbeállításaiban.
+> A scriptet egyelőre csak a **Brutecore** témával teszteltem. A többi témánál előfordulhatnak elrendezési hibák. Használat előtt válts a Brutecore témára az nCore profilbeállításaiban.
 
 ## Mi változik az oldalon?
 
