@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.47
+// @version      0.6.48
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -43,9 +43,8 @@
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'makeup-toggle';
-  toggle.textContent = enabled ? 'Makeup: be' : 'Makeup: ki';
-  toggle.setAttribute('aria-label', 'Makeup Extra');
-  toggle.setAttribute('aria-pressed', String(enabled));
+  toggle.textContent = enabled ? 'Eredeti nézet' : 'Makeup nézet';
+  toggle.classList.toggle('makeup-toggle-active', enabled);
   toggle.addEventListener('click', () => {
     GM_setValue(enabledKey, !enabled);
     location.reload();
@@ -74,7 +73,7 @@
     #fej_fejlec_bg > .makeup-toggle {
       right: max(24px, calc((100% - 1160px) / 2 + 8px));
     }
-    .makeup-toggle[aria-pressed="true"] {
+    .makeup-toggle-active {
       border-color: #9abb74;
     }
     .makeup-toggle:hover {
@@ -1387,7 +1386,7 @@
     const source = torrents.find((torrent) => torrent.id);
     if (source) {
       const $feedback = $('<span role="status">').appendTo($actions);
-      $('<button type="button" class="makeup-button">Más verziók keresése</button>').appendTo($actions).on('click', function () {
+      $('<button type="button" class="makeup-button">További kiadások</button>').appendTo($actions).on('click', function () {
         loadOtherVersions(group, $entries, source.id, $(this), $feedback);
       });
     }
