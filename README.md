@@ -7,7 +7,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 
 > [!IMPORTANT]
-> A scriptet egyelőre csak a **Brutecore** témával teszteltem. A többi témánál előfordulhatnak elrendezési hibák. Használat előtt válts a Brutecore témára az nCore profilbeállításaiban.
+> A szélesített elrendezés a **Default** és a **Brutecore** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt, ha az még nyitva van.
 
 ## Mi változik az oldalon?
 
@@ -16,6 +16,10 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 - **Más verziók egy kattintással.** A torrentlistából további kiadásokat tölthetsz be, az adatlapon pedig a **Mutat** gomb szélesebb **Egyéb verziók** listát nyit meg.
 - **Szerkeszthető tiltólista.** Névrészlet vagy IMDb-azonosító alapján szűrhetsz, és egy kattintással elrejthetsz egy teljes IMDb-csoportot. Az **Elrejtve** számláló a saját tiltólistád találatait jelzi.
 - **Borító nélküli találatok elrejtése.** Opcionális szűrő a **Tiltólista** panelen.
+- **Makeup kapcsoló.** Az oldal fejlécében egy kattintással válthatsz az eredeti és a módosított nézet között.
+- **Köszönöm gomb és lenyitható névlista.** A torrent adatlapján a köszönetet mondók listája alapból össze van csukva.
+
+Más témákon az nCore eredeti elrendezése marad, és a Makeup kapcsoló, valamint a lenyitható köszönetlista érhető el.
 
 ## Képernyőképek
 

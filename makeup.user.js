@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.22
+// @version      0.6.38
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -34,9 +34,75 @@
 
   if (!document.getElementById('main_all')) return;
 
+  const enabledKey = 'makeupEnabled';
+  const enabled = GM_getValue(enabledKey, true);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'makeup-toggle';
+  toggle.textContent = enabled ? 'Makeup: be' : 'Makeup: ki';
+  toggle.setAttribute('aria-label', 'Makeup Extra');
+  toggle.setAttribute('aria-pressed', String(enabled));
+  toggle.addEventListener('click', () => {
+    GM_setValue(enabledKey, !enabled);
+    location.reload();
+  });
+
+  const toggleStyle = document.createElement('style');
+  toggleStyle.textContent = `
+    #fej_fejlec:has(> .makeup-toggle) {
+      position: relative;
+    }
+    .makeup-toggle {
+      box-sizing: border-box;
+      padding: 3px 8px;
+      border: 1px solid #838383;
+      border-radius: 3px;
+      background: #282828;
+      color: #eee;
+      font: 600 11px/1.3 sans-serif;
+      cursor: pointer;
+    }
+    #fej_fejlec > .makeup-toggle {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+    }
+    .makeup-toggle[aria-pressed="true"] {
+      border-color: #9abb74;
+    }
+    .makeup-toggle:hover {
+      background: #444;
+    }
+    .makeup-toggle:focus-visible {
+      outline: 2px solid #eee;
+      outline-offset: 2px;
+    }
+    .makeup-thanks-list summary {
+      cursor: pointer;
+      width: fit-content;
+    }
+    .makeup-thanks-list summary + div {
+      margin-top: 6px;
+    }
+  `;
+  document.head.append(toggleStyle);
+  const header = document.getElementById('fej_fejlec');
+  if (header) header.append(toggle);
+  else document.getElementById('main_all').prepend(toggle);
+
+  if (!enabled) return;
+
+  const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
+    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore)\//)?.[1])
+    .find(Boolean);
+  const isDefaultTheme = theme === 'default';
+
   const params = new URLSearchParams(location.search);
   const isTorrents = location.pathname === '/torrents.php';
   const isDetails = isTorrents && params.get('action') === 'details';
+  if (isDetails) collapseThankYouList();
+  if (!theme) return;
+
   const $list = isTorrents ? $('.box_torrent_all').first() : $();
   const $originalRows = $list.children('.box_torrent');
   const storageKey = 'blocklist';
@@ -49,6 +115,13 @@
   if (isDetails) document.body.classList.add('makeup-details');
   else if ($originalRows.length) document.body.classList.add('makeup-list');
   else document.body.classList.add('makeup-site-page');
+  if (isDefaultTheme) {
+    document.body.classList.add('makeup-default');
+    if (location.pathname === '/forum.php') document.body.classList.add('makeup-forum');
+    if (location.pathname === '/requests.php' && params.get('action') === 'details') {
+      document.body.classList.add('makeup-request-details');
+    }
+  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -78,6 +151,78 @@
       width: calc(100% - 2 * var(--makeup-site-gutter));
       max-width: var(--makeup-site-width);
       margin-inline: auto;
+    }
+    .makeup-default {
+      /* The default frame has two 32 px edges in a 982 px texture. */
+      --makeup-site-gutter: min(3.259vw, 40.44px);
+    }
+    .makeup-default:is(.makeup-list, .makeup-details) {
+      --makeup-type: 54px;
+    }
+    .makeup-default.makeup-list .makeup-has-covers .makeup-group {
+      padding-top: 3px;
+    }
+    .makeup-default.makeup-list .makeup-cover {
+      min-width: 0;
+      padding: 0 2px 3px;
+    }
+    .makeup-default.makeup-list .makeup-cover img:not([hidden]) {
+      box-sizing: border-box;
+      margin-bottom: 0;
+      border: 1px solid #828282;
+    }
+    .makeup-default #container {
+      max-width: calc(var(--makeup-site-width) + 2 * var(--makeup-site-gutter));
+      background-size: 100% auto;
+    }
+    .makeup-default #main {
+      background-size: 100% auto;
+    }
+    .makeup-default :is(#fej_csik_felso, #fej_fejlec, #menu_bg) {
+      width: calc(100% - 2 * var(--makeup-site-gutter));
+      max-width: var(--makeup-site-width);
+      background-size: 100% 100%;
+    }
+    .makeup-default #fej_fejlec {
+      height: auto;
+      aspect-ratio: 918 / 132;
+      background-repeat: no-repeat;
+    }
+    .makeup-default #menu_bg #menu_all {
+      width: 100%;
+    }
+    .makeup-default #infosav {
+      background-size: 100% 100%;
+    }
+    .makeup-default #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .lista_fej, .commentbox_fej, .box_forumtopic_all_fej) {
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+    .makeup-default.makeup-site-page .fobox_all:has(> .fobox_tartalom > .news_block_left) > .fobox_fej,
+    .makeup-default.makeup-site-page #req1 > .fobox_fej,
+    .makeup-request-details .fobox_all:has(> .fobox_tartalom > .keres_hatter) > .fobox_fej,
+    .makeup-default.makeup-site-page .lista_all:has(> .box_keresek_all) > .lista_fej {
+      display: flex;
+      align-items: center;
+      height: auto;
+      min-height: 23px;
+      padding-block: 3px;
+    }
+    .makeup-default :is(#container, #container_in, #div_body) {
+      height: auto;
+    }
+    .makeup-request-details #main {
+      min-height: 0;
+    }
+    .makeup-default #div_body {
+      background-size: calc(100% - 2 * var(--makeup-site-gutter)) auto;
+    }
+    .makeup-default #div_body_space {
+      height: 36px;
+    }
+    .makeup-default #footer {
+      padding-left: 0;
+      background-size: 100% 100%;
     }
     .makeup-wide :is(#menu_all, #footer) {
       display: flex;
@@ -246,6 +391,46 @@
       display: grid;
       grid-template-columns: 58px var(--makeup-request-columns);
     }
+    .makeup-default.makeup-site-page .box_alcimek_all:has(.box_keres_nev),
+    .makeup-default.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) {
+      grid-template-columns: 54px var(--makeup-request-columns);
+    }
+    .makeup-default.makeup-site-page .box_alcimek_all:has(.box_keres_nev) + .box_keresek_all {
+      margin-top: 2px;
+    }
+    .makeup-default.makeup-site-page .box_alcimek_all:has(.box_keres_nev) .alcim td:nth-child(2) > div {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      min-height: 20px;
+      padding-block: 3px;
+      line-height: 14px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-default.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) {
+      border-block: 1px solid #828282;
+    }
+    .makeup-default.makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres) {
+      border: 0;
+      box-shadow: inset -1px 0 #828282;
+    }
+    .makeup-default.makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres) > .users_box_sepa {
+      display: none;
+    }
+    .makeup-default.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) > .box_alap_img {
+      display: grid;
+      place-items: center;
+      align-self: stretch;
+      border-block: 0;
+      background-color: #616161;
+    }
+    .makeup-default.makeup-site-page .box_torrent_keresek:has(> .box_nagy2 > .box_nev_keres) > .box_alap_img {
+      background-color: #545454;
+    }
+    .makeup-default.makeup-site-page .box_torrent_keresek > .box_alap_img img {
+      display: block;
+      max-width: 100%;
+    }
     .makeup-site-page .box_alcimek_all:has(.box_forum_tema):not(:has(.box_forum_indito)),
     .makeup-site-page .box_forum:has(.box_forum_tema_txt) {
       display: grid;
@@ -330,6 +515,149 @@
       float: right;
       width: auto;
     }
+    .makeup-forum #main_tartalom :is(.fobox_fej, .lista_fej, .commentbox_fej, .box_forumtopic_all_fej) {
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 23px;
+      padding-block: 3px;
+      margin-inline: 0;
+      background-size: 100% 100%;
+    }
+    .makeup-forum :is(.fobox_tartalom, .forum_fobox_lab, .hsz_block) {
+      display: flow-root;
+      overflow-wrap: anywhere;
+    }
+    .makeup-forum :is(.forum_pager, .forum_newtopic),
+    .makeup-forum :is(.forum_oldalnev, .forum_kedvencek) {
+      max-width: 100%;
+      width: auto;
+    }
+    .makeup-forum .forum_newtopic {
+      float: right;
+    }
+    .makeup-forum .forum_stuff {
+      height: auto;
+      min-height: 12px;
+    }
+    .makeup-forum .box_forum_all {
+      width: 100%;
+      margin-inline: 0;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) {
+      display: grid;
+      grid-template-columns: 50px var(--makeup-forum-columns);
+      height: auto;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) > div {
+      min-width: 0;
+      margin: 0;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim :is(td:first-child, td:last-child) {
+      width: 8px;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim td:nth-child(2) > div {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      min-height: 20px;
+      padding-block: 3px;
+      line-height: 14px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-forum .box_forum:has(.box_forum_tema_txt) {
+      border-block: 1px solid #828282;
+    }
+    .makeup-forum .box_forum > :is(.box_nagy_forum_left, .box_nagy2_forum_left) {
+      display: grid;
+      place-items: center;
+      height: auto;
+      border-block: 0;
+    }
+    .makeup-forum .box_forum > :is(.box_nagy_forum_left, .box_nagy2_forum_left) > div {
+      float: none;
+      margin: 0;
+    }
+    .makeup-forum .box_forum > :is(.box_nagy_forum_right, .box_nagy2_forum_right) {
+      border: 0;
+      box-shadow: inset -1px 0 #828282;
+    }
+    .makeup-forum .box_forum_indito_txt {
+      box-sizing: border-box;
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-forum .box_forum_tema_txt2 {
+      margin-top: 0;
+    }
+    .makeup-forum .hsz_bal {
+      width: min(168px, 24%);
+      margin: 0 10px 0 0;
+    }
+    .makeup-forum .hsz_jobb_all {
+      display: flow-root;
+    }
+    .makeup-forum .hsz_jobb {
+      float: none;
+      width: auto;
+    }
+    .makeup-forum .hsz_jobb_felso_ico {
+      margin: 0;
+    }
+    .makeup-forum .hsz_jobb_felso {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px 8px;
+      min-height: 31px;
+      height: auto;
+      box-sizing: border-box;
+      padding: 4px 8px;
+      margin: 0;
+      background-size: 100% 100%;
+    }
+    .makeup-forum .hsz_jobb_felso_txt {
+      flex: 1 1 140px;
+      min-width: 0;
+      width: auto;
+      margin: 0;
+    }
+    .makeup-forum .hsz_jobb_felso_date {
+      margin: 0 0 0 auto;
+    }
+    .makeup-forum .hsz_jobb_felso_thumbs {
+      order: 1;
+      margin: 0;
+    }
+    .makeup-forum .hsz_jobb_comment {
+      margin-inline: 0;
+    }
+    .makeup-forum :is(.hsz_avatar_also, .hr_stuff, .hsz_iconok, .hsz_textarea, .textarea_fancy),
+    .makeup-forum :is(.hsz_avatar, .hsz_jobb_comment) :is(img, iframe, video) {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    .makeup-forum :is(.hsz_avatar, .hsz_jobb_comment) img {
+      height: auto;
+    }
+    .makeup-forum .hr_stuff {
+      width: 100%;
+    }
+    .makeup-forum :is(.hr_stuff, .hsz_avatar_also) {
+      background-size: 100% 100%;
+    }
+    .makeup-forum .hsz_iconok {
+      overflow-x: auto;
+    }
     .makeup-site-page .news_block_left {
       box-sizing: border-box;
       width: 100%;
@@ -402,7 +730,7 @@
       box-sizing: border-box;
       width: 100%;
     }
-    .makeup-details .hsz_jobb_felso {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -416,30 +744,26 @@
       padding: 3px 6px;
       text-align: left;
     }
-    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_txt {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso .hsz_jobb_felso_txt {
       width: auto;
       min-width: 0;
       margin: 0;
       overflow-wrap: anywhere;
     }
-    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_date {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso .hsz_jobb_felso_date {
       margin: 0 0 0 auto;
     }
-    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_thumbs {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso .hsz_jobb_felso_thumbs {
       order: 1;
       margin: 0;
     }
-    .makeup-details .hsz_jobb .hsz_jobb_comment {
+    .makeup-details:not(.makeup-default) .hsz_jobb .hsz_jobb_comment {
       margin-top: 0;
     }
-    .makeup-details .hsz_jobb {
+    .makeup-details:not(.makeup-default) .hsz_jobb {
       display: flow-root;
       float: none;
       width: auto;
-    }
-    .makeup-details #ncoreKoszonetAjax,
-    .makeup-details .torrent_leiras[hidden] {
-      display: none !important;
     }
     .makeup-list .makeup-browser:not(.makeup-has-covers) {
       --makeup-cover: 0px;
@@ -529,6 +853,30 @@
       margin: 0;
       text-align: center;
     }
+    .makeup-default.makeup-list .makeup-entry > .box_torrent,
+    .makeup-default.makeup-details #otherlist :is(.box_torrent_mini, .box_torrent_mini2) {
+      box-sizing: border-box;
+      border: 1px solid #828282;
+    }
+    .makeup-default.makeup-list .makeup-entry > .box_torrent > :is(.box_nagy, .box_nagy2),
+    .makeup-default.makeup-details #otherlist .box_nagy_mini {
+      border: 0;
+    }
+    .makeup-default :is(.makeup-entry, #otherlist) .box_alap_img {
+      display: grid;
+      place-items: center;
+      align-self: stretch;
+      min-width: 0;
+      padding-inline: 1px;
+      border-width: 0 1px 0 0;
+    }
+    .makeup-default .makeup-entry .box_alap_img {
+      align-items: start;
+      background-color: #616161;
+    }
+    .makeup-default .makeup-entry .box_torrent:has(> .box_nagy2) > .box_alap_img {
+      background-color: #545454;
+    }
     :is(.makeup-list .makeup-entry, .makeup-details #otherlist) .box_alap_img img {
       max-width: 100%;
       vertical-align: middle;
@@ -585,7 +933,8 @@
       background-repeat: no-repeat !important;
       background-size: 100% 100% !important;
     }
-    .makeup-details :is(#otherlist, .hsz_jobb_felso) {
+    .makeup-details #otherlist,
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso {
       position: relative;
       left: var(--makeup-panel-offset, 0px);
       right: auto;
@@ -705,16 +1054,53 @@
       new MutationObserver(showOtherTitles).observe(otherVersions, { childList: true, subtree: true });
     }
     alignDetailPanels(otherVersions);
-    for (const block of document.querySelectorAll('.torrent_leiras')) {
-      if (/^Akik (?:eddig )?megköszönték\b/i.test(block.textContent.trim())) block.hidden = true;
-    }
     return;
+  }
+
+  function collapseThankYouList() {
+    const thanks = document.getElementById('ncoreKoszonetAjax');
+    const panel = thanks?.closest('.torrent_leiras');
+    if (!panel) return;
+
+    for (const node of panel.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        node.textContent = node.textContent.replace(/Akik (?:eddig )?megköszönték:\s*/i, '');
+      }
+    }
+    while (panel.firstElementChild?.matches('br')) panel.firstElementChild.remove();
+
+    const updateList = () => {
+      const profiles = thanks.querySelectorAll('a[href*="profile.php?id="]').length;
+      if (!profiles) return;
+
+      const list = document.createElement('details');
+      list.className = 'makeup-thanks-list';
+      const label = document.createElement('summary');
+      label.textContent = `Megköszönték (${profiles})`;
+      const names = document.createElement('div');
+      const button = thanks.querySelector('.g_koszi')?.closest('a');
+      const buttonRow = button?.closest('p') || button;
+      for (const node of [...thanks.childNodes]) {
+        if (node !== buttonRow && !node.contains(buttonRow)) names.append(node);
+      }
+      list.append(label, names);
+      thanks.prepend(list);
+    };
+
+    updateList();
+    // nCore replaces this container's contents after the native thank-you action.
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      updateList();
+      observer.observe(thanks, { childList: true });
+    });
+    observer.observe(thanks, { childList: true });
   }
 
   function alignDetailPanels(otherVersions) {
     const selector = '.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom';
     const panels = new Map();
-    const elements = document.querySelectorAll('.hsz_jobb_felso, #otherlist');
+    const elements = document.querySelectorAll(isDefaultTheme ? '#otherlist' : '.hsz_jobb_felso, #otherlist');
 
     for (const element of elements) {
       let panel = element.closest('#main_tartalom');
