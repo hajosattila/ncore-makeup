@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.33
+// @version      0.6.34
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -162,7 +162,7 @@
       max-width: calc(var(--makeup-site-width) + 2 * var(--makeup-site-gutter));
       background-size: 100% auto;
     }
-    .makeup-default :is(#main, #div_body) {
+    .makeup-default #main {
       background-size: 100% auto;
     }
     .makeup-default :is(#fej_csik_felso, #fej_fejlec, #menu_bg) {
@@ -195,17 +195,21 @@
       min-height: 23px;
       padding-block: 3px;
     }
-    .makeup-request-details :is(#container, #container_in, #div_body) {
+    .makeup-default :is(#container, #container_in, #div_body) {
       height: auto;
     }
     .makeup-request-details #main {
       min-height: 0;
     }
-    .makeup-request-details #div_body {
+    .makeup-default #div_body {
       background-size: calc(100% - 2 * var(--makeup-site-gutter)) auto;
     }
-    .makeup-request-details #div_body_space {
+    .makeup-default #div_body_space {
       height: 36px;
+    }
+    .makeup-default #footer {
+      padding-left: 0;
+      background-size: 100% 100%;
     }
     .makeup-wide :is(#menu_all, #footer) {
       display: flex;
