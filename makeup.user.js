@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.50
+// @version      0.6.51
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1321,15 +1321,16 @@
       const hideWithoutCover = hideCoverless && !groupCover;
       let visible = false;
       let hasBlocklistMatch = false;
+      const activeFilters = group.releaseFilters?.filter(({ select }) => select.value) || [];
       let eligible = 0;
       let matched = 0;
       let firstCover;
       for (const entry of group.entries) {
         const matchesBlocklist = listed || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
         hasBlocklistMatch ||= matchesBlocklist;
-        const eligibleEntry = !matchesBlocklist && !hideWithoutCover;
-        const matchesFilters = !group.releaseFilters || group.releaseFilters.every(({ select, key }) =>
-          !select.value || entry.tags[key].includes(select.value));
+        const inScope = !entry.additionalVersion || group.showOtherVersions || activeFilters.length > 0;
+        const eligibleEntry = inScope && !matchesBlocklist && !hideWithoutCover;
+        const matchesFilters = activeFilters.every(({ select, key }) => entry.tags[key].includes(select.value));
         if (eligibleEntry) eligible++;
         entry.element.hidden = !eligibleEntry || !matchesFilters;
         if (entry.element.hidden) continue;
@@ -1388,7 +1389,11 @@
       const $feedback = $('<span role="status">').appendTo($actions);
       const $button = $('<button type="button" class="makeup-button">További kiadások</button>').appendTo($actions);
       const load = () => loadOtherVersions(group, $entries, source.id, $button, $feedback);
-      $button.on('click', load);
+      $button.on('click', () => {
+        group.showOtherVersions = true;
+        if (group.versionsLoaded) applyBlocklist();
+        else load();
+      });
       group.filterPanel?.addEventListener('toggle', () => {
         if (group.filterPanel.open && !group.versionsLoaded) load();
       });
@@ -1486,7 +1491,7 @@
     group.filterPanel.hidden = !group.canLoadVersions && (group.entries.length < 2 || !hasOptions);
   }
 
-  function addEntry(group, $target, torrent) {
+  function addEntry(group, $target, torrent, additionalVersion = false) {
     const $row = $(torrent.row);
     const link = torrent.row.querySelector(releaseLink);
     if (link) showFullTitle(link);
@@ -1510,6 +1515,7 @@
     const $entry = $('<div class="makeup-entry">').append(torrent.row, torrent.detail).appendTo($target);
     group.entries.push({
       element: $entry[0],
+      additionalVersion,
       rowClasses: $row.children('.box_nagy, .box_nagy2')[0]?.classList,
       detailClasses: torrent.detail?.classList,
       cover: torrent.cover,
@@ -1538,7 +1544,7 @@
           hasRelease = true;
           if (torrentIds.has(versionId)) continue;
 
-          addEntry(group, $entries, createVersion(row, link, versionId));
+          addEntry(group, $entries, createVersion(row, link, versionId), true);
           torrentIds.add(versionId);
         }
 
@@ -1546,7 +1552,7 @@
           $feedback.text(loadError);
           return;
         }
-        group.versionsLoaded = true;
+        group.versionsLoaded = Boolean(group.filterPanel);
         const added = group.entries.length - initialLength;
         if (added) {
           refreshReleaseFilters(group);
