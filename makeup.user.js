@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.67
+// @version      0.6.68
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1561,12 +1561,9 @@
       const values = key === 'hdr'
         ? ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG'].filter(value => available.has(value))
         : [...available].sort((a, b) => a.localeCompare(b, 'hu', { numeric: true }));
-      const needsSeason = key === 'episode' && !season.value;
-      select.disabled = needsSeason;
-      select.replaceChildren(new Option(needsSeason ? 'Előbb válassz évadot' : 'Mindegy', ''),
-        ...values.map(value => new Option(value, value)));
+      select.replaceChildren(new Option('Mindegy', ''), ...values.map(value => new Option(value, value)));
       if (values.includes(selected)) select.value = selected;
-      label.hidden = key !== 'episode' && !values.length;
+      label.hidden = key === 'episode' ? !season.value : !values.length;
       hasOptions ||= values.length > 0;
     }
     group.seriesFields.hidden = season.options.length < 2;
