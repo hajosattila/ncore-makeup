@@ -36,9 +36,10 @@ Kattints egy előnézetre a teljes méretű kép megnyitásához.
 
 ## Telepítés
 
-1. Telepítsd a Tampermonkey böngészőbővítményt. [Tampermonkey](https://www.tampermonkey.net/)
-2. Kattints a fenti **Telepítés** gombra, és erősítsd meg a telepítést a bővítményben. [Userscriptfájl](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
-3. Nyisd meg vagy töltsd újra az nCore torrentlistáját.
+1. Telepítsük a [**Violentmonkey**](https://violentmonkey.github.io/) vagy a [**Tampermonkey**](https://www.tampermonkey.net/) böngészőbővítményt.
+2. A [telepítési linkre](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js) kattintva adjuk hozzá a userscriptet.
+3. Az nCore profilbeállításaiban válasszuk az **nDefault**, az **nCold**, az **nSpring** vagy a **Brutecore** témát. A script automatikusan felismeri a beállított témát.
+4. Nyissuk meg vagy töltsük újra az oldalt.
 
 ## Eredeti projekt
 
