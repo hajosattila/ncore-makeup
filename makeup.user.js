@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.60
+// @version      0.6.61
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1479,13 +1479,13 @@
     seriesFields.className = 'makeup-series-filter-fields';
     group.seriesFields = seriesFields;
     group.releaseFilters = Object.entries({
+      season: 'Évad',
+      episode: 'Epizód',
       resolution: 'Felbontás',
       source: 'Forrás',
       edition: 'Kiadás',
       hdr: 'Dinamikatartomány',
       team: 'Release',
-      season: 'Évad',
-      episode: 'Epizód',
     }).map(([key, title]) => {
       const label = document.createElement('label');
       label.textContent = title;
@@ -1509,9 +1509,8 @@
     group.releaseCount.setAttribute('role', 'status');
     fields.prepend(seriesFields);
     fields.append(clear, group.releaseCount);
-    const season = group.releaseFilters.find(({ key }) => key === 'season').select;
     fields.addEventListener('change', event => {
-      if (event.target === season) refreshReleaseFilters(group);
+      if (seriesFields.contains(event.target)) refreshReleaseFilters(group);
       applyBlocklist();
     });
     panel.append(summary, fields);
@@ -1522,12 +1521,12 @@
   function refreshReleaseFilters(group) {
     if (!group.releaseFilters) return;
     let hasOptions = false;
-    const season = group.releaseFilters.find(({ key }) => key === 'season').select;
+    const [{ select: season }, { select: episode }] = group.releaseFilters;
     for (const { key, select, label } of group.releaseFilters) {
       const selected = select.value;
-      const entries = key === 'episode'
-        ? group.entries.filter(({ tags }) => tags.season.includes(season.value))
-        : group.entries;
+      const entries = group.entries.filter(({ tags }) =>
+        (key === 'season' || !season.value || tags.season.includes(season.value))
+        && (key === 'season' || key === 'episode' || !episode.value || tags.episode.includes(episode.value)));
       const available = new Set(entries.flatMap(({ tags }) => tags[key]));
       const values = key === 'hdr'
         ? ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG'].filter(value => available.has(value))
