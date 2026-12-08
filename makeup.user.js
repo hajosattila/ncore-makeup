@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.70
+// @version      0.6.71
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1093,12 +1093,12 @@
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
     .makeup-button.makeup-filter-apply {
-      background: #d7dadc;
-      color: #242628;
-      border-color: #d7dadc;
+      background: #505356;
+      color: #f3f4f4;
+      border-color: #717477;
     }
     .makeup-button.makeup-filter-apply:hover {
-      background: #eceeef;
+      background: #606467;
     }
     .makeup-button:disabled {
       cursor: default;
@@ -1554,7 +1554,11 @@
     fields.append(apply, group.releaseCount);
     const season = group.releaseFilters.find(({ key }) => key === 'season').select;
     fields.addEventListener('change', event => {
-      if (event.target === season) refreshReleaseFilters(group);
+      if (event.target.tagName !== 'SELECT') return;
+      if (event.target === season) {
+        group.releaseFilters.find(({ key }) => key === 'episode').select.value = '';
+      }
+      refreshReleaseFilters(group);
     });
     panel.append(summary, fields);
     content.append(panel);
@@ -1567,9 +1571,10 @@
     const season = group.releaseFilters.find(({ key }) => key === 'season').select;
     for (const { key, select, label } of group.releaseFilters) {
       const selected = select.value;
-      const entries = key === 'episode'
-        ? group.entries.filter(({ tags }) => tags.season.includes(season.value))
-        : group.entries;
+      const constraints = group.releaseFilters.filter(field =>
+        field.key !== key && field.select.value && !(key === 'season' && field.key === 'episode'));
+      const entries = group.entries.filter(({ tags }) =>
+        constraints.every(field => tags[field.key].includes(field.select.value)));
       const available = new Set(entries.flatMap(({ tags }) => tags[key]));
       const values = key === 'hdr'
         ? ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG'].filter(value => available.has(value))
