@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.51
+// @version      0.6.52
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1441,6 +1441,7 @@
     const panel = document.createElement('details');
     panel.className = 'makeup-release-filters';
     const summary = document.createElement('summary');
+    summary.className = 'makeup-button';
     summary.textContent = 'Szűrők';
     const fields = document.createElement('div');
     fields.className = 'makeup-release-filter-fields';
