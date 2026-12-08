@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.72
+// @version      0.6.73
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1092,14 +1092,6 @@
     .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
-    .makeup-button.makeup-filter-apply {
-      background: #505356;
-      color: #f3f4f4;
-      border-color: #717477;
-    }
-    .makeup-button.makeup-filter-apply:hover {
-      background: #606467;
-    }
     .makeup-button:disabled {
       cursor: default;
       opacity: 0.65;
@@ -1369,40 +1361,44 @@
       const groupCover = group.cover ? group.entries.find((entry) => entry.cover)?.cover : undefined;
       const listed = ids.has(group.imdbId);
       const hideWithoutCover = hideCoverless && !groupCover;
-      let visible = false;
       let hasBlocklistMatch = false;
-      const activeFilters = group.appliedReleaseFilters || [];
-      const filterableEntries = [];
+      const allowedEntries = new Set(group.entries.filter(entry => {
+        const matchesBlocklist = listed || keywords.some(keyword => entry.normalizedTitle.includes(keyword));
+        hasBlocklistMatch ||= matchesBlocklist;
+        return !matchesBlocklist && !hideWithoutCover;
+      }));
+      let activeFilters = [];
+      if (group.releaseFilters) {
+        const previous = group.filterableEntries;
+        group.filterableEntries = allowedEntries;
+        if (previous?.size !== allowedEntries.size ||
+            [...allowedEntries].some(entry => !previous.has(entry))) {
+          refreshReleaseFilters(group);
+        }
+        activeFilters = selectedReleaseFilters(group);
+      }
       let eligible = 0;
+      let matched = 0;
       let firstCover;
       for (const entry of group.entries) {
-        const matchesBlocklist = listed || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
-        hasBlocklistMatch ||= matchesBlocklist;
-        const allowed = !matchesBlocklist && !hideWithoutCover;
-        if (allowed && group.releaseFilters) filterableEntries.push(entry);
-        const eligibleEntry = allowed && inReleaseScope(group, entry, activeFilters);
+        const eligibleEntry = allowedEntries.has(entry) && inReleaseScope(group, entry, activeFilters);
         if (eligibleEntry) eligible++;
         entry.element.hidden = !eligibleEntry || !matchesReleaseFilters(entry, activeFilters);
         if (entry.element.hidden) continue;
+        matched++;
         const even = visibleRows++ % 2 === 0;
         entry.rowClasses?.toggle('box_nagy', even);
         entry.rowClasses?.toggle('box_nagy2', !even);
         entry.detailClasses?.toggle('torrent_lenyilo2', even);
         entry.detailClasses?.toggle('torrent_lenyilo', !even);
         firstCover ||= entry.cover;
-        visible = true;
       }
       if (hasBlocklistMatch) hiddenGroups++;
-      group.element.hidden = !visible && !(group.releaseFilters && eligible);
+      group.element.hidden = !matched && !(group.releaseFilters && eligible);
       showGroup ||= !group.element.hidden;
-      if (group.releaseFilters) {
-        const previous = group.filterableEntries;
-        group.filterableEntries = filterableEntries;
-        if (previous?.length !== filterableEntries.length ||
-            filterableEntries.some((entry, index) => entry !== previous[index])) {
-          refreshReleaseFilters(group);
-        }
-        updateReleaseCount(group);
+      if (group.releaseCount) {
+        const label = `${matched} / ${eligible} kiadás`;
+        if (group.releaseCount.textContent !== label) group.releaseCount.textContent = label;
       }
       if (group.cover) {
         firstCover ||= groupCover;
@@ -1525,15 +1521,12 @@
       .filter(({ value }) => value);
   }
 
-  function updateReleaseCount(group) {
-    const draft = selectedReleaseFilters(group);
-    const applied = group.appliedReleaseFilters || [];
-    const pending = draft.length !== applied.length ||
-      draft.some(({ key, value }, index) => key !== applied[index].key || value !== applied[index].value);
-    const entries = group.filterableEntries.filter(entry => inReleaseScope(group, entry, draft));
-    const matches = entries.filter(entry => matchesReleaseFilters(entry, draft)).length;
-    const label = `${pending ? 'Szűrés után: ' : ''}${matches} / ${entries.length} kiadás`;
-    if (group.releaseCount.textContent !== label) group.releaseCount.textContent = label;
+  function keepFilterPosition(anchor, update) {
+    const top = anchor.getBoundingClientRect().top;
+    update();
+    if (!anchor.getClientRects().length) return;
+    const shift = anchor.getBoundingClientRect().top - top;
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
   }
 
   function createReleaseFilters(group, content) {
@@ -1564,29 +1557,18 @@
       (key === 'season' || key === 'episode' ? seriesFields : fields).append(label);
       return { key, select, label };
     });
-    function applySelection() {
-      const top = summary.getBoundingClientRect().top;
-      group.appliedReleaseFilters = selectedReleaseFilters(group);
-      applyBlocklist();
-      const shift = summary.getBoundingClientRect().top - top;
-      if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
-    }
-
-    const apply = document.createElement('button');
-    apply.type = 'button';
-    apply.className = 'makeup-button makeup-filter-apply';
-    apply.textContent = 'Szűrés';
-    apply.addEventListener('click', applySelection);
     group.releaseCount = document.createElement('span');
     group.releaseCount.setAttribute('role', 'status');
     fields.prepend(seriesFields);
-    fields.append(apply, group.releaseCount);
+    fields.append(group.releaseCount);
     const [{ select: season }, { select: episode }] = group.releaseFilters;
     fields.addEventListener('change', event => {
       if (event.target.tagName !== 'SELECT') return;
-      if (event.target === season) episode.value = '';
-      refreshReleaseFilters(group);
-      updateReleaseCount(group);
+      keepFilterPosition(event.target, () => {
+        if (event.target === season) episode.value = '';
+        refreshReleaseFilters(group);
+        applyBlocklist();
+      });
     });
     panel.append(summary, fields);
     content.append(panel);
@@ -1596,7 +1578,7 @@
   function refreshReleaseFilters(group) {
     let hasOptions = false;
     const [{ select: season }] = group.releaseFilters;
-    const allEntries = group.filterableEntries;
+    const allEntries = [...group.filterableEntries];
     const draft = [];
     let matchingEntries = allEntries;
     for (const filter of selectedReleaseFilters(group)) {
@@ -1689,7 +1671,11 @@
         }
         group.versionsLoaded = Boolean(group.filterPanel);
         const added = group.entries.length - initialLength;
-        if (added) applyBlocklist();
+        if (added) {
+          const focused = document.activeElement;
+          if (group.filterPanel?.contains(focused)) keepFilterPosition(focused, applyBlocklist);
+          else applyBlocklist();
+        }
         $feedback.text(added ? `Új verziók betöltve: ${added}` : 'Nincs új verzió.');
       })
       .fail(() => $feedback.text(loadError))
