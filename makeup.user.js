@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.32
+// @version      0.6.33
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -103,7 +103,12 @@
   if (isDetails) document.body.classList.add('makeup-details');
   else if ($originalRows.length) document.body.classList.add('makeup-list');
   else document.body.classList.add('makeup-site-page');
-  if (isDefaultTheme) document.body.classList.add('makeup-default');
+  if (isDefaultTheme) {
+    document.body.classList.add('makeup-default');
+    if (location.pathname === '/requests.php' && params.get('action') === 'details') {
+      document.body.classList.add('makeup-request-details');
+    }
+  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -182,12 +187,25 @@
     }
     .makeup-default.makeup-site-page .fobox_all:has(> .fobox_tartalom > .news_block_left) > .fobox_fej,
     .makeup-default.makeup-site-page #req1 > .fobox_fej,
+    .makeup-request-details .fobox_all:has(> .fobox_tartalom > .keres_hatter) > .fobox_fej,
     .makeup-default.makeup-site-page .lista_all:has(> .box_keresek_all) > .lista_fej {
       display: flex;
       align-items: center;
       height: auto;
       min-height: 23px;
       padding-block: 3px;
+    }
+    .makeup-request-details :is(#container, #container_in, #div_body) {
+      height: auto;
+    }
+    .makeup-request-details #main {
+      min-height: 0;
+    }
+    .makeup-request-details #div_body {
+      background-size: calc(100% - 2 * var(--makeup-site-gutter)) auto;
+    }
+    .makeup-request-details #div_body_space {
+      height: 36px;
     }
     .makeup-wide :is(#menu_all, #footer) {
       display: flex;
