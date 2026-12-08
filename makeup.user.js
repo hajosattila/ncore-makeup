@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.73
+// @version      0.6.74
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1092,6 +1092,10 @@
     .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
+    .makeup-button.makeup-filter-reset {
+      font-size: 0.95em;
+      padding: 3px 8px;
+    }
     .makeup-button:disabled {
       cursor: default;
       opacity: 0.65;
@@ -1560,7 +1564,18 @@
     group.releaseCount = document.createElement('span');
     group.releaseCount.setAttribute('role', 'status');
     fields.prepend(seriesFields);
-    fields.append(group.releaseCount);
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'makeup-button makeup-filter-reset';
+    reset.textContent = 'Alaphelyzet';
+    reset.addEventListener('click', () => {
+      keepFilterPosition(reset, () => {
+        for (const { select } of group.releaseFilters) select.value = '';
+        refreshReleaseFilters(group);
+        applyBlocklist();
+      });
+    });
+    fields.append(reset, group.releaseCount);
     const [{ select: season }, { select: episode }] = group.releaseFilters;
     fields.addEventListener('change', event => {
       if (event.target.tagName !== 'SELECT') return;
