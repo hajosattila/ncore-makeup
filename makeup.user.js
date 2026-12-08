@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.28
+// @version      0.6.29
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -33,6 +33,57 @@
   'use strict';
 
   if (!document.getElementById('main_all')) return;
+
+  const enabledKey = 'makeupEnabled';
+  const enabled = GM_getValue(enabledKey, true);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'makeup-toggle';
+  toggle.textContent = enabled ? 'Makeup: be' : 'Makeup: ki';
+  toggle.setAttribute('aria-label', 'Makeup Extra');
+  toggle.setAttribute('aria-pressed', String(enabled));
+  toggle.addEventListener('click', () => {
+    GM_setValue(enabledKey, !enabled);
+    location.reload();
+  });
+
+  const toggleStyle = document.createElement('style');
+  toggleStyle.textContent = `
+    #fej_fejlec:has(> .makeup-toggle) {
+      position: relative;
+    }
+    .makeup-toggle {
+      box-sizing: border-box;
+      padding: 3px 8px;
+      border: 1px solid #838383;
+      border-radius: 3px;
+      background: #282828;
+      color: #eee;
+      font: 600 11px/1.3 sans-serif;
+      cursor: pointer;
+    }
+    #fej_fejlec > .makeup-toggle {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+    }
+    .makeup-toggle[aria-pressed="true"] {
+      border-color: #9abb74;
+    }
+    .makeup-toggle:hover {
+      background: #444;
+    }
+    .makeup-toggle:focus-visible {
+      outline: 2px solid #eee;
+      outline-offset: 2px;
+    }
+  `;
+  document.head.append(toggleStyle);
+  const header = document.getElementById('fej_fejlec');
+  if (header) header.append(toggle);
+  else document.getElementById('main_all').prepend(toggle);
+
+  if (!enabled) return;
 
   const isDefaultTheme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
     .some(({ href }) => new URL(href).pathname.startsWith('/styles/default/'));
