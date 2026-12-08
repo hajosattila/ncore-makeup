@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.42
+// @version      0.6.43
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -35,7 +35,7 @@
   if (!document.getElementById('main_all')) return;
 
   const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
-    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore)\//)?.[1])
+    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold)\//i)?.[1]?.toLowerCase())
     .find(Boolean);
 
   const enabledKey = 'makeupEnabled';
@@ -102,7 +102,7 @@
 
   if (!enabled) return;
 
-  const isDefaultTheme = theme === 'default';
+  const isDefaultTheme = theme === 'default' || theme === 'ncold';
 
   const params = new URLSearchParams(location.search);
   const isTorrents = location.pathname === '/torrents.php';

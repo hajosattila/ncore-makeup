@@ -7,7 +7,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 
 > [!IMPORTANT]
-> A szélesített elrendezés a **Default** és a **Brutecore** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt, ha az még nyitva van.
+> A szélesített elrendezés az **nDefault**, az **nCold** és a **Brutecore** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt, ha az még nyitva van.
 
 ## Mi változik az oldalon?
 
