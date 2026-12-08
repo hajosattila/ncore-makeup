@@ -6,6 +6,9 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 
+> [!IMPORTANT]
+> A scriptet egyelőre csak a **Brutecore** témával teszteltük. Az alapértelmezett témánál előfordulhatnak elrendezési hibák. Használat előtt válts a Brutecore témára az nCore profilbeállításaiban.
+
 ## Mi változik az oldalon?
 
 - **Borítós IMDb-csoportosítás.** Egy film vagy sorozat kiadásai közös borító alatt jelennek meg.
@@ -13,8 +16,6 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 - **Más verziók egy kattintással.** A torrentlistából további kiadásokat tölthetsz be, az adatlapon pedig a **Mutat** gomb szélesebb **Egyéb verziók** listát nyit meg.
 - **Szerkeszthető tiltólista.** Névrészlet vagy IMDb-azonosító alapján szűrhetsz, és egy kattintással elrejthetsz egy teljes IMDb-csoportot. Az **Elrejtve** számláló a saját tiltólistád találatait jelzi.
 - **Borító nélküli találatok elrejtése.** Opcionális szűrő a **Tiltólista** panelen.
-
-**Tesztelve:** Brutecore témával.
 
 ## Képernyőképek
 
