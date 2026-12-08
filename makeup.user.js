@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.49
+// @version      0.6.50
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1377,16 +1377,20 @@
 
     $rank.find('span[title]').each(function () { $(this).text(this.title); });
     const $info = $('<div class="makeup-group-info">').append($rank).appendTo($content);
+    const source = torrents.find((torrent) => torrent.id);
     if (theme === 'brutecore') {
+      group.canLoadVersions = Boolean(source);
       group.filterPanel = createReleaseFilters(group, $content[0]);
       refreshReleaseFilters(group);
     }
     const $actions = $('<div class="makeup-group-actions">').appendTo($info);
-    const source = torrents.find((torrent) => torrent.id);
     if (source) {
       const $feedback = $('<span role="status">').appendTo($actions);
-      $('<button type="button" class="makeup-button">További kiadások</button>').appendTo($actions).on('click', function () {
-        loadOtherVersions(group, $entries, source.id, $(this), $feedback);
+      const $button = $('<button type="button" class="makeup-button">További kiadások</button>').appendTo($actions);
+      const load = () => loadOtherVersions(group, $entries, source.id, $button, $feedback);
+      $button.on('click', load);
+      group.filterPanel?.addEventListener('toggle', () => {
+        if (group.filterPanel.open && !group.versionsLoaded) load();
       });
     }
     $('<button type="button" class="makeup-button">Tartalom elrejtése</button>').appendTo($actions).on('click', () => {
@@ -1405,7 +1409,8 @@
   function releaseTags(title) {
     const words = normalizeTitle(title);
     return {
-      resolution: words.match(/\b(?:720|1080|2160)p\b/g) || [],
+      resolution: words.match(/\b(?:480|576|720|1080|1440|2160|4320)p\b|\b1080i\b/g)
+        || (/\b(?:uhd|4k)\b/.test(words) ? ['2160p'] : []),
       source: [
         /\b(?:blu ?ray|uhd ?blu ?ray|bdrip|brrip)\b/.test(words) && 'Blu-ray',
         /\bweb ?dl\b/.test(words) && 'WEB-DL',
@@ -1478,7 +1483,7 @@
       label.hidden = !values.length;
       hasOptions ||= values.length > 0;
     }
-    group.filterPanel.hidden = group.entries.length < 2 || !hasOptions;
+    group.filterPanel.hidden = !group.canLoadVersions && (group.entries.length < 2 || !hasOptions);
   }
 
   function addEntry(group, $target, torrent) {
@@ -1514,6 +1519,7 @@
   }
 
   function loadOtherVersions(group, $entries, id, $button, $feedback) {
+    if ($button.prop('disabled')) return;
     const loadError = 'A verziók lekérése sikertelen. Próbáld újra.';
     $button.prop('disabled', true);
     $feedback.text('Betöltés…');
@@ -1540,6 +1546,7 @@
           $feedback.text(loadError);
           return;
         }
+        group.versionsLoaded = true;
         const added = group.entries.length - initialLength;
         if (added) {
           refreshReleaseFilters(group);
