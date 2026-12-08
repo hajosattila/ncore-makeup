@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.69
+// @version      0.6.70
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1092,6 +1092,14 @@
     .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
+    .makeup-button.makeup-filter-apply {
+      background: #d7dadc;
+      color: #242628;
+      border-color: #d7dadc;
+    }
+    .makeup-button.makeup-filter-apply:hover {
+      background: #eceeef;
+    }
     .makeup-button:disabled {
       cursor: default;
       opacity: 0.65;
@@ -1537,22 +1545,13 @@
 
     const apply = document.createElement('button');
     apply.type = 'button';
-    apply.className = 'makeup-button';
+    apply.className = 'makeup-button makeup-filter-apply';
     apply.textContent = 'Szűrés';
     apply.addEventListener('click', applySelection);
-    const clear = document.createElement('button');
-    clear.type = 'button';
-    clear.className = 'makeup-button';
-    clear.textContent = 'Alaphelyzet';
-    clear.addEventListener('click', () => {
-      for (const { select } of group.releaseFilters) select.value = '';
-      refreshReleaseFilters(group);
-      applySelection();
-    });
     group.releaseCount = document.createElement('span');
     group.releaseCount.setAttribute('role', 'status');
     fields.prepend(seriesFields);
-    fields.append(apply, clear, group.releaseCount);
+    fields.append(apply, group.releaseCount);
     fields.addEventListener('change', event => {
       if (seriesFields.contains(event.target)) refreshReleaseFilters(group);
     });
