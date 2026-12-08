@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.42
+// @version      0.6.44
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -35,7 +35,7 @@
   if (!document.getElementById('main_all')) return;
 
   const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
-    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore)\//)?.[1])
+    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring)\//i)?.[1]?.toLowerCase())
     .find(Boolean);
 
   const enabledKey = 'makeupEnabled';
@@ -102,7 +102,7 @@
 
   if (!enabled) return;
 
-  const isDefaultTheme = theme === 'default';
+  const isDefaultTheme = theme === 'default' || theme === 'ncold' || theme === 'nspring';
 
   const params = new URLSearchParams(location.search);
   const isTorrents = location.pathname === '/torrents.php';
@@ -205,10 +205,8 @@
       background-repeat: no-repeat;
       background-size: 100% 100%;
     }
-    .makeup-default.makeup-site-page .fobox_all:has(> .fobox_tartalom > .news_block_left) > .fobox_fej,
-    .makeup-default.makeup-site-page #req1 > .fobox_fej,
-    .makeup-request-details .fobox_all:has(> .fobox_tartalom > .keres_hatter) > .fobox_fej,
-    .makeup-default.makeup-site-page .lista_all:has(> .box_keresek_all) > .lista_fej {
+    .makeup-default #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .lista_fej:not(.makeup-browser-header)) {
+      box-sizing: border-box;
       display: flex;
       align-items: center;
       height: auto;
@@ -296,6 +294,13 @@
       width: 100%;
       height: auto;
       min-height: 32px;
+    }
+    .makeup-default.makeup-profile #profile_top {
+      display: block;
+      min-height: 24px;
+      padding: 4px 8px;
+      line-height: 14px;
+      overflow-wrap: anywhere;
     }
     .makeup-profile #profile_top .profile_top_c {
       flex: 1;
