@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.46
+// @version      0.6.47
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -998,6 +998,27 @@
     .makeup-browser-title {
       font-weight: 700;
     }
+    .makeup-release-filters {
+      margin: 4px 8px 8px;
+    }
+    .makeup-release-filters summary {
+      cursor: pointer;
+      width: fit-content;
+    }
+    .makeup-release-filter-fields {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 6px 10px;
+      margin-top: 6px;
+    }
+    .makeup-release-filter-fields label[hidden] {
+      display: none;
+    }
+    .makeup-release-filter-fields label {
+      display: grid;
+      gap: 3px;
+    }
     .makeup-group-info, .makeup-group-actions, .makeup-blocklist-controls {
       display: flex;
       align-items: center;
@@ -1294,18 +1315,26 @@
 
     let hiddenGroups = 0;
     let visibleRows = 0;
+    let showGroup = false;
     for (const group of groups) {
       const groupCover = hideCoverless && group.cover ? group.entries.find((entry) => entry.cover)?.cover : undefined;
       const listed = ids.has(group.imdbId);
       const hideWithoutCover = hideCoverless && !groupCover;
       let visible = false;
       let hasBlocklistMatch = false;
+      let eligible = 0;
+      let matched = 0;
       let firstCover;
       for (const entry of group.entries) {
         const matchesBlocklist = listed || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
         hasBlocklistMatch ||= matchesBlocklist;
-        entry.element.hidden = matchesBlocklist || hideWithoutCover;
+        const eligibleEntry = !matchesBlocklist && !hideWithoutCover;
+        const matchesFilters = !group.releaseFilters || group.releaseFilters.every(({ select, key }) =>
+          !select.value || entry.tags[key].includes(select.value));
+        if (eligibleEntry) eligible++;
+        entry.element.hidden = !eligibleEntry || !matchesFilters;
         if (entry.element.hidden) continue;
+        matched++;
         const even = visibleRows++ % 2 === 0;
         entry.rowClasses?.toggle('box_nagy', even);
         entry.rowClasses?.toggle('box_nagy2', !even);
@@ -1315,7 +1344,9 @@
         visible = true;
       }
       if (hasBlocklistMatch) hiddenGroups++;
-      group.element.hidden = !visible;
+      group.element.hidden = !visible && !(group.releaseFilters && eligible);
+      showGroup ||= !group.element.hidden;
+      if (group.releaseCount) group.releaseCount.textContent = `${matched} / ${eligible} kiadás`;
       if (group.cover) {
         firstCover ||= groupCover;
         if (firstCover && group.cover.getAttribute('src') !== firstCover) group.cover.src = firstCover;
@@ -1323,7 +1354,7 @@
       }
     }
     $status.text(hiddenGroups ? `Elrejtve: ${hiddenGroups}` : '');
-    $empty.prop('hidden', visibleRows > 0);
+    $empty.prop('hidden', showGroup);
   }
 
   function addGroup(torrents) {
@@ -1344,6 +1375,11 @@
     for (const torrent of torrents) addEntry(group, $entries, torrent);
 
     if (!first.imdbId) return;
+
+    if (theme === 'brutecore') {
+      group.filterPanel = createReleaseFilters(group, $entries[0]);
+      refreshReleaseFilters(group);
+    }
 
     $rank.find('span[title]').each(function () { $(this).text(this.title); });
     const $info = $('<div class="makeup-group-info">').append($rank).appendTo($content);
@@ -1366,6 +1402,85 @@
       const rule = label ? first.imdbId + ' (' + label + ')' : first.imdbId;
       saveBlocklist([rules, rule].filter(Boolean).join('\n'));
     });
+  }
+
+  function releaseTags(title) {
+    const words = normalizeTitle(title);
+    return {
+      resolution: words.match(/\b(?:720|1080|2160)p\b/g) || [],
+      source: [
+        /\b(?:blu ?ray|uhd ?blu ?ray|bdrip|brrip)\b/.test(words) && 'Blu-ray',
+        /\bweb ?dl\b/.test(words) && 'WEB-DL',
+        /\bweb ?rip\b/.test(words) && 'WEBRip',
+        /\bhdtv\b/.test(words) && 'HDTV',
+      ].filter(Boolean),
+      edition: [
+        /\bremux\b/.test(words) && 'REMUX',
+        /\b(?:complete|full) (?:uhd )?(?:blu ?ray|bd|disc)\b/.test(words) && 'Teljes lemez',
+      ].filter(Boolean),
+      hdr: [
+        /\b(?:hdr10plus|hdr10p)\b|\bhdr10\+/i.test(title) && 'HDR10+',
+        /\bhdr10\b(?!\+)/i.test(title) && 'HDR10',
+        /\bhdr\b/.test(words) && 'HDR',
+        /\b(?:dv|dovi|dolby vision)\b/.test(words) && 'Dolby Vision',
+        /\bhlg\b/.test(words) && 'HLG',
+      ].filter(Boolean),
+      team: [title.match(/-([a-z0-9][a-z0-9._]{0,29})$/i)?.[1]?.toUpperCase()].filter(Boolean),
+    };
+  }
+
+  function createReleaseFilters(group, entries) {
+    const panel = document.createElement('details');
+    panel.className = 'makeup-release-filters';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Szűrők';
+    const fields = document.createElement('div');
+    fields.className = 'makeup-release-filter-fields';
+    group.releaseFilters = Object.entries({
+      resolution: 'Felbontás',
+      source: 'Forrás',
+      edition: 'Kiadás',
+      hdr: 'HDR',
+      team: 'Release-csapat',
+    }).map(([key, title]) => {
+      const label = document.createElement('label');
+      label.textContent = title;
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', title);
+      label.append(select);
+      fields.append(label);
+      return { key, select, label };
+    });
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'makeup-button';
+    clear.textContent = 'Alaphelyzet';
+    clear.addEventListener('click', () => {
+      for (const { select } of group.releaseFilters) select.value = '';
+      applyBlocklist();
+    });
+    group.releaseCount = document.createElement('span');
+    group.releaseCount.setAttribute('role', 'status');
+    fields.append(clear, group.releaseCount);
+    fields.addEventListener('change', applyBlocklist);
+    panel.append(summary, fields);
+    entries.before(panel);
+    return panel;
+  }
+
+  function refreshReleaseFilters(group) {
+    if (!group.releaseFilters) return;
+    let hasOptions = false;
+    for (const { key, select, label } of group.releaseFilters) {
+      const selected = select.value;
+      const values = [...new Set(group.entries.flatMap(({ tags }) => tags[key]))]
+        .sort((a, b) => a.localeCompare(b, 'hu', { numeric: true }));
+      select.replaceChildren(new Option('Mindegy', ''), ...values.map(value => new Option(value, value)));
+      if (values.includes(selected)) select.value = selected;
+      label.hidden = !values.length;
+      hasOptions ||= values.length > 0;
+    }
+    group.filterPanel.hidden = group.entries.length < 2 || !hasOptions;
   }
 
   function addEntry(group, $target, torrent) {
@@ -1396,6 +1511,7 @@
       detailClasses: torrent.detail?.classList,
       cover: torrent.cover,
       normalizedTitle: normalizeTitle(torrent.title),
+      tags: theme === 'brutecore' ? releaseTags(torrent.title) : undefined,
     });
   }
 
@@ -1427,7 +1543,10 @@
           return;
         }
         const added = group.entries.length - initialLength;
-        if (added) applyBlocklist();
+        if (added) {
+          refreshReleaseFilters(group);
+          applyBlocklist();
+        }
         $feedback.text(added ? `Új verziók betöltve: ${added}` : 'Nincs új verzió.');
       })
       .fail(() => $feedback.text(loadError))
