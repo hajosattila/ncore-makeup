@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.34
+// @version      0.6.35
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -105,6 +105,7 @@
   else document.body.classList.add('makeup-site-page');
   if (isDefaultTheme) {
     document.body.classList.add('makeup-default');
+    if (location.pathname === '/forum.php') document.body.classList.add('makeup-forum');
     if (location.pathname === '/requests.php' && params.get('action') === 'details') {
       document.body.classList.add('makeup-request-details');
     }
@@ -501,6 +502,146 @@
     .makeup-site-page .forum_kedvencek {
       float: right;
       width: auto;
+    }
+    .makeup-forum #main_tartalom :is(.fobox_fej, .lista_fej, .commentbox_fej, .box_forumtopic_all_fej) {
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 23px;
+      padding-block: 3px;
+      margin-inline: 0;
+      background-size: 100% 100%;
+    }
+    .makeup-forum :is(.fobox_tartalom, .forum_fobox_lab, .hsz_block) {
+      display: flow-root;
+      overflow-wrap: anywhere;
+    }
+    .makeup-forum :is(.forum_pager, .forum_newtopic),
+    .makeup-forum :is(.forum_oldalnev, .forum_kedvencek) {
+      max-width: 100%;
+      width: auto;
+    }
+    .makeup-forum .forum_newtopic {
+      float: right;
+    }
+    .makeup-forum .forum_stuff {
+      height: auto;
+      min-height: 12px;
+    }
+    .makeup-forum .box_forum_all {
+      width: 100%;
+      margin-inline: 0;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) {
+      display: grid;
+      grid-template-columns: 50px var(--makeup-forum-columns);
+      height: auto;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) > div {
+      min-width: 0;
+      margin: 0;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim :is(td:first-child, td:last-child) {
+      width: 8px;
+    }
+    .makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim td:nth-child(2) > div {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      min-height: 20px;
+      padding-block: 3px;
+      line-height: 14px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-forum .box_forum:has(.box_forum_tema_txt) {
+      border-block: 1px solid #828282;
+    }
+    .makeup-forum .box_forum > :is(.box_nagy_forum_left, .box_nagy2_forum_left) {
+      display: grid;
+      place-items: center;
+      height: auto;
+      border-block: 0;
+    }
+    .makeup-forum .box_forum > :is(.box_nagy_forum_left, .box_nagy2_forum_left) > div {
+      float: none;
+      margin: 0;
+    }
+    .makeup-forum .box_forum > :is(.box_nagy_forum_right, .box_nagy2_forum_right) {
+      border: 0;
+      box-shadow: inset -1px 0 #828282;
+    }
+    .makeup-forum .box_forum_indito_txt {
+      box-sizing: border-box;
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-forum .box_forum_tema_txt2 {
+      margin-top: 0;
+    }
+    .makeup-forum .hsz_bal {
+      width: min(168px, 24%);
+      margin: 0 10px 0 0;
+    }
+    .makeup-forum .hsz_jobb_all {
+      display: flow-root;
+    }
+    .makeup-forum .hsz_jobb {
+      float: none;
+      width: auto;
+    }
+    .makeup-forum .hsz_jobb_felso_ico {
+      margin: 0;
+    }
+    .makeup-forum .hsz_jobb_felso {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px 8px;
+      min-height: 31px;
+      height: auto;
+      box-sizing: border-box;
+      padding: 4px 8px;
+      margin: 0;
+      background-size: 100% 100%;
+    }
+    .makeup-forum .hsz_jobb_felso_txt {
+      flex: 1 1 140px;
+      min-width: 0;
+      width: auto;
+      margin: 0;
+    }
+    .makeup-forum .hsz_jobb_felso_date {
+      margin: 0 0 0 auto;
+    }
+    .makeup-forum .hsz_jobb_felso_thumbs {
+      order: 1;
+      margin: 0;
+    }
+    .makeup-forum .hsz_jobb_comment {
+      margin-inline: 0;
+    }
+    .makeup-forum :is(.hsz_avatar_also, .hr_stuff, .hsz_iconok, .hsz_textarea, .textarea_fancy),
+    .makeup-forum :is(.hsz_avatar, .hsz_jobb_comment) :is(img, iframe, video) {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    .makeup-forum :is(.hsz_avatar, .hsz_jobb_comment) img {
+      height: auto;
+    }
+    .makeup-forum :is(.hr_stuff, .hsz_avatar_also) {
+      background-size: 100% 100%;
+    }
+    .makeup-forum .hsz_iconok {
+      overflow-x: auto;
     }
     .makeup-site-page .news_block_left {
       box-sizing: border-box;
