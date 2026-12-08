@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.20
+// @version      0.6.21
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -539,6 +539,10 @@
       gap: 5px;
       padding: 4px 5px;
     }
+    .makeup-list .makeup-entry .tabla_szoveg > .torrent_new {
+      flex: none;
+      margin: 0 0 0 auto;
+    }
     .makeup-list .makeup-entry :is(.torrent_konyvjelzo, .torrent_konyvjelzo2) {
       flex: none;
       margin: 0;
@@ -950,6 +954,9 @@
     const $row = $(torrent.row);
     const link = torrent.row.querySelector(releaseLink);
     if (link) showFullTitle(link);
+    const titleBar = torrent.row.querySelector('.tabla_szoveg');
+    const newBadge = torrent.row.querySelector('.box_nev2 .torrent_new');
+    if (titleBar && newBadge) titleBar.append(newBadge);
     if (hasCovers) $row.find('.box_feltolto2').remove();
     if (group.imdbId) {
       $row.find('.siterank').remove();
