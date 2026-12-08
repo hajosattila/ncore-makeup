@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.43
+// @version      0.6.44
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
