@@ -8,12 +8,11 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 ## Mi változik az oldalon?
 
-- **Egységes szélesség az nCore főbb fülén.** A tartalmi panelek, a felső menü, a felhasználói sáv és a lábléc a Letöltés nézet szélességéhez igazodnak. A széles elrendezés a Főoldalon, a Kéréseknél, a Fórumon, a Wikin és a többi fő menüponton is működik.
-- **Csoportosítás közös borítóval.** Az aktuális torrentlista azonos IMDb-azonosítójú release-ei egy helyen látszanak. A **Más verziók keresése** gombbal további release-eket tölthetsz be az adott tartalomhoz.
-- **Szélesebb Név oszlop a torrentlistában.** A hosszú release-nevek szükség esetén több sorba törnek.
-- **Lenyitható Egyéb verziók lista teljes release-nevekkel.** A torrent adatlapján a **Más verziók** melletti **Mutat** gomb nyitja meg a listát. A táblázat kitölti az adatlap szélességét, így a korábban rövidre vágott hosszú release-nevek is teljes egészükben olvashatók.
-- **Borító nélküli találatok elrejtése.** A torrentböngésző **Tiltólista** paneljén pipáld be az azonos nevű jelölőnégyzetet, majd kattints a **Mentés** gombra. A szűrő alapból ki van kapcsolva. Ha egy IMDb-csoport legalább egy release-éhez van borító, a borítószűrő az egész csoportot meghagyja.
-- **Szerkeszthető tiltólista.** A **Böngésző** fejléc jobb szélén nyisd meg a **Tiltólistát**, majd írj be soronként egy névrészletet vagy IMDb-azonosítót. A `Forma 1` például a `Forma.1` címrészletre is illeszkedik. A **Tartalom elrejtése** gomb az adott film vagy sorozat IMDb-azonosítója alapján rejti el a hozzá tartozó release-eket. A beállítás újratöltés után is megmarad. Egy tiltás visszavonásához töröld a hozzá tartozó sort, majd kattints a **Mentés** gombra.
+- **Borítós IMDb-csoportosítás.** Egy film vagy sorozat kiadásai közös borító alatt jelennek meg.
+- **Szélesebb nCore-felület.** A főbb fülek egységes szélességet kapnak, a torrentlistában pedig a teljes release-nevek olvashatók.
+- **Más verziók egy kattintással.** A torrentlistából további kiadásokat tölthetsz be, az adatlapon pedig a **Mutat** gomb szélesebb **Egyéb verziók** listát nyit meg.
+- **Szerkeszthető tiltólista.** Névrészlet vagy IMDb-azonosító alapján szűrhetsz, és egy kattintással elrejthetsz egy teljes IMDb-csoportot.
+- **Borító nélküli találatok elrejtése.** Opcionális szűrő a **Tiltólista** panelen.
 
 **Tesztelve:** Brutecore témával.
 
