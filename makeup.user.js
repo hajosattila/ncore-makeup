@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.38
+// @version      0.6.39
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -34,6 +34,10 @@
 
   if (!document.getElementById('main_all')) return;
 
+  const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
+    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore)\//)?.[1])
+    .find(Boolean);
+
   const enabledKey = 'makeupEnabled';
   const enabled = GM_getValue(enabledKey, true);
   const toggle = document.createElement('button');
@@ -49,7 +53,7 @@
 
   const toggleStyle = document.createElement('style');
   toggleStyle.textContent = `
-    #fej_fejlec:has(> .makeup-toggle) {
+    :is(#fej_fejlec, #fej_fejlec_bg):has(> .makeup-toggle) {
       position: relative;
     }
     .makeup-toggle {
@@ -62,10 +66,13 @@
       font: 600 11px/1.3 sans-serif;
       cursor: pointer;
     }
-    #fej_fejlec > .makeup-toggle {
+    :is(#fej_fejlec, #fej_fejlec_bg) > .makeup-toggle {
       position: absolute;
       right: 8px;
       bottom: 8px;
+    }
+    #fej_fejlec_bg > .makeup-toggle {
+      right: max(24px, calc((100% - 1160px) / 2 + 8px));
     }
     .makeup-toggle[aria-pressed="true"] {
       border-color: #9abb74;
@@ -86,15 +93,15 @@
     }
   `;
   document.head.append(toggleStyle);
-  const header = document.getElementById('fej_fejlec');
+  const banner = document.getElementById('fej_fejlec');
+  const header = theme === 'brutecore'
+    ? document.getElementById('fej_fejlec_bg') || banner
+    : banner;
   if (header) header.append(toggle);
   else document.getElementById('main_all').prepend(toggle);
 
   if (!enabled) return;
 
-  const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
-    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore)\//)?.[1])
-    .find(Boolean);
   const isDefaultTheme = theme === 'default';
 
   const params = new URLSearchParams(location.search);
