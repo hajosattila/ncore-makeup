@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.55
+// @version      0.6.56
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1453,7 +1453,7 @@
       resolution: 'Felbontás',
       source: 'Forrás',
       edition: 'Kiadás',
-      hdr: 'HDR',
+      hdr: 'Dinamikatartomány',
       team: 'Release',
     }).map(([key, title]) => {
       const label = document.createElement('label');
@@ -1487,8 +1487,10 @@
     let hasOptions = false;
     for (const { key, select, label } of group.releaseFilters) {
       const selected = select.value;
-      const values = [...new Set(group.entries.flatMap(({ tags }) => tags[key]))]
-        .sort((a, b) => a.localeCompare(b, 'hu', { numeric: true }));
+      const available = new Set(group.entries.flatMap(({ tags }) => tags[key]));
+      const values = key === 'hdr'
+        ? ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG'].filter(value => available.has(value))
+        : [...available].sort((a, b) => a.localeCompare(b, 'hu', { numeric: true }));
       select.replaceChildren(new Option('Mindegy', ''), ...values.map(value => new Option(value, value)));
       if (values.includes(selected)) select.value = selected;
       label.hidden = !values.length;
