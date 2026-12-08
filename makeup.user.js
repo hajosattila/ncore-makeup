@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.21
+// @version      0.6.22
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -816,7 +816,7 @@
   const $editor = $settings.find('textarea').val(blocklist);
   const $hideCoverless = $settings.find('[name="hide-coverless"]').prop('checked', hideCoverless);
   const $status = $controls.find('[role="status"]');
-  const $empty = $('<div class="makeup-empty" hidden>A tiltólista az összes itteni találatot elrejti.</div>');
+  const $empty = $('<div class="makeup-empty" hidden>A szűrők az összes itteni találatot elrejtik.</div>');
   const groups = [];
 
   $controls.find('button').on('click', function () {
@@ -873,8 +873,9 @@
     const keywords = [];
     for (const line of blocklist.split(/\r?\n/)) {
       const rule = line.trim().toLowerCase();
-      if (/^(?:ch|co|ev|nm|tt)\d{7,}(?:\/\d{4}(?:-\d)?)?$/.test(rule)) {
-        ids.add(rule);
+      const imdbRule = rule.match(/^((?:ch|co|ev|nm|tt)\d{7,}(?:\/\d{4}(?:-\d)?)?)(?:\s+\(.*\))?$/);
+      if (imdbRule) {
+        ids.add(imdbRule[1]);
       } else {
         const keyword = normalizeTitle(rule);
         if (keyword) keywords.push(keyword);
@@ -885,17 +886,16 @@
     let visibleRows = 0;
     for (const group of groups) {
       const groupCover = hideCoverless && group.cover ? group.entries.find((entry) => entry.cover)?.cover : undefined;
-      const hideGroup = ids.has(group.imdbId) || (hideCoverless && !groupCover);
+      const listed = ids.has(group.imdbId);
+      const hideWithoutCover = hideCoverless && !groupCover;
       let visible = false;
-      let hasHiddenEntry = false;
+      let hasBlocklistMatch = false;
       let firstCover;
       for (const entry of group.entries) {
-        const hidden = hideGroup || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
-        entry.element.hidden = hidden;
-        if (hidden) {
-          hasHiddenEntry = true;
-          continue;
-        }
+        const matchesBlocklist = listed || keywords.some((keyword) => entry.normalizedTitle.includes(keyword));
+        hasBlocklistMatch ||= matchesBlocklist;
+        entry.element.hidden = matchesBlocklist || hideWithoutCover;
+        if (entry.element.hidden) continue;
         const even = visibleRows++ % 2 === 0;
         entry.rowClasses?.toggle('box_nagy', even);
         entry.rowClasses?.toggle('box_nagy2', !even);
@@ -904,7 +904,7 @@
         firstCover ||= entry.cover;
         visible = true;
       }
-      if (hasHiddenEntry) hiddenGroups++;
+      if (hasBlocklistMatch) hiddenGroups++;
       group.element.hidden = !visible;
       if (group.cover) {
         firstCover ||= groupCover;
@@ -929,6 +929,7 @@
       group.cover = $('<img alt="">').appendTo($cover)[0];
     }
 
+    const catalogTitle = first.imdbId && torrents.map(({ row }) => row.querySelector('.siterank span[title]')?.title.trim()).find(Boolean);
     const $rank = first.imdbId ? $(first.row).find('.siterank').first().detach() : $();
     for (const torrent of torrents) addEntry(group, $entries, torrent);
 
@@ -946,7 +947,14 @@
     }
     $('<button type="button" class="makeup-button">Tartalom elrejtése</button>').appendTo($actions).on('click', () => {
       const rules = $editor.val().trim();
-      saveBlocklist([rules, first.imdbId].filter(Boolean).join('\n'));
+      const release = first.title.match(/^(.+?)[ ._-]+(?:((?:19|20)\d{2})[ ._-]+)?(?:S\d{1,2}(?:E\d{1,3})?|\d{3,4}[pi]|UHD|BluRay|WEB(?:[ ._-]?(?:DL|Rip))?|BDRip|DVDRip)\b/i);
+      const fullTitle = catalogTitle || release?.[1].replace(/[._]+/g, ' ') || first.title;
+      const title = fullTitle.replace(/\s+/g, ' ').trim();
+      const shortTitle = title.length > 48 ? title.slice(0, 47).trimEnd() + '…' : title;
+      const year = release?.[2];
+      const label = [shortTitle, year && !title.includes(year) ? year : ''].filter(Boolean).join(', ');
+      const rule = label ? first.imdbId + ' (' + label + ')' : first.imdbId;
+      saveBlocklist([rules, rule].filter(Boolean).join('\n'));
     });
   }
 
