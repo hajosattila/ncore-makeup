@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.48
+// @version      0.6.49
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1375,13 +1375,12 @@
 
     if (!first.imdbId) return;
 
-    if (theme === 'brutecore') {
-      group.filterPanel = createReleaseFilters(group, $entries[0]);
-      refreshReleaseFilters(group);
-    }
-
     $rank.find('span[title]').each(function () { $(this).text(this.title); });
     const $info = $('<div class="makeup-group-info">').append($rank).appendTo($content);
+    if (theme === 'brutecore') {
+      group.filterPanel = createReleaseFilters(group, $content[0]);
+      refreshReleaseFilters(group);
+    }
     const $actions = $('<div class="makeup-group-actions">').appendTo($info);
     const source = torrents.find((torrent) => torrent.id);
     if (source) {
@@ -1428,7 +1427,7 @@
     };
   }
 
-  function createReleaseFilters(group, entries) {
+  function createReleaseFilters(group, content) {
     const panel = document.createElement('details');
     panel.className = 'makeup-release-filters';
     const summary = document.createElement('summary');
@@ -1463,7 +1462,7 @@
     fields.append(clear, group.releaseCount);
     fields.addEventListener('change', applyBlocklist);
     panel.append(summary, fields);
-    entries.before(panel);
+    content.append(panel);
     return panel;
   }
 
