@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.68
+// @version      0.6.69
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1363,7 +1363,7 @@
       const hideWithoutCover = hideCoverless && !groupCover;
       let visible = false;
       let hasBlocklistMatch = false;
-      const activeFilters = group.releaseFilters?.filter(({ select }) => select.value) || [];
+      const activeFilters = group.appliedReleaseFilters || [];
       let eligible = 0;
       let matched = 0;
       let firstCover;
@@ -1372,7 +1372,7 @@
         hasBlocklistMatch ||= matchesBlocklist;
         const inScope = !entry.additionalVersion || group.showOtherVersions || activeFilters.length > 0;
         const eligibleEntry = inScope && !matchesBlocklist && !hideWithoutCover;
-        const matchesFilters = activeFilters.every(({ select, key }) => entry.tags[key].includes(select.value));
+        const matchesFilters = activeFilters.every(({ key, value }) => entry.tags[key].includes(value));
         if (eligibleEntry) eligible++;
         entry.element.hidden = !eligibleEntry || !matchesFilters;
         if (entry.element.hidden) continue;
@@ -1525,6 +1525,21 @@
       (key === 'season' || key === 'episode' ? seriesFields : fields).append(label);
       return { key, select, label };
     });
+    function applySelection() {
+      const top = summary.getBoundingClientRect().top;
+      group.appliedReleaseFilters = group.releaseFilters
+        .map(({ key, select }) => ({ key, value: select.value }))
+        .filter(({ value }) => value);
+      applyBlocklist();
+      const shift = summary.getBoundingClientRect().top - top;
+      if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+    }
+
+    const apply = document.createElement('button');
+    apply.type = 'button';
+    apply.className = 'makeup-button';
+    apply.textContent = 'Szűrés';
+    apply.addEventListener('click', applySelection);
     const clear = document.createElement('button');
     clear.type = 'button';
     clear.className = 'makeup-button';
@@ -1532,15 +1547,14 @@
     clear.addEventListener('click', () => {
       for (const { select } of group.releaseFilters) select.value = '';
       refreshReleaseFilters(group);
-      applyBlocklist();
+      applySelection();
     });
     group.releaseCount = document.createElement('span');
     group.releaseCount.setAttribute('role', 'status');
     fields.prepend(seriesFields);
-    fields.append(clear, group.releaseCount);
+    fields.append(apply, clear, group.releaseCount);
     fields.addEventListener('change', event => {
       if (seriesFields.contains(event.target)) refreshReleaseFilters(group);
-      applyBlocklist();
     });
     panel.append(summary, fields);
     content.append(panel);
