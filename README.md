@@ -19,8 +19,6 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 - **Makeup kapcsoló.** Az oldal fejlécében egy kattintással válthatsz az eredeti és a módosított nézet között.
 - **Köszönöm gomb és lenyitható névlista.** A torrent adatlapján a köszönetet mondók listája alapból össze van csukva.
 
-Más témákon az nCore eredeti elrendezése marad, és a Makeup kapcsoló, valamint a lenyitható köszönetlista érhető el.
-
 ## Képernyőképek
 
 Kattints egy előnézetre a teljes méretű kép megnyitásához.
