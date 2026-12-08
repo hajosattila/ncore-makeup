@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.54
+// @version      0.6.55
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1417,6 +1417,13 @@
 
   function releaseTags(title) {
     const words = normalizeTitle(title);
+    const hdr = [
+      /\b(?:hdr10plus|hdr10p)\b|\bhdr10\+/i.test(title) && 'HDR10+',
+      /\bhdr10\b(?!\+)/i.test(title) && 'HDR10',
+      /\bhdr\b/.test(words) && 'HDR',
+      /\b(?:dv|dovi|dolby vision)\b/.test(words) && 'Dolby Vision',
+      /\bhlg\b/.test(words) && 'HLG',
+    ].filter(Boolean);
     return {
       resolution: words.match(/\b(?:480|576|720|1080|1440|2160|4320)p\b|\b1080i\b/g)
         || (/\b(?:uhd|4k)\b/.test(words) ? ['2160p'] : []),
@@ -1430,13 +1437,7 @@
         /\bremux\b/.test(words) && 'REMUX',
         /\b(?:complete|full) (?:uhd )?(?:blu ?ray|bd|disc)\b/.test(words) && 'Teljes lemez',
       ].filter(Boolean),
-      hdr: [
-        /\b(?:hdr10plus|hdr10p)\b|\bhdr10\+/i.test(title) && 'HDR10+',
-        /\bhdr10\b(?!\+)/i.test(title) && 'HDR10',
-        /\bhdr\b/.test(words) && 'HDR',
-        /\b(?:dv|dovi|dolby vision)\b/.test(words) && 'Dolby Vision',
-        /\bhlg\b/.test(words) && 'HLG',
-      ].filter(Boolean),
+      hdr: hdr.length ? hdr : ['SDR'],
       team: [title.match(/-([a-z0-9][a-z0-9._]{0,29})$/i)?.[1]?.toUpperCase()].filter(Boolean),
     };
   }
@@ -1453,7 +1454,7 @@
       source: 'Forrás',
       edition: 'Kiadás',
       hdr: 'HDR',
-      team: 'Release-csapat',
+      team: 'Release',
     }).map(([key, title]) => {
       const label = document.createElement('label');
       label.textContent = title;
