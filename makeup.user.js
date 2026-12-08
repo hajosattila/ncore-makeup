@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.19
+// @version      0.6.20
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -40,6 +40,7 @@
   const $list = isTorrents ? $('.box_torrent_all').first() : $();
   const $originalRows = $list.children('.box_torrent');
   const storageKey = 'blocklist';
+  const hideCoverlessKey = 'hideCoverless';
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
   document.body.classList.add('makeup-wide');
@@ -671,6 +672,10 @@
       margin: 4px 0;
       font: inherit;
     }
+    .makeup-coverless-option {
+      display: block;
+      margin-block: 8px;
+    }
     .makeup-blocklist-panel button[type="submit"] {
       display: block;
       margin-left: auto;
@@ -782,6 +787,7 @@
   }
 
   let blocklist = GM_getValue(storageKey, '');
+  let hideCoverless = GM_getValue(hideCoverlessKey, false);
   const $header = $browser.children('.lista_fej').addClass('makeup-browser-header');
   $header.contents().wrapAll('<span class="makeup-browser-title"></span>');
   const $controls = $(`
@@ -796,11 +802,15 @@
       <form>
         <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
         <textarea id="makeup-blocklist" rows="4"></textarea>
+        <label class="makeup-coverless-option">
+          <input type="checkbox" name="hide-coverless"> Borító nélküli találatok elrejtése
+        </label>
         <button type="submit" class="makeup-button">Mentés</button>
       </form>
     </div>
   `).insertBefore($headings);
   const $editor = $settings.find('textarea').val(blocklist);
+  const $hideCoverless = $settings.find('[name="hide-coverless"]').prop('checked', hideCoverless);
   const $status = $controls.find('[role="status"]');
   const $empty = $('<div class="makeup-empty" hidden>A tiltólista az összes itteni találatot elrejti.</div>');
   const groups = [];
@@ -813,6 +823,8 @@
   $editor.on('keydown', (event) => event.stopPropagation());
   $settings.find('form').on('submit', (event) => {
     event.preventDefault();
+    hideCoverless = $hideCoverless.is(':checked');
+    GM_setValue(hideCoverlessKey, hideCoverless);
     saveBlocklist($editor.val());
   });
 
@@ -868,7 +880,8 @@
     let hiddenGroups = 0;
     let visibleRows = 0;
     for (const group of groups) {
-      const hideGroup = ids.has(group.imdbId);
+      const groupCover = hideCoverless && group.cover ? group.entries.find((entry) => entry.cover)?.cover : undefined;
+      const hideGroup = ids.has(group.imdbId) || (hideCoverless && !groupCover);
       let visible = false;
       let hasHiddenEntry = false;
       let firstCover;
@@ -890,6 +903,7 @@
       if (hasHiddenEntry) hiddenGroups++;
       group.element.hidden = !visible;
       if (group.cover) {
+        firstCover ||= groupCover;
         if (firstCover && group.cover.getAttribute('src') !== firstCover) group.cover.src = firstCover;
         group.cover.hidden = !firstCover;
       }
