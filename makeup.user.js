@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         nCore Makeup Extra
+// @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.22
+// @version      0.6.23
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -16,8 +16,8 @@
 // @match        https://ncore.pro/helpdesk.php*
 // @match        https://ncore.pro/profile.php*
 // @match        https://ncore.pro/hitnrun.php*
-// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js
-// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js
+// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/makeup.user.js
+// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/makeup.user.js
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js
 // @grant        GM_log
 // @grant        GM_getValue
@@ -34,6 +34,9 @@
 
   if (!document.getElementById('main_all')) return;
 
+  const isDefaultTheme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
+    .some(({ href }) => new URL(href).pathname.startsWith('/styles/default/'));
+
   const params = new URLSearchParams(location.search);
   const isTorrents = location.pathname === '/torrents.php';
   const isDetails = isTorrents && params.get('action') === 'details';
@@ -43,12 +46,15 @@
   const hideCoverlessKey = 'hideCoverless';
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
-  document.body.classList.add('makeup-wide');
-  if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
-  if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
+  if (!isDefaultTheme) {
+    document.body.classList.add('makeup-wide');
+    if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
+    if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
+  }
   if (isDetails) document.body.classList.add('makeup-details');
   else if ($originalRows.length) document.body.classList.add('makeup-list');
-  else document.body.classList.add('makeup-site-page');
+  else if (!isDefaultTheme) document.body.classList.add('makeup-site-page');
+  if (isDefaultTheme) document.body.classList.add('makeup-default');
 
   const style = document.createElement('style');
   style.textContent = `
@@ -57,6 +63,10 @@
       --makeup-type: 58px;
       --makeup-columns: minmax(0, 1fr) clamp(65px, 8vw, 100px)
                         clamp(55px, 7vw, 88px) repeat(3, clamp(22px, 4vw, 42px));
+    }
+    .makeup-default:is(.makeup-list, .makeup-details) {
+      --makeup-cover: 100px;
+      --makeup-columns: minmax(0, 1fr) 80px 66px repeat(3, 32px);
     }
     .makeup-wide {
       --makeup-site-width: 1160px;
@@ -402,7 +412,7 @@
       box-sizing: border-box;
       width: 100%;
     }
-    .makeup-details .hsz_jobb_felso {
+    .makeup-details.makeup-wide .hsz_jobb_felso {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -416,23 +426,23 @@
       padding: 3px 6px;
       text-align: left;
     }
-    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_txt {
+    .makeup-details.makeup-wide .hsz_jobb_felso .hsz_jobb_felso_txt {
       width: auto;
       min-width: 0;
       margin: 0;
       overflow-wrap: anywhere;
     }
-    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_date {
+    .makeup-details.makeup-wide .hsz_jobb_felso .hsz_jobb_felso_date {
       margin: 0 0 0 auto;
     }
-    .makeup-details .hsz_jobb_felso .hsz_jobb_felso_thumbs {
+    .makeup-details.makeup-wide .hsz_jobb_felso .hsz_jobb_felso_thumbs {
       order: 1;
       margin: 0;
     }
-    .makeup-details .hsz_jobb .hsz_jobb_comment {
+    .makeup-details.makeup-wide .hsz_jobb .hsz_jobb_comment {
       margin-top: 0;
     }
-    .makeup-details .hsz_jobb {
+    .makeup-details.makeup-wide .hsz_jobb {
       display: flow-root;
       float: none;
       width: auto;
@@ -585,7 +595,8 @@
       background-repeat: no-repeat !important;
       background-size: 100% 100% !important;
     }
-    .makeup-details :is(#otherlist, .hsz_jobb_felso) {
+    .makeup-details #otherlist,
+    .makeup-details.makeup-wide .hsz_jobb_felso {
       position: relative;
       left: var(--makeup-panel-offset, 0px);
       right: auto;
@@ -714,7 +725,7 @@
   function alignDetailPanels(otherVersions) {
     const selector = '.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom';
     const panels = new Map();
-    const elements = document.querySelectorAll('.hsz_jobb_felso, #otherlist');
+    const elements = document.querySelectorAll(isDefaultTheme ? '#otherlist' : '.hsz_jobb_felso, #otherlist');
 
     for (const element of elements) {
       let panel = element.closest('#main_tartalom');
