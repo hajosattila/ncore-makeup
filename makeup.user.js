@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.62
+// @version      0.6.63
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1039,6 +1039,23 @@
     }
     .makeup-group-info {
       padding: 5px 8px;
+    }
+    .makeup-group-info > .siterank {
+      display: flex;
+      flex: 1 1 11rem;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap;
+    }
+    .makeup-group-info > .siterank > span[title] {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .makeup-group-info > .siterank > .infolink {
+      flex-shrink: 0;
     }
     .makeup-group-actions, .makeup-blocklist-controls {
       margin-left: auto;
