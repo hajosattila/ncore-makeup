@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.23
+// @version      0.6.24
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -46,14 +46,12 @@
   const hideCoverlessKey = 'hideCoverless';
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
-  if (!isDefaultTheme) {
-    document.body.classList.add('makeup-wide');
-    if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
-    if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
-  }
+  document.body.classList.add('makeup-wide');
+  if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
+  if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
   if (isDetails) document.body.classList.add('makeup-details');
   else if ($originalRows.length) document.body.classList.add('makeup-list');
-  else if (!isDefaultTheme) document.body.classList.add('makeup-site-page');
+  else document.body.classList.add('makeup-site-page');
   if (isDefaultTheme) document.body.classList.add('makeup-default');
 
   const style = document.createElement('style');
@@ -63,10 +61,6 @@
       --makeup-type: 58px;
       --makeup-columns: minmax(0, 1fr) clamp(65px, 8vw, 100px)
                         clamp(55px, 7vw, 88px) repeat(3, clamp(22px, 4vw, 42px));
-    }
-    .makeup-default:is(.makeup-list, .makeup-details) {
-      --makeup-cover: 100px;
-      --makeup-columns: minmax(0, 1fr) 80px 66px repeat(3, 32px);
     }
     .makeup-wide {
       --makeup-site-width: 1160px;
@@ -88,6 +82,36 @@
       width: calc(100% - 2 * var(--makeup-site-gutter));
       max-width: var(--makeup-site-width);
       margin-inline: auto;
+    }
+    .makeup-default {
+      --makeup-site-gutter: clamp(8px, 2.5vw, 32px);
+    }
+    .makeup-default #container {
+      max-width: calc(var(--makeup-site-width) + 2 * var(--makeup-site-gutter));
+      background-size: 100% auto;
+    }
+    .makeup-default :is(#main, #div_body) {
+      background-size: 100% auto;
+    }
+    .makeup-default :is(#fej_csik_felso, #fej_fejlec, #menu_bg) {
+      width: calc(100% - 2 * var(--makeup-site-gutter));
+      max-width: var(--makeup-site-width);
+      background-size: 100% 100%;
+    }
+    .makeup-default #fej_fejlec {
+      height: auto;
+      aspect-ratio: 918 / 132;
+      background-repeat: no-repeat;
+    }
+    .makeup-default #menu_bg #menu_all {
+      width: 100%;
+    }
+    .makeup-default #infosav {
+      background-size: 100% 100%;
+    }
+    .makeup-default #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .lista_fej, .commentbox_fej, .box_forumtopic_all_fej) {
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
     }
     .makeup-wide :is(#menu_all, #footer) {
       display: flex;
@@ -412,7 +436,7 @@
       box-sizing: border-box;
       width: 100%;
     }
-    .makeup-details.makeup-wide .hsz_jobb_felso {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -426,23 +450,23 @@
       padding: 3px 6px;
       text-align: left;
     }
-    .makeup-details.makeup-wide .hsz_jobb_felso .hsz_jobb_felso_txt {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso .hsz_jobb_felso_txt {
       width: auto;
       min-width: 0;
       margin: 0;
       overflow-wrap: anywhere;
     }
-    .makeup-details.makeup-wide .hsz_jobb_felso .hsz_jobb_felso_date {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso .hsz_jobb_felso_date {
       margin: 0 0 0 auto;
     }
-    .makeup-details.makeup-wide .hsz_jobb_felso .hsz_jobb_felso_thumbs {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso .hsz_jobb_felso_thumbs {
       order: 1;
       margin: 0;
     }
-    .makeup-details.makeup-wide .hsz_jobb .hsz_jobb_comment {
+    .makeup-details:not(.makeup-default) .hsz_jobb .hsz_jobb_comment {
       margin-top: 0;
     }
-    .makeup-details.makeup-wide .hsz_jobb {
+    .makeup-details:not(.makeup-default) .hsz_jobb {
       display: flow-root;
       float: none;
       width: auto;
@@ -596,7 +620,7 @@
       background-size: 100% 100% !important;
     }
     .makeup-details #otherlist,
-    .makeup-details.makeup-wide .hsz_jobb_felso {
+    .makeup-details:not(.makeup-default) .hsz_jobb_felso {
       position: relative;
       left: var(--makeup-panel-offset, 0px);
       right: auto;
