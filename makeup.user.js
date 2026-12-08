@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.36
+// @version      0.6.37
 // @description  Egy fokkal erősebb smink az nCore-hoz: szélesebb torrentnézet, IMDb-csoportosítás és szerkeszthető tiltólista.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -753,9 +753,12 @@
       float: none;
       width: auto;
     }
-    .makeup-details #ncoreKoszonetAjax,
-    .makeup-details .torrent_leiras[hidden] {
-      display: none !important;
+    .makeup-thanks-list summary {
+      cursor: pointer;
+      width: fit-content;
+    }
+    .makeup-thanks-list summary + div {
+      margin-top: 6px;
     }
     .makeup-list .makeup-browser:not(.makeup-has-covers) {
       --makeup-cover: 0px;
@@ -1046,10 +1049,48 @@
       new MutationObserver(showOtherTitles).observe(otherVersions, { childList: true, subtree: true });
     }
     alignDetailPanels(otherVersions);
-    for (const block of document.querySelectorAll('.torrent_leiras')) {
-      if (/^Akik (?:eddig )?megköszönték\b/i.test(block.textContent.trim())) block.hidden = true;
-    }
+    collapseThankYouList();
     return;
+  }
+
+  function collapseThankYouList() {
+    const thanks = document.getElementById('ncoreKoszonetAjax');
+    const panel = thanks?.closest('.torrent_leiras');
+    if (!panel) return;
+
+    for (const node of panel.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        node.textContent = node.textContent.replace(/Akik (?:eddig )?megköszönték:\s*/i, '');
+      }
+    }
+    while (panel.firstElementChild?.matches('br')) panel.firstElementChild.remove();
+
+    const updateList = () => {
+      const profiles = thanks.querySelectorAll('a[href*="profile.php?id="]').length;
+      if (!profiles) return;
+
+      const list = document.createElement('details');
+      list.className = 'makeup-thanks-list';
+      const label = document.createElement('summary');
+      label.textContent = `Megköszönték (${profiles})`;
+      const names = document.createElement('div');
+      const button = thanks.querySelector('.g_koszi')?.closest('a');
+      const buttonRow = button?.closest('p') || button;
+      for (const node of [...thanks.childNodes]) {
+        if (node !== buttonRow && !node.contains(buttonRow)) names.append(node);
+      }
+      list.append(label, names);
+      thanks.prepend(list);
+    };
+
+    updateList();
+    // nCore replaces this container's contents after the native thank-you action.
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      updateList();
+      observer.observe(thanks, { childList: true });
+    });
+    observer.observe(thanks, { childList: true });
   }
 
   function alignDetailPanels(otherVersions) {
