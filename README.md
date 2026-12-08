@@ -27,7 +27,7 @@ Kattints egy előnézetre a teljes méretű kép megnyitásához.
   </tr>
   <tr>
     <td width="50%" align="center" valign="top"><strong>Más verziók keresése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/mas-verziok-keresese.png"><img src="images/mas-verziok-keresese.png" alt="A torrentböngészőben egy IMDb-csoporthoz betöltött további release-ek" width="350"></a></td>
-    <td width="50%" align="center" valign="top"><strong>Tiltólista szerkesztése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/tiltolista-szerkesztese.png"><img src="images/tiltolista-szerkesztese.png" alt="A Tiltólista szerkesztő IMDb-azonosítókkal és bekapcsolt borítószűrővel" width="350"></a></td>
+    <td width="50%" align="center" valign="top"><strong>Tiltólista szerkesztése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/tiltolista-es-boritoszuro.png"><img src="images/tiltolista-es-boritoszuro.png" alt="A Tiltólista szerkesztő IMDb-azonosítókkal és bekapcsolt borítószűrővel" width="350"></a></td>
   </tr>
 </table>
 
