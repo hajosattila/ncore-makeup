@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.64
+// @version      0.6.66
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -997,6 +997,10 @@
     .makeup-browser-title {
       font-weight: 700;
     }
+    .makeup-release-feedback:not(:empty) {
+      margin: 4px 8px;
+      text-align: right;
+    }
     .makeup-release-filters {
       margin: 1px 8px 8px;
     }
@@ -1424,7 +1428,7 @@
     }
     const $actions = $('<div class="makeup-group-actions">').appendTo($info);
     if (source) {
-      const $feedback = $('<span role="status">').appendTo($actions);
+      const $feedback = $('<div class="makeup-release-feedback" role="status">').appendTo($content);
       const $button = $('<button type="button" class="makeup-button">További kiadások</button>').appendTo($actions);
       const load = () => loadOtherVersions(group, $entries, source.id, $button, $feedback);
       $button.on('click', () => {
