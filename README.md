@@ -11,13 +11,10 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 ## Mi változik az oldalon?
 
-- **Borítós IMDb-csoportosítás.** Egy film vagy sorozat kiadásai közös borító alatt jelennek meg.
-- **Szélesebb nCore-felület.** A főbb fülek egységes szélességet kapnak, a torrentlistában pedig a teljes release-nevek olvashatók.
-- **Más verziók egy kattintással.** A torrentlistából további kiadásokat tölthetsz be, az adatlapon pedig a **Mutat** gomb szélesebb **Egyéb verziók** listát nyit meg.
-- **Szerkeszthető tiltólista.** Névrészlet vagy IMDb-azonosító alapján szűrhetsz, és egy kattintással elrejthetsz egy teljes IMDb-csoportot. Az **Elrejtve** számláló a saját tiltólistád találatait jelzi.
-- **Borító nélküli találatok elrejtése.** Opcionális szűrő a **Tiltólista** panelen.
-- **Makeup kapcsoló.** Az oldal fejlécében egy kattintással válthatsz az eredeti és a módosított nézet között.
-- **Köszönöm gomb és lenyitható névlista.** A torrent adatlapján a köszönetet mondók listája alapból össze van csukva.
+1. **Egy cím, egy borító.** Az azonos IMDb-azonosítóhoz tartozó film- és sorozatkiadások közös borító alatt jelennek meg.
+2. **További kiadások, kombinálható szűrők.** Egy kattintással betöltheted a többi verziót, majd szűrhetsz évad, epizód, felbontás, forrás, kiadástípus, dinamika és release szerint.
+3. **Szélesebb felület, gyors nézetváltás.** Több hely jut a torrentneveknek, a fejlécből pedig egy kattintással visszaválthatsz az eredeti nézetre.
+4. **Saját tiltólista és borítószűrő.** Elrejtheted a nem kívánt találatokat névrészlet vagy IMDb-azonosító alapján. A borító nélküli találatok elrejtése külön kapcsolható.
 
 ## Képernyőképek
 
