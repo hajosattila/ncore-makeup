@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.75
+// @version      0.6.76
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1483,6 +1483,14 @@
     return { season: [season], episode: episodes.length ? episodes.map(String) : ['Teljes évad'] };
   }
 
+  function releaseTeam(title) {
+    const suffix = title.trim().match(/-([a-z0-9][a-z0-9._]*)$/i)?.[1];
+    if (!suffix) return [];
+    // A hyphen inside technical tags (such as DoVi-HDR) can mimic the team separator.
+    const team = suffix.replace(/^(?:(?:hdr(?:10p(?:lus)?)?|hevc|avc|x26[456]|hun|eng)[._]+)+/i, '');
+    return team.length <= 30 ? [team.toUpperCase()] : [];
+  }
+
   function releaseTags(title) {
     const words = normalizeTitle(title);
     const bluRay = /\b(?:blu ?ray|uhd ?bd)\b/.test(words);
@@ -1512,7 +1520,7 @@
       ].filter(Boolean),
       edition,
       hdr: hdr.length ? hdr : ['SDR'],
-      team: [title.match(/-([a-z0-9][a-z0-9._]{0,29})$/i)?.[1]?.toUpperCase()].filter(Boolean),
+      team: releaseTeam(title),
     };
   }
 
