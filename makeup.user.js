@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (test)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.88
+// @version      0.6.89
 // @description  Userscript az nCore-hoz dinamikus keresővel, szélesebb felülettel és IMDb-alapú torrentcsoportosítással.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1045,17 +1045,22 @@
     #kereses_mezo .makeup-search-original {
       display: none !important;
     }
+    #kereses_mezo .makeup-search-panel {
+      display: grid;
+      gap: 12px;
+      padding: 12px clamp(12px, 2vw, 24px) 16px;
+      text-align: left;
+    }
     #kereses_mezo .makeup-search-category-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin: 6px 8px;
+      justify-content: flex-start;
+      gap: 8px;
+      min-width: 0;
     }
     #kereses_mezo .makeup-search-main-categories {
-      gap: 8px;
-      margin-block: 12px;
+      gap: 8px 10px;
     }
     #kereses_mezo .makeup-search-main-categories .makeup-button {
       font-size: 1.15em;
@@ -1063,12 +1068,13 @@
       padding: 6px 14px;
     }
     #kereses_mezo .makeup-search-query {
-      flex-direction: column;
-      margin-block: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+      gap: 6px 12px;
     }
     #kereses_mezo .makeup-search-query #mire {
       box-sizing: border-box;
-      width: min(100%, 32rem);
+      width: 100%;
       min-height: 34px;
       padding-inline: 10px;
     }
@@ -1076,6 +1082,27 @@
       min-height: 1.4em;
       min-width: 1px;
       line-height: 1.4;
+    }
+    #kereses_mezo .makeup-search-release-filters {
+      display: grid;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    }
+    #kereses_mezo .makeup-search-technical-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+    }
+    #kereses_mezo .makeup-search-release-filters label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    @media (max-width: 760px) {
+      #kereses_mezo .makeup-search-query {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
     #kereses_mezo .makeup-search-category-row .makeup-button {
       white-space: nowrap;
@@ -1129,7 +1156,10 @@
     status.setAttribute('role', 'status');
     searchRow.append(status);
     const filters = document.createElement('div');
-    table.after(searchRow, bar, filters);
+    const panel = document.createElement('div');
+    panel.className = 'makeup-search-panel';
+    panel.append(searchRow, bar, filters);
+    table.after(panel);
     advancedTable?.classList.add('makeup-search-original');
     form.querySelector('#cimkek_lista')?.classList.add('makeup-search-original');
     const searchTarget = form.querySelector('select[name="miben"]');
@@ -1157,6 +1187,9 @@
     const releaseRow = document.createElement('div');
     releaseRow.className = 'makeup-search-release-filters';
     filters.after(releaseRow);
+    const technicalRow = document.createElement('div');
+    technicalRow.className = 'makeup-search-technical-buttons';
+    releaseRow.append(technicalRow);
     const buttonFields = [
       ['resolution', 'Felbontás', ['480p', '576p', '720p', '1080i', '1080p', '1440p', '2160p', '4320p']],
       ['hdr', 'Dinamika', ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG']],
@@ -1168,7 +1201,7 @@
       const label = document.createElement('strong');
       label.textContent = title;
       row.append(label);
-      releaseRow.append(row);
+      technicalRow.append(row);
       const options = ['', ...values].map(value => {
         const control = button(row, value || 'Mindegy', () => {
           releaseFilters[key] = value;
@@ -1254,6 +1287,7 @@
       }
       episodeRow.hidden = !series || episodeRow.querySelectorAll('label:not([hidden])').length === 0;
       extraRow.hidden = extraRow.querySelectorAll('label:not([hidden])').length === 0 && !selectedFilters.length;
+      technicalRow.hidden = buttonFields.every(({ row }) => row.hidden);
       releaseRow.hidden = !video || !currentTags.length;
     };
     button(extraRow, 'Alaphelyzet', () => {
@@ -1306,6 +1340,7 @@
 
     function sync() {
       refreshSearchFilters();
+      filters.hidden = !active;
       allButton.setAttribute('aria-pressed', String(!active));
       for (const category of categories) {
         category.button.setAttribute('aria-pressed', String(active === category));
