@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.76
+// @version      0.6.77
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1092,6 +1092,11 @@
     .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
+    .makeup-disc-hint {
+      flex: none;
+      margin-inline: 4px;
+      cursor: help;
+    }
     .makeup-button.makeup-filter-reset {
       font-size: 0.95em;
       padding: 3px 8px;
@@ -1496,11 +1501,13 @@
     const bluRay = /\b(?:blu ?ray|uhd ?bd)\b/.test(words);
     const discSize = /\b(?:uhd ?)?bd ?(?:25|50|66|100)\b/.test(words);
     const discRip = /\b(?:uhd ?)?(?:bd ?rip|br ?rip)\b/.test(words);
-    const fullDisc = /\bbdmv\b|\b(?:complete|full) (?:uhd )?(?:blu ?ray|bd|disc)\b/.test(words);
+    const fullDisc = /\b(?:bdmv|bd ?iso|full disc|complete (?:uhd )?(?:blu ?ray|bd|disc)|full (?:uhd )?(?:blu ?ray|bd))\b/.test(words)
+      || ((bluRay || discSize) && /\biso\b/.test(words));
     const remux = /\bremux\b/.test(words);
     const encode = discRip || (bluRay && !discSize && /\b(?:x264|x265|x266|av1)\b/.test(words))
       || ((bluRay || discSize || fullDisc) && /\b(?:re ?encode|encode)\b/.test(words));
-    const edition = remux ? ['REMUX'] : encode && !fullDisc ? ['Encode'] : fullDisc ? ['Teljes lemez'] : [];
+    const inferredDisc = discSize && !fullDisc && !remux && !encode;
+    const edition = remux ? ['REMUX'] : fullDisc || inferredDisc ? ['Teljes lemez'] : encode ? ['Encode'] : [];
     const hdr = [
       /\b(?:hdr10plus|hdr10p)\b|\bhdr10\+/i.test(title) && 'HDR10+',
       /\bhdr10\b(?!\+)/i.test(title) && 'HDR10',
@@ -1519,6 +1526,7 @@
         /\bhdtv\b/.test(words) && 'HDTV',
       ].filter(Boolean),
       edition,
+      inferredDisc,
       hdr: hdr.length ? hdr : ['SDR'],
       team: releaseTeam(title),
     };
@@ -1641,6 +1649,15 @@
     const link = torrent.row.querySelector(releaseLink);
     if (link) showFullTitle(link);
     const titleBar = torrent.row.querySelector('.tabla_szoveg');
+    const tags = isDefaultTheme ? releaseTags(torrent.title) : undefined;
+    if (tags?.inferredDisc && titleBar) {
+      const hint = document.createElement('span');
+      hint.className = 'makeup-disc-hint';
+      hint.title = 'Valószínűleg teljes lemez a kiadás neve alapján.';
+      hint.setAttribute('aria-label', hint.title);
+      hint.textContent = 'ⓘ';
+      titleBar.append(hint);
+    }
     const newBadge = torrent.row.querySelector('.box_nev2 .torrent_new');
     if (titleBar && newBadge) titleBar.append(newBadge);
     if (hasCovers) $row.find('.box_feltolto2').remove();
@@ -1665,7 +1682,7 @@
       detailClasses: torrent.detail?.classList,
       cover: torrent.cover,
       normalizedTitle: normalizeTitle(torrent.title),
-      tags: isDefaultTheme ? releaseTags(torrent.title) : undefined,
+      tags,
     });
   }
 
