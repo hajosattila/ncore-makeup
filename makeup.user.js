@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (test)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.87
+// @version      0.6.88
 // @description  Userscript az nCore-hoz dinamikus keresővel, szélesebb felülettel és IMDb-alapú torrentcsoportosítással.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -110,7 +110,7 @@
   if (!theme) return;
 
   const $list = isTorrents ? $('.box_torrent_all').first() : $();
-  const releaseFilters = { season: '', episode: '', resolution: '', hdr: '', source: '', edition: '', team: '' };
+  const releaseFilters = { season: '', episode: '', resolution: '', source: '', edition: '', hdr: '', team: '' };
   let refreshSearchFilters;
   let updateVisibleTorrents;
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
@@ -1040,6 +1040,7 @@
       cursor: help;
     }
     #kereses_mezo .makeup-search-release-filters[hidden],
+    #kereses_mezo .makeup-search-release-filters [hidden],
     #kereses_mezo .makeup-search-category-row[hidden],
     #kereses_mezo .makeup-search-original {
       display: none !important;
@@ -1171,12 +1172,12 @@
       const options = ['', ...values].map(value => {
         const control = button(row, value || 'Mindegy', () => {
           releaseFilters[key] = value;
-          sync();
+          refreshSearchFilters();
           updateVisibleTorrents?.();
         });
         return { value, control };
       });
-      return { key, options };
+      return { key, row, options };
     });
 
     const episodeRow = document.createElement('div');
@@ -1199,10 +1200,8 @@
       control.setAttribute('aria-label', title);
       control.addEventListener('change', () => {
         releaseFilters[key] = control.value;
-        if (key === 'season') {
-          releaseFilters.episode = '';
-          refreshSearchFilters();
-        }
+        if (key === 'season') releaseFilters.episode = '';
+        refreshSearchFilters();
         updateVisibleTorrents?.();
       });
       label.append(control);
@@ -1213,21 +1212,53 @@
     let currentTags = [];
     refreshSearchFilters = tags => {
       if (tags) currentTags = tags;
-      for (const { key, control, label } of selectFields) {
-        const eligible = key === 'episode'
-          ? currentTags.filter(tags => tags.season.includes(releaseFilters.season))
-          : currentTags;
-        const values = [...new Set(eligible.flatMap(tags => tags[key]))];
-        if (releaseFilters[key] && !values.includes(releaseFilters[key])) values.push(releaseFilters[key]);
-        values.sort((a, b) => a.localeCompare(b, 'hu', { numeric: true }));
-        control.replaceChildren(new Option('Mindegy', ''), ...values.map(value => new Option(value, value)));
-        control.value = releaseFilters[key];
-        label.hidden = key === 'episode' && !releaseFilters.season;
+      const series = active?.section.id === 'sorozat_resz';
+      const video = series || active?.section.id === 'filmek_resz';
+
+      // Reconcile selections against the new results in the same order as the stable filters.
+      let matching = currentTags;
+      for (const [key, value] of Object.entries(releaseFilters)) {
+        if (!value) continue;
+        const candidates = matching.filter(tags => tags[key].includes(value));
+        if (candidates.length) matching = candidates;
+        else releaseFilters[key] = '';
       }
+
+      const selectedFilters = Object.entries(releaseFilters).filter(([, value]) => value);
+      function availableValues(key) {
+        if (key === 'episode' && !releaseFilters.season) return new Set();
+        const constraints = selectedFilters.filter(([other]) =>
+          other !== key && !(key === 'season' && other === 'episode'));
+        return new Set(currentTags
+          .filter(tags => matchesReleaseFilters(tags, constraints))
+          .flatMap(tags => tags[key]));
+      }
+
+      for (const { key, row, options } of buttonFields) {
+        const available = availableValues(key);
+        row.hidden = !available.size;
+        for (const { value, control } of options) {
+          control.hidden = Boolean(value) && !available.has(value);
+          control.setAttribute('aria-pressed', String(releaseFilters[key] === value));
+        }
+      }
+      for (const { key, control, label } of selectFields) {
+        const values = [...availableValues(key)].sort((a, b) => a.localeCompare(b, 'hu', { numeric: true }));
+        label.hidden = !values.length;
+        const options = ['', ...values];
+        if (options.length !== control.options.length ||
+            options.some((value, index) => value !== control.options[index].value)) {
+          control.replaceChildren(new Option('Mindegy', ''), ...values.map(value => new Option(value, value)));
+        }
+        control.value = releaseFilters[key];
+      }
+      episodeRow.hidden = !series || episodeRow.querySelectorAll('label:not([hidden])').length === 0;
+      extraRow.hidden = extraRow.querySelectorAll('label:not([hidden])').length === 0 && !selectedFilters.length;
+      releaseRow.hidden = !video || !currentTags.length;
     };
     button(extraRow, 'Alaphelyzet', () => {
       clearReleaseFilters();
-      sync();
+      refreshSearchFilters();
       updateVisibleTorrents?.();
     });
 
@@ -1274,15 +1305,7 @@
     }
 
     function sync() {
-      const series = active?.section.id === 'sorozat_resz';
-      releaseRow.hidden = !series && active?.section.id !== 'filmek_resz';
-      episodeRow.hidden = !series;
       refreshSearchFilters();
-      for (const { key, options } of buttonFields) {
-        for (const { value, control } of options) {
-          control.setAttribute('aria-pressed', String(releaseFilters[key] === value));
-        }
-      }
       allButton.setAttribute('aria-pressed', String(!active));
       for (const category of categories) {
         category.button.setAttribute('aria-pressed', String(active === category));
@@ -1452,11 +1475,17 @@
 
   renderTorrentBrowser($list, params);
 
+  function matchesReleaseFilters(tags, filters) {
+    return filters.every(([key, value]) => tags[key].includes(value));
+  }
+
   function renderTorrentBrowser($list, params) {
     const $originalRows = $list.children('.box_torrent');
     updateVisibleTorrents = undefined;
-    refreshSearchFilters?.([]);
-    if (!$originalRows.length) return;
+    if (!$originalRows.length) {
+      refreshSearchFilters?.([]);
+      return;
+    }
 
     const releaseLink = 'a[onclick^="torrent("]';
     const torrentRows = $originalRows.get().map((row) => {
@@ -1526,13 +1555,13 @@
     }
 
     function applyReleaseFilters() {
+      const activeFilters = Object.entries(releaseFilters).filter(([, value]) => value);
       let visibleRows = 0;
       for (const group of groups) {
         let firstCover;
         let hasMatch = false;
         for (const entry of group.entries) {
-          entry.element.hidden = Object.entries(releaseFilters).some(([key, value]) =>
-            value && !entry.tags[key].includes(value));
+          entry.element.hidden = !matchesReleaseFilters(entry.tags, activeFilters);
           if (entry.element.hidden) continue;
           hasMatch = true;
           firstCover ||= entry.cover;
