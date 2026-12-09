@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (test)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.82
+// @version      0.6.83
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1128,6 +1128,28 @@
       gap: 6px;
       margin: 6px 8px;
     }
+    #kereses_mezo .makeup-search-main-categories {
+      gap: 8px;
+      margin-block: 12px;
+    }
+    #kereses_mezo .makeup-search-main-categories .makeup-button {
+      font-size: 1.15em;
+      min-height: 34px;
+      padding: 6px 14px;
+    }
+    #kereses_mezo .makeup-search-query {
+      flex-direction: column;
+      margin-block: 10px;
+    }
+    #kereses_mezo .makeup-search-query #mire {
+      box-sizing: border-box;
+      width: min(100%, 32rem);
+      min-height: 34px;
+      padding-inline: 10px;
+    }
+    #kereses_mezo .makeup-search-query [role="status"]:empty {
+      display: none;
+    }
     #kereses_mezo .makeup-search-category-row .makeup-button {
       white-space: nowrap;
     }
@@ -1192,9 +1214,9 @@
     if (!search || !mode?.querySelector('option[value="kivalasztottak_kozott"]')) return;
 
     const bar = document.createElement('div');
-    bar.className = 'makeup-search-category-row';
+    bar.className = 'makeup-search-category-row makeup-search-main-categories';
     const searchRow = document.createElement('div');
-    searchRow.className = bar.className;
+    searchRow.className = 'makeup-search-category-row makeup-search-query';
     search.setAttribute('aria-label', 'Torrent keresése');
     search.placeholder = 'Torrent keresése';
     const advancedTable = search.closest('#keresoresz')?.closest('center');
@@ -1233,7 +1255,7 @@
     for (const category of categories) {
       category.button = button(bar, category.link.textContent.trim(), () => selectCategory(category));
       category.row = document.createElement('div');
-      category.row.className = bar.className;
+      category.row.className = 'makeup-search-category-row';
       category.row.setAttribute('role', 'group');
       category.row.setAttribute('aria-label', category.link.textContent.trim());
       filters.append(category.row);
