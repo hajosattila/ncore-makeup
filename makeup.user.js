@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         nCore Makeup Extra
+// @name         nCore Makeup Extra (test)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.78
+// @version      0.6.81
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -16,8 +16,8 @@
 // @match        https://ncore.pro/helpdesk.php*
 // @match        https://ncore.pro/profile.php*
 // @match        https://ncore.pro/hitnrun.php*
-// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js
-// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js
+// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/test/makeup.user.js
+// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/test/makeup.user.js
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js
 // @grant        GM_log
 // @grant        GM_getValue
@@ -1117,6 +1117,24 @@
       font-size: 0.95em;
       padding: 3px 8px;
     }
+    #kereses_mezo .makeup-search-original {
+      display: none !important;
+    }
+    #kereses_mezo .makeup-search-category-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 8px;
+    }
+    #kereses_mezo .makeup-search-category-row .makeup-button {
+      white-space: nowrap;
+    }
+    #kereses_mezo .makeup-search-category-row .makeup-button[aria-pressed="true"] {
+      background: color-mix(in srgb, currentColor 28%, transparent);
+      border-color: currentColor;
+    }
     .makeup-button:disabled {
       cursor: default;
       opacity: 0.65;
@@ -1149,7 +1167,83 @@
     }
   `;
   document.head.append(style);
+  if (isTorrents && !isDetails) addSearchCategoryButtons();
   if (!isTorrents || (!isDetails && !$originalRows.length)) return;
+
+  function addSearchCategoryButtons() {
+    const form = document.getElementById('kereses_mezo');
+    const table = form?.querySelector('#table_torrcat');
+    if (!table) return;
+
+    const categories = [...table.querySelectorAll('input[type="checkbox"][name^="nyit_"]')].map(input => {
+      const link = input.closest('td')?.nextElementSibling?.querySelector('a');
+      const id = input.getAttribute('onclick')?.match(/lenyitKereso\(['"]([\w-]+)['"]\)/)?.[1];
+      const section = id && document.getElementById(id);
+      const original = section && form.contains(section) && section.querySelector('table');
+      const types = original ? [...original.querySelectorAll('input[type="checkbox"][name="kivalasztott_tipus[]"]')]
+        .map(input => ({ input, link: input.closest('td')?.nextElementSibling?.querySelector('a') })) : [];
+      return { input, link, section, original, types };
+    });
+    if (!categories.length || categories.some(({ link, types }) =>
+      !link || !types.length || types.some(type => !type.link))) return;
+
+    const controls = [];
+    function sync() {
+      for (const { button, input, state } of controls) {
+        button.setAttribute(state, String(input.checked));
+        button.disabled = input.disabled;
+      }
+    }
+
+    function categoryButton(input, link, state) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'makeup-button';
+      button.textContent = link.textContent.trim();
+      if (link.title) button.title = link.title;
+      button.addEventListener('click', () => input.click());
+      controls.push({ button, input, state });
+      return button;
+    }
+
+    const bar = document.createElement('div');
+    bar.className = 'makeup-search-category-row';
+    for (const { input, link, section, original, types } of categories) {
+      const button = categoryButton(input, link, 'aria-expanded');
+      button.setAttribute('aria-controls', section.id);
+      bar.append(button);
+
+      const row = document.createElement('div');
+      row.className = 'makeup-search-category-row';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', link.textContent.trim());
+      for (const type of types) row.append(categoryButton(type.input, type.link, 'aria-pressed'));
+      const all = original.querySelector('a');
+      if (all) {
+        const markAll = document.createElement('button');
+        markAll.type = 'button';
+        markAll.className = 'makeup-button';
+        markAll.textContent = 'Mind kijelölése';
+        markAll.addEventListener('click', () => {
+          all.click();
+          setTimeout(sync, 0);
+        });
+        row.append(markAll);
+      }
+      const browse = link.cloneNode(true);
+      browse.textContent = 'Összes megnyitása';
+      row.append(browse);
+      original.after(row);
+      original.classList.add('makeup-search-original');
+    }
+    table.after(bar);
+    table.classList.add('makeup-search-original');
+    form.addEventListener('change', sync);
+    form.addEventListener('click', () => setTimeout(sync, 0));
+    form.addEventListener('reset', () => setTimeout(sync, 0));
+    window.addEventListener('pageshow', sync);
+    sync();
+  }
 
   function showFullTitle(link) {
     if (!link.title) return;
