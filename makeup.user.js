@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.74
+// @version      0.6.77
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1092,6 +1092,11 @@
     .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
+    .makeup-disc-hint {
+      flex: none;
+      margin-inline: 4px;
+      cursor: help;
+    }
     .makeup-button.makeup-filter-reset {
       font-size: 0.95em;
       padding: 3px 8px;
@@ -1481,8 +1486,26 @@
     return { season: [season], episode: episodes.length ? episodes.map(String) : ['Teljes évad'] };
   }
 
+  function releaseTeam(title) {
+    const suffix = title.trim().match(/-([a-z0-9][a-z0-9._]*)$/i)?.[1];
+    if (!suffix) return [];
+    // A hyphen inside technical tags (such as DoVi-HDR) can mimic the team separator.
+    const team = suffix.replace(/^(?:(?:hdr(?:10p(?:lus)?)?|hevc|avc|x26[456]|hun|eng)[._]+)+/i, '');
+    return team.length <= 30 ? [team.toUpperCase()] : [];
+  }
+
   function releaseTags(title) {
     const words = normalizeTitle(title);
+    const bluRay = /\b(?:blu ?ray|uhd ?bd)\b/.test(words);
+    const discSize = /\b(?:uhd ?)?bd ?(?:25|50|66|100)\b/.test(words);
+    const discRip = /\b(?:uhd ?)?(?:bd ?rip|br ?rip)\b/.test(words);
+    const fullDisc = /\b(?:bdmv|bd ?iso|full disc|complete (?:uhd )?(?:blu ?ray|bd|disc)|full (?:uhd )?(?:blu ?ray|bd))\b/.test(words)
+      || ((bluRay || discSize) && /\biso\b/.test(words));
+    const remux = /\bremux\b/.test(words);
+    const encode = discRip || (bluRay && !discSize && /\b(?:x264|x265|x266|av1)\b/.test(words))
+      || ((bluRay || discSize || fullDisc) && /\b(?:re ?encode|encode)\b/.test(words));
+    const inferredDisc = discSize && !fullDisc && !remux && !encode;
+    const edition = remux ? ['REMUX'] : fullDisc || inferredDisc ? ['Teljes lemez'] : encode ? ['Encode'] : [];
     const hdr = [
       /\b(?:hdr10plus|hdr10p)\b|\bhdr10\+/i.test(title) && 'HDR10+',
       /\bhdr10\b(?!\+)/i.test(title) && 'HDR10',
@@ -1495,17 +1518,15 @@
       resolution: words.match(/\b(?:480|576|720|1080|1440|2160|4320)p\b|\b1080i\b/g)
         || (/\b(?:uhd|4k)\b/.test(words) ? ['2160p'] : []),
       source: [
-        /\b(?:blu ?ray|uhd ?blu ?ray|bdrip|brrip)\b/.test(words) && 'Blu-ray',
+        (bluRay || discSize || discRip || fullDisc) && 'Blu-ray',
         /\bweb ?dl\b/.test(words) && 'WEB-DL',
         /\bweb ?rip\b/.test(words) && 'WEBRip',
         /\bhdtv\b/.test(words) && 'HDTV',
       ].filter(Boolean),
-      edition: [
-        /\bremux\b/.test(words) && 'REMUX',
-        /\b(?:complete|full) (?:uhd )?(?:blu ?ray|bd|disc)\b/.test(words) && 'Teljes lemez',
-      ].filter(Boolean),
+      edition,
+      inferredDisc,
       hdr: hdr.length ? hdr : ['SDR'],
-      team: [title.match(/-([a-z0-9][a-z0-9._]{0,29})$/i)?.[1]?.toUpperCase()].filter(Boolean),
+      team: releaseTeam(title),
     };
   }
 
@@ -1626,6 +1647,15 @@
     const link = torrent.row.querySelector(releaseLink);
     if (link) showFullTitle(link);
     const titleBar = torrent.row.querySelector('.tabla_szoveg');
+    const tags = releaseTags(torrent.title);
+    if (tags?.inferredDisc && titleBar) {
+      const hint = document.createElement('span');
+      hint.className = 'makeup-disc-hint';
+      hint.title = 'Valószínűleg teljes lemez a kiadás neve alapján.';
+      hint.setAttribute('aria-label', hint.title);
+      hint.textContent = 'ⓘ';
+      titleBar.append(hint);
+    }
     const newBadge = torrent.row.querySelector('.box_nev2 .torrent_new');
     if (titleBar && newBadge) titleBar.append(newBadge);
     if (hasCovers) $row.find('.box_feltolto2').remove();
@@ -1650,7 +1680,7 @@
       detailClasses: torrent.detail?.classList,
       cover: torrent.cover,
       normalizedTitle: normalizeTitle(torrent.title),
-      tags: releaseTags(torrent.title),
+      tags,
     });
   }
 
