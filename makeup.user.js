@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.77
+// @version      0.6.78
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1008,6 +1008,22 @@
       cursor: pointer;
       width: fit-content;
     }
+    .makeup-release-filter-body {
+      display: grid;
+    }
+    .makeup-release-filter-body > div {
+      min-height: 0;
+      overflow: clip;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .makeup-release-filters[open] > .makeup-release-filter-body {
+        animation: makeup-open-filters 180ms ease-out;
+      }
+    }
+    @keyframes makeup-open-filters {
+      from { grid-template-rows: 0fr; }
+      to { grid-template-rows: 1fr; }
+    }
     .makeup-release-filter-fields {
       display: flex;
       flex-wrap: wrap;
@@ -1604,7 +1620,12 @@
         applyBlocklist();
       });
     });
-    panel.append(summary, fields);
+    const body = document.createElement('div');
+    body.className = 'makeup-release-filter-body';
+    const clip = document.createElement('div');
+    clip.append(fields);
+    body.append(clip);
+    panel.append(summary, body);
     content.append(panel);
     return panel;
   }
@@ -1672,7 +1693,7 @@
       $row.find('.torrent_txt').removeClass('torrent_txt').addClass('torrent_txt2');
     }
 
-    const $entry = $('<div class="makeup-entry">').append(torrent.row, torrent.detail).appendTo($target);
+    const $entry = $('<div class="makeup-entry">').prop('hidden', additionalVersion).append(torrent.row, torrent.detail).appendTo($target);
     group.entries.push({
       element: $entry[0],
       additionalVersion,
@@ -1716,8 +1737,14 @@
         const added = group.entries.length - initialLength;
         if (added) {
           const focused = document.activeElement;
-          if (group.filterPanel?.contains(focused)) keepFilterPosition(focused, applyBlocklist);
-          else applyBlocklist();
+          const panel = group.filterPanel;
+          const anchor = panel?.open && (panel.contains(focused) ? focused : panel.firstElementChild);
+          const bounds = anchor && anchor.getBoundingClientRect();
+          if (bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+            keepFilterPosition(anchor, applyBlocklist);
+          } else {
+            applyBlocklist();
+          }
         }
         $feedback.text(added ? `Új verziók betöltve: ${added}` : 'Nincs új verzió.');
       })
