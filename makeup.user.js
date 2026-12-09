@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (test)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.86
+// @version      0.6.87
 // @description  Userscript az nCore-hoz dinamikus keresővel, szélesebb felülettel és IMDb-alapú torrentcsoportosítással.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -110,7 +110,8 @@
   if (!theme) return;
 
   const $list = isTorrents ? $('.box_torrent_all').first() : $();
-  const movieFilters = { resolution: '', hdr: '' };
+  const releaseFilters = { season: '', episode: '', resolution: '', hdr: '', source: '', edition: '', team: '' };
+  let refreshSearchFilters;
   let updateVisibleTorrents;
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
@@ -1038,7 +1039,7 @@
       margin-inline: 4px;
       cursor: help;
     }
-    #kereses_mezo .makeup-search-movie-filters[hidden],
+    #kereses_mezo .makeup-search-release-filters[hidden],
     #kereses_mezo .makeup-search-category-row[hidden],
     #kereses_mezo .makeup-search-original {
       display: none !important;
@@ -1070,8 +1071,10 @@
       min-height: 34px;
       padding-inline: 10px;
     }
-    #kereses_mezo .makeup-search-query [role="status"]:empty {
-      display: none;
+    #kereses_mezo .makeup-search-query [role="status"] {
+      min-height: 1.4em;
+      min-width: 1px;
+      line-height: 1.4;
     }
     #kereses_mezo .makeup-search-category-row .makeup-button {
       white-space: nowrap;
@@ -1150,10 +1153,10 @@
       return control;
     }
 
-    const movieRow = document.createElement('div');
-    movieRow.className = 'makeup-search-movie-filters';
-    filters.after(movieRow);
-    const movieFields = [
+    const releaseRow = document.createElement('div');
+    releaseRow.className = 'makeup-search-release-filters';
+    filters.after(releaseRow);
+    const buttonFields = [
       ['resolution', 'Felbontás', ['480p', '576p', '720p', '1080i', '1080p', '1440p', '2160p', '4320p']],
       ['hdr', 'Dinamika', ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG']],
     ].map(([key, title, values]) => {
@@ -1164,10 +1167,10 @@
       const label = document.createElement('strong');
       label.textContent = title;
       row.append(label);
-      movieRow.append(row);
+      releaseRow.append(row);
       const options = ['', ...values].map(value => {
         const control = button(row, value || 'Mindegy', () => {
-          movieFilters[key] = value;
+          releaseFilters[key] = value;
           sync();
           updateVisibleTorrents?.();
         });
@@ -1175,6 +1178,62 @@
       });
       return { key, options };
     });
+
+    const episodeRow = document.createElement('div');
+    episodeRow.className = 'makeup-search-category-row';
+    releaseRow.prepend(episodeRow);
+    const extraRow = document.createElement('div');
+    extraRow.className = 'makeup-search-category-row';
+    releaseRow.append(extraRow);
+    const selectFields = [
+      ['season', 'Évad', episodeRow],
+      ['episode', 'Epizód', episodeRow],
+      ['source', 'Forrás', extraRow],
+      ['edition', 'Kiadás', extraRow],
+      ['team', 'Release', extraRow],
+    ].map(([key, title, row]) => {
+      const label = document.createElement('label');
+      label.textContent = title + ' ';
+      const control = document.createElement('select');
+      control.className = 'makeup-button';
+      control.setAttribute('aria-label', title);
+      control.addEventListener('change', () => {
+        releaseFilters[key] = control.value;
+        if (key === 'season') {
+          releaseFilters.episode = '';
+          refreshSearchFilters();
+        }
+        updateVisibleTorrents?.();
+      });
+      label.append(control);
+      row.append(label);
+      return { key, control, label };
+    });
+
+    let currentTags = [];
+    refreshSearchFilters = tags => {
+      if (tags) currentTags = tags;
+      for (const { key, control, label } of selectFields) {
+        const eligible = key === 'episode'
+          ? currentTags.filter(tags => tags.season.includes(releaseFilters.season))
+          : currentTags;
+        const values = [...new Set(eligible.flatMap(tags => tags[key]))];
+        if (releaseFilters[key] && !values.includes(releaseFilters[key])) values.push(releaseFilters[key]);
+        values.sort((a, b) => a.localeCompare(b, 'hu', { numeric: true }));
+        control.replaceChildren(new Option('Mindegy', ''), ...values.map(value => new Option(value, value)));
+        control.value = releaseFilters[key];
+        label.hidden = key === 'episode' && !releaseFilters.season;
+      }
+    };
+    button(extraRow, 'Alaphelyzet', () => {
+      clearReleaseFilters();
+      sync();
+      updateVisibleTorrents?.();
+    });
+
+    function clearReleaseFilters() {
+      for (const key of Object.keys(releaseFilters)) releaseFilters[key] = '';
+    }
 
     const allButton = button(bar, 'Összes', () => selectCategory());
     for (const category of categories) {
@@ -1209,16 +1268,19 @@
     function selectCategory(category) {
       active = category;
       selected = undefined;
-      for (const { key } of movieFields) movieFilters[key] = '';
+      clearReleaseFilters();
       sync();
       reload();
     }
 
     function sync() {
-      movieRow.hidden = active?.section.id !== 'filmek_resz';
-      for (const { key, options } of movieFields) {
+      const series = active?.section.id === 'sorozat_resz';
+      releaseRow.hidden = !series && active?.section.id !== 'filmek_resz';
+      episodeRow.hidden = !series;
+      refreshSearchFilters();
+      for (const { key, options } of buttonFields) {
         for (const { value, control } of options) {
-          control.setAttribute('aria-pressed', String(movieFilters[key] === value));
+          control.setAttribute('aria-pressed', String(releaseFilters[key] === value));
         }
       }
       allButton.setAttribute('aria-pressed', String(!active));
@@ -1393,6 +1455,7 @@
   function renderTorrentBrowser($list, params) {
     const $originalRows = $list.children('.box_torrent');
     updateVisibleTorrents = undefined;
+    refreshSearchFilters?.([]);
     if (!$originalRows.length) return;
 
     const releaseLink = 'a[onclick^="torrent("]';
@@ -1428,7 +1491,7 @@
       $headings.children('.box_alap').last().removeClass('box_alap').addClass('box_alap_utolso');
     }
 
-    const $empty = $('<div class="makeup-empty" hidden>Ezen az oldalon nincs a filmszűrőknek megfelelő találat.</div>');
+    const $empty = $('<div class="makeup-empty" hidden>Ezen az oldalon nincs a szűrőknek megfelelő találat.</div>');
     const groups = [];
 
     // Preserve the existing group order, including for entries without an IMDb ID.
@@ -1453,21 +1516,22 @@
       }
     }
     $list.append($empty);
-    updateVisibleTorrents = applyMovieFilters;
-    applyMovieFilters();
+    refreshSearchFilters?.(groups.flatMap(group => group.entries.map(entry => entry.tags)));
+    updateVisibleTorrents = applyReleaseFilters;
+    applyReleaseFilters();
 
     function normalizeTitle(title) {
       return title.normalize('NFD').toLowerCase().replace(/\p{M}+/gu, '')
         .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     }
 
-    function applyMovieFilters() {
+    function applyReleaseFilters() {
       let visibleRows = 0;
       for (const group of groups) {
         let firstCover;
         let hasMatch = false;
         for (const entry of group.entries) {
-          entry.element.hidden = Object.entries(movieFilters).some(([key, value]) =>
+          entry.element.hidden = Object.entries(releaseFilters).some(([key, value]) =>
             value && !entry.tags[key].includes(value));
           if (entry.element.hidden) continue;
           hasMatch = true;
@@ -1510,6 +1574,30 @@
       $('<div class="makeup-group-info">').append($rank).appendTo($content);
     }
 
+    function seriesTags(title) {
+      const standard = title.match(/\bS(\d{1,2})((?:[._ -]?E\d{1,3})*)(?:[._ ]*-[._ ]*E?(\d{1,3}))?(?![\p{L}\p{N}])/iu);
+      const alternate = standard ? null : title.match(/\b(\d{1,2})x(\d{1,3})(?![\p{L}\p{N}])/iu);
+      if (!standard && !alternate) return { season: [], episode: [] };
+
+      const season = String(Number((standard || alternate)[1]));
+      const episodes = standard
+        ? [...standard[2].matchAll(/E(\d+)/gi)].map(match => Number(match[1]))
+        : [Number(alternate[2])];
+      if (episodes.length && standard?.[3]) {
+        const end = Number(standard[3]);
+        for (let next = episodes.at(-1) + 1; next <= end; next++) episodes.push(next);
+      }
+      return { season: [season], episode: episodes.length ? episodes.map(String) : ['Teljes évad'] };
+    }
+
+    function releaseTeam(title) {
+      const suffix = title.trim().match(/-([a-z0-9][a-z0-9._]*)$/i)?.[1];
+      if (!suffix) return [];
+      // A hyphen inside technical tags (such as DoVi-HDR) can mimic the team separator.
+      const team = suffix.replace(/^(?:(?:hdr(?:10p(?:lus)?)?|hevc|avc|x26[456]|hun|eng)[._]+)+/i, '');
+      return team.length <= 30 ? [team.toUpperCase()] : [];
+    }
+
     function releaseTags(title) {
       const words = normalizeTitle(title);
       const bluRay = /\b(?:blu ?ray|uhd ?bd)\b/.test(words);
@@ -1521,6 +1609,7 @@
       const encode = discRip || (bluRay && !discSize && /\b(?:x264|x265|x266|av1)\b/.test(words))
         || ((bluRay || discSize || fullDisc) && /\b(?:re ?encode|encode)\b/.test(words));
       const inferredDisc = discSize && !fullDisc && !remux && !encode;
+      const edition = remux ? ['REMUX'] : fullDisc || inferredDisc ? ['Teljes lemez'] : encode ? ['Encode'] : [];
       const hdr = [
         /\b(?:hdr10plus|hdr10p)\b|\bhdr10\+/i.test(title) && 'HDR10+',
         /\bhdr10\b(?!\+)/i.test(title) && 'HDR10',
@@ -1529,10 +1618,19 @@
         /\bhlg\b/.test(words) && 'HLG',
       ].filter(Boolean);
       return {
+        ...seriesTags(title),
         resolution: words.match(/\b(?:480|576|720|1080|1440|2160|4320)p\b|\b1080i\b/g)
           || (/\b(?:uhd|4k)\b/.test(words) ? ['2160p'] : []),
+        source: [
+          (bluRay || discSize || discRip || fullDisc) && 'Blu-ray',
+          /\bweb ?dl\b/.test(words) && 'WEB-DL',
+          /\bweb ?rip\b/.test(words) && 'WEBRip',
+          /\bhdtv\b/.test(words) && 'HDTV',
+        ].filter(Boolean),
+        edition,
         inferredDisc,
         hdr: hdr.length ? hdr : ['SDR'],
+        team: releaseTeam(title),
       };
     }
 
