@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (test)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.85
+// @version      0.6.86
 // @description  Userscript az nCore-hoz dinamikus keresővel, szélesebb felülettel és IMDb-alapú torrentcsoportosítással.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1038,6 +1038,7 @@
       margin-inline: 4px;
       cursor: help;
     }
+    #kereses_mezo .makeup-search-movie-filters[hidden],
     #kereses_mezo .makeup-search-category-row[hidden],
     #kereses_mezo .makeup-search-original {
       display: none !important;
@@ -1125,19 +1126,18 @@
     searchRow.append(status);
     const filters = document.createElement('div');
     table.after(searchRow, bar, filters);
-    if (advancedTable) {
-      const advanced = document.createElement('details');
-      const heading = document.createElement('summary');
-      heading.textContent = 'További keresési feltételek';
-      advanced.append(heading, advancedTable);
-      const tags = form.querySelector('#cimkek_lista');
-      if (tags) advanced.append(tags);
-      filters.after(advanced);
-    }
+    advancedTable?.classList.add('makeup-search-original');
+    form.querySelector('#cimkek_lista')?.classList.add('makeup-search-original');
+    const searchTarget = form.querySelector('select[name="miben"]');
+    if (searchTarget) searchTarget.value = 'name';
+    const tagsInput = form.querySelector('#tags');
+    if (tagsInput) tagsInput.value = '';
+    const inverseTags = form.querySelector('input[name="inverz_tags"]');
+    if (inverseTags) inverseTags.checked = false;
     table.classList.add('makeup-search-original');
 
     let active;
-    let selected = new Set();
+    let selected;
     let pending;
     let timer;
     function button(container, label, action) {
@@ -1151,25 +1151,29 @@
     }
 
     const movieRow = document.createElement('div');
-    movieRow.className = 'makeup-search-category-row';
+    movieRow.className = 'makeup-search-movie-filters';
     filters.after(movieRow);
     const movieFields = [
       ['resolution', 'Felbontás', ['480p', '576p', '720p', '1080i', '1080p', '1440p', '2160p', '4320p']],
       ['hdr', 'Dinamika', ['SDR', 'HDR', 'HDR10', 'HDR10+', 'Dolby Vision', 'HLG']],
     ].map(([key, title, values]) => {
-      const label = document.createElement('label');
-      label.textContent = title + ' ';
-      const select = document.createElement('select');
-      select.className = 'makeup-button';
-      select.setAttribute('aria-label', title);
-      select.append(new Option('Mindegy', ''), ...values.map(value => new Option(value, value)));
-      select.addEventListener('change', () => {
-        movieFilters[key] = select.value;
-        updateVisibleTorrents?.();
+      const row = document.createElement('div');
+      row.className = 'makeup-search-category-row';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', title);
+      const label = document.createElement('strong');
+      label.textContent = title;
+      row.append(label);
+      movieRow.append(row);
+      const options = ['', ...values].map(value => {
+        const control = button(row, value || 'Mindegy', () => {
+          movieFilters[key] = value;
+          sync();
+          updateVisibleTorrents?.();
+        });
+        return { value, control };
       });
-      label.append(select);
-      movieRow.append(label);
-      return { key, select };
+      return { key, options };
     });
 
     const allButton = button(bar, 'Összes', () => selectCategory());
@@ -1182,8 +1186,7 @@
       filters.append(category.row);
       for (const type of category.types) {
         type.button = button(category.row, type.link.textContent.trim(), () => {
-          if (selected.has(type)) selected.delete(type);
-          else selected.add(type);
+          selected = selected === type ? undefined : type;
           sync();
           reload();
         });
@@ -1197,7 +1200,7 @@
       input.checked || input.value === mode.value));
     if (initial) {
       active = initial;
-      selected = new Set(initial.types.filter(({ input }) => input.checked || input.value === mode.value));
+      selected = initial.types.find(({ input }) => input.checked || input.value === mode.value);
     } else {
       active = categories.find(({ link }) => new URL(link.href).searchParams.get('csoport_listazas') === params.get('csoport_listazas'));
     }
@@ -1205,22 +1208,27 @@
 
     function selectCategory(category) {
       active = category;
-      selected.clear();
-      for (const { key, select } of movieFields) movieFilters[key] = select.value = '';
+      selected = undefined;
+      for (const { key } of movieFields) movieFilters[key] = '';
       sync();
       reload();
     }
 
     function sync() {
       movieRow.hidden = active?.section.id !== 'filmek_resz';
+      for (const { key, options } of movieFields) {
+        for (const { value, control } of options) {
+          control.setAttribute('aria-pressed', String(movieFilters[key] === value));
+        }
+      }
       allButton.setAttribute('aria-pressed', String(!active));
       for (const category of categories) {
         category.button.setAttribute('aria-pressed', String(active === category));
         category.row.hidden = active !== category;
         category.input.checked = active === category;
         for (const type of category.types) {
-          type.input.checked = active === category && (!selected.size || selected.has(type));
-          type.button.setAttribute('aria-pressed', String(active === category && selected.has(type)));
+          type.input.checked = active === category && (!selected || selected === type);
+          type.button.setAttribute('aria-pressed', String(active === category && selected === type));
         }
       }
       mode.value = active ? 'kivalasztottak_kozott' : originalMode;
