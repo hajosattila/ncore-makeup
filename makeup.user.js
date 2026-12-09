@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.78
+// @version      0.6.79
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -997,8 +997,13 @@
     .makeup-browser-title {
       font-weight: 700;
     }
+    .makeup-release-feedback:empty {
+      display: none;
+    }
     .makeup-release-feedback:not(:empty) {
-      margin: 4px 8px;
+      grid-column: 3 / -1;
+      grid-row: 2;
+      margin-inline: 8px;
       text-align: right;
     }
     .makeup-release-filters {
@@ -1463,7 +1468,7 @@
     }
     const $actions = $('<div class="makeup-group-actions">').appendTo($info);
     if (source) {
-      const $feedback = $('<div class="makeup-release-feedback" role="status">').appendTo($content);
+      const $feedback = $('<div class="makeup-release-feedback" role="status">').appendTo($info);
       const $button = $('<button type="button" class="makeup-button">További kiadások</button>').appendTo($actions);
       const load = () => loadOtherVersions(group, $entries, source.id, $button, $feedback);
       $button.on('click', () => {
@@ -1711,7 +1716,12 @@
     if ($button.prop('disabled')) return;
     const loadError = 'A verziók lekérése sikertelen. Próbáld újra.';
     $button.prop('disabled', true);
-    $feedback.text('Betöltés…');
+    const panel = group.filterPanel;
+    const updateFeedback = text => {
+      if (panel?.open) keepFilterPosition(panel.firstElementChild, () => $feedback.text(text));
+      else $feedback.text(text);
+    };
+    updateFeedback('Betöltés…');
 
     $.get('ajax.php', { action: 'other_versions', id: group.imdbId.slice(2), fid: id, details: 1 }, null, 'html')
       .done((html) => {
@@ -1732,7 +1742,7 @@
         }
 
         if (!hasRelease && (rows.length || (html.trim() && !response.querySelector('.lista_mini_error, .lista_mini_all')))) {
-          $feedback.text(loadError);
+          updateFeedback(loadError);
           return;
         }
         group.versionsLoaded = Boolean(group.filterPanel);
@@ -1748,9 +1758,9 @@
             applyBlocklist();
           }
         }
-        $feedback.text(added ? `Új verziók betöltve: ${added}` : 'Nincs új verzió.');
+        updateFeedback(added ? `Új verziók betöltve: ${added}` : 'Nincs új verzió.');
       })
-      .fail(() => $feedback.text(loadError))
+      .fail(() => updateFeedback(loadError))
       .always(() => $button.prop('disabled', false));
   }
 
