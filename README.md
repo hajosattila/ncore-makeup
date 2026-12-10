@@ -16,7 +16,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 3. **Széles lista és nézetváltás.** A **Makeup** menüben válthatsz a borítós csoportok, a széles, soronkénti lista és az eredeti nézet között.
 4. **Kapcsolható szűrők.** A **Makeup** menüben külön kapcsolhatod a kiadásszűrőket és a borító nélküli találatok elrejtését.
 
-A Makeup gombot a felső ikonsor elején találod.
+A Makeup gomb nDefault, nCold és nSpring témán a nagy fejléc jobb alsó sarkában, Brutecore-on a felső ikonsor elején található.
 
 ## Képernyőképek
 
