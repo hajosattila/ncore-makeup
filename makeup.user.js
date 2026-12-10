@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.98
+// @version      0.6.107
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -35,8 +35,14 @@
   if (!document.getElementById('main_all')) return;
 
   const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
-    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring)\//i)?.[1]?.toLowerCase())
+    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring|spooky)\//i)?.[1]?.toLowerCase())
     .find(Boolean);
+
+  const isSpooky = theme === 'spooky';
+  const params = new URLSearchParams(location.search);
+  const isTorrents = location.pathname === '/torrents.php';
+  const isDetails = isTorrents && params.get('action') === 'details';
+  if (isSpooky && !isTorrents) return;
 
   const enabledKey = 'makeupEnabled';
   const hideCoverlessKey = 'hideCoverless';
@@ -74,6 +80,21 @@
     }
     [data-makeup-options-theme="nspring"] {
       --makeup-options-accent: #7bac70;
+    }
+    [data-makeup-options-theme="spooky"] {
+      --makeup-options-button: linear-gradient(#4c2615, #1a0d08);
+      --makeup-options-hover: #57311d;
+      --makeup-options-panel: #20120b;
+      --makeup-options-accent: #d3874b;
+      --makeup-options-border: #8d5437;
+    }
+    :is(#torrents1, #details1) > .fobox_fej:has(> .makeup-spooky-options) {
+      position: relative;
+    }
+    :is(#torrents1, #details1) > .fobox_fej > .makeup-spooky-options {
+      position: absolute;
+      inset: 6px 24px auto auto;
+      line-height: normal;
     }
     .makeup-toggle {
       box-sizing: border-box;
@@ -115,6 +136,30 @@
     .makeup-options {
       z-index: 20;
     }
+    .infosav_c:has(#infosav_extra > .makeup-info-options) {
+      display: flex;
+      justify-content: space-between;
+    }
+    .infosav_c:has(#infosav_extra > .makeup-info-options) #infosav_adatok {
+      width: auto;
+      min-width: 0;
+    }
+    #infosav_extra:has(> .makeup-info-options) {
+      display: flex;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    #infosav_extra > .makeup-info-options {
+      position: relative;
+      margin-inline-end: 5px;
+    }
+    .makeup-info-options > .makeup-toggle {
+      white-space: nowrap;
+      padding: 1px 6px;
+    }
+    .makeup-info-options[data-makeup-options-theme="brutecore"] > .makeup-toggle {
+      margin-top: 5px;
+    }
     .makeup-options-panel {
       position: absolute;
       inset: calc(100% + 5px) 0 auto auto;
@@ -148,6 +193,8 @@
   const header = theme === 'brutecore'
     ? document.getElementById('fej_fejlec_bg') || banner
     : banner;
+  const spookyHeading = isSpooky && document.querySelector(isDetails ? '#details1 > .fobox_fej' : '#torrents1 > .fobox_fej');
+  const infoBar = document.getElementById('infosav_extra');
   let headerControl = toggle;
   if (theme) {
     const options = document.createElement('div');
@@ -156,7 +203,7 @@
     trigger.type = 'button';
     trigger.className = 'makeup-toggle';
     trigger.classList.toggle('makeup-toggle-active', enabled);
-    trigger.textContent = 'Opciók';
+    trigger.textContent = 'Makeup';
     trigger.setAttribute('aria-controls', 'makeup-options-panel');
     const panel = document.createElement('div');
     panel.className = 'makeup-options-panel';
@@ -198,10 +245,19 @@
     headerControl = options;
   }
   if (theme) headerControl.dataset.makeupOptionsTheme = theme;
-  if (header) header.append(headerControl);
-  else document.getElementById('main_all').prepend(headerControl);
+  if (spookyHeading) {
+    headerControl.classList.add('makeup-spooky-options');
+    spookyHeading.append(headerControl);
+  } else if (infoBar && theme === 'brutecore') {
+    headerControl.classList.add('makeup-info-options');
+    infoBar.prepend(headerControl);
+  } else if (header) {
+    header.append(headerControl);
+  } else {
+    document.getElementById('main_all').prepend(headerControl);
+  }
 
-  if (!enabled && theme === 'brutecore' && header) {
+  if (!infoBar && !enabled && theme === 'brutecore' && header) {
     const content = document.getElementById('main_tartalom') || document.getElementById('main_all');
     const alignOptions = () => {
       const headerRight = header.getBoundingClientRect().right;
@@ -219,9 +275,6 @@
 
   const isDefaultTheme = theme === 'default' || theme === 'ncold' || theme === 'nspring';
 
-  const params = new URLSearchParams(location.search);
-  const isTorrents = location.pathname === '/torrents.php';
-  const isDetails = isTorrents && params.get('action') === 'details';
   if (isDetails) collapseThankYouList();
   if (!theme) return;
 
@@ -230,7 +283,7 @@
 
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
-  document.body.classList.add('makeup-wide');
+  document.body.classList.add(isSpooky ? 'makeup-spooky' : 'makeup-wide');
   if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
   if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
   if (isDetails) document.body.classList.add('makeup-details');
@@ -1104,6 +1157,33 @@
     }
     .makeup-list .makeup-entry .torrent_lenyilo_tartalom .banner {
       zoom: 50%;
+    }
+    /* The Spookye panel cap and frame artwork is 907 px wide. */
+    .makeup-spooky.makeup-list :is(#torrents1, #torrents2, .makeup-browser),
+    .makeup-spooky.makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone) {
+      width: 907px;
+    }
+    .makeup-spooky :is(#torrents1, #details1, #details2) > .fobox_fej {
+      height: 40px;
+    }
+    .makeup-spooky:is(.makeup-list, .makeup-details) {
+      --makeup-cover: 96px;
+      --makeup-type: 56px;
+      --makeup-columns: minmax(0, 1fr) 83px 76px repeat(3, 36px);
+    }
+    .makeup-spooky.makeup-details .torrent_leiras {
+      width: 750px;
+      max-width: 100%;
+    }
+    .makeup-spooky.makeup-list .makeup-browser > :is(.box_alcimek_all, .box_torrent_all) {
+      width: auto;
+    }
+    .makeup-spooky.makeup-list .makeup-entry > .box_torrent {
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-list .makeup-browser > .lista_fej.makeup-browser-header {
+      min-height: 37px;
+      padding-inline-start: 70px;
     }
     .makeup-list .makeup-browser > .makeup-browser-header {
       display: flex;
