@@ -16,8 +16,8 @@
 // @match        https://ncore.pro/helpdesk.php*
 // @match        https://ncore.pro/profile.php*
 // @match        https://ncore.pro/hitnrun.php*
-// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/spooky/makeup.user.js
-// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/spooky/makeup.user.js
+// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/spooky/makeup.user.js
+// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/spooky/makeup.user.js
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js
 // @grant        GM_log
 // @grant        GM_getValue
