@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.93
-// @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
+// @version      0.6.96
+// @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
 // @match        https://ncore.pro/
@@ -39,7 +39,12 @@
     .find(Boolean);
 
   const enabledKey = 'makeupEnabled';
+  const hideCoverlessKey = 'hideCoverless';
+  const viewKey = 'torrentBrowserView';
+  const releaseFiltersKey = 'releaseFiltersEnabled';
   const enabled = GM_getValue(enabledKey, true);
+  const wideList = GM_getValue(viewKey, 'covers') === 'list';
+  const releaseFiltersEnabled = GM_getValue(releaseFiltersKey, true);
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'makeup-toggle';
@@ -52,7 +57,7 @@
 
   const toggleStyle = document.createElement('style');
   toggleStyle.textContent = `
-    :is(#fej_fejlec, #fej_fejlec_bg):has(> .makeup-toggle) {
+    :is(#fej_fejlec, #fej_fejlec_bg):has(> :is(.makeup-toggle, .makeup-options)) {
       position: relative;
     }
     .makeup-toggle {
@@ -65,12 +70,12 @@
       font: 600 11px/1.3 sans-serif;
       cursor: pointer;
     }
-    :is(#fej_fejlec, #fej_fejlec_bg) > .makeup-toggle {
+    :is(#fej_fejlec, #fej_fejlec_bg) > :is(.makeup-toggle, .makeup-options) {
       position: absolute;
       right: 8px;
       bottom: 8px;
     }
-    #fej_fejlec_bg > .makeup-toggle {
+    #fej_fejlec_bg > :is(.makeup-toggle, .makeup-options) {
       right: max(24px, calc((100% - 1160px) / 2 + 8px));
     }
     .makeup-toggle-active {
@@ -91,13 +96,89 @@
       margin-top: 6px;
     }
   `;
+  toggleStyle.textContent += `
+    .makeup-options {
+      z-index: 20;
+    }
+    .makeup-options-panel {
+      position: absolute;
+      inset: calc(100% + 5px) 0 auto auto;
+      min-width: max-content;
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      text-align: left;
+      color: #eee;
+      background: #282828;
+      border: 1px solid #838383;
+      border-radius: 4px;
+    }
+    .makeup-options-panel[hidden] {
+      display: none;
+    }
+    .makeup-options-panel label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+  `;
   document.head.append(toggleStyle);
   const banner = document.getElementById('fej_fejlec');
   const header = theme === 'brutecore'
     ? document.getElementById('fej_fejlec_bg') || banner
     : banner;
-  if (header) header.append(toggle);
-  else document.getElementById('main_all').prepend(toggle);
+  let headerControl = toggle;
+  if (theme) {
+    const options = document.createElement('div');
+    options.className = 'makeup-options';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'makeup-toggle';
+    trigger.classList.toggle('makeup-toggle-active', enabled);
+    trigger.textContent = 'Opciók';
+    trigger.setAttribute('aria-controls', 'makeup-options-panel');
+    const panel = document.createElement('div');
+    panel.className = 'makeup-options-panel';
+    panel.id = 'makeup-options-panel';
+    function setOpen(open) {
+      trigger.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    }
+    setOpen(false);
+    trigger.addEventListener('click', () => setOpen(panel.hidden));
+    options.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || panel.hidden) return;
+      setOpen(false);
+      trigger.focus();
+    });
+    document.addEventListener('click', event => {
+      if (!options.contains(event.target)) setOpen(false);
+    });
+    if (enabled) {
+      for (const [label, checked, key, onValue, offValue] of [
+        ['Borítós csoportok', !wideList, viewKey, 'covers', 'list'],
+        ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
+        ['Borító nélküli találatok elrejtése', GM_getValue(hideCoverlessKey, false), hideCoverlessKey, true, false],
+      ]) {
+        const field = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = checked;
+        input.addEventListener('change', () => {
+          GM_setValue(key, input.checked ? onValue : offValue);
+          location.reload();
+        });
+        field.append(input, label);
+        panel.append(field);
+      }
+    }
+    panel.append(toggle);
+    options.append(trigger, panel);
+    headerControl = options;
+  }
+  if (header) header.append(headerControl);
+  else document.getElementById('main_all').prepend(headerControl);
 
   if (!enabled) return;
 
@@ -111,8 +192,7 @@
 
   const $list = isTorrents ? $('.box_torrent_all').first() : $();
   const $originalRows = $list.children('.box_torrent');
-  const storageKey = 'blocklist';
-  const hideCoverlessKey = 'hideCoverless';
+
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
   document.body.classList.add('makeup-wide');
@@ -808,6 +888,12 @@
     :is(.makeup-list .makeup-browser .box_alcimek_all, .makeup-details #otherlist .box_alcimek_all_mini) .alcim td:nth-child(2) > div {
       width: auto;
     }
+    .makeup-wide-list .makeup-group {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .makeup-wide-list .makeup-cover {
+      display: none;
+    }
     .makeup-group {
       display: grid;
       grid-template-columns: var(--makeup-cover) minmax(0, 1fr);
@@ -1051,7 +1137,7 @@
       display: grid;
       gap: 3px;
     }
-    .makeup-group-info, .makeup-group-actions, .makeup-blocklist-controls {
+    .makeup-group-info, .makeup-group-actions {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -1085,12 +1171,9 @@
     .makeup-group-info > .siterank > .infolink {
       flex-shrink: 0;
     }
-    .makeup-group-actions, .makeup-blocklist-controls {
+    .makeup-group-actions {
       margin-left: auto;
       justify-content: flex-end;
-    }
-    .makeup-blocklist-controls {
-      gap: 10px;
     }
     .makeup-list button {
       cursor: pointer;
@@ -1120,29 +1203,6 @@
     .makeup-button:disabled {
       cursor: default;
       opacity: 0.65;
-    }
-    .makeup-blocklist-panel {
-      padding: 10px 12px;
-      background: color-mix(in srgb, currentColor 7%, transparent);
-    }
-    .makeup-blocklist-panel form {
-      width: min(100%, 38em);
-      margin-left: auto;
-    }
-    .makeup-blocklist-panel textarea {
-      display: block;
-      box-sizing: border-box;
-      width: 100%;
-      margin: 4px 0;
-      font: inherit;
-    }
-    .makeup-coverless-option {
-      display: block;
-      margin-block: 8px;
-    }
-    .makeup-blocklist-panel button[type="submit"] {
-      display: block;
-      margin-left: auto;
     }
     .makeup-empty {
       padding: 8px;
@@ -1270,8 +1330,8 @@
   });
 
   const torrentIds = new Set(torrentRows.map((torrent) => torrent.id));
-  const hasCovers = torrentRows.some((torrent) => torrent.imdbId || torrent.cover);
-  const $browser = $list.closest('.lista_all').addClass('makeup-browser').toggleClass('makeup-has-covers', hasCovers);
+  const hasCovers = !wideList && torrentRows.some(torrent => torrent.imdbId || torrent.cover);
+  const $browser = $list.closest('.lista_all').addClass('makeup-browser').toggleClass('makeup-has-covers', hasCovers).toggleClass('makeup-wide-list', wideList);
   const $headings = $browser.children('.box_alcimek_all');
   if (hasCovers) {
     $headings.prepend(`
@@ -1287,52 +1347,13 @@
     $headings.children('.box_alap').last().removeClass('box_alap').addClass('box_alap_utolso');
   }
 
-  let blocklist = GM_getValue(storageKey, '');
-  let hideCoverless = GM_getValue(hideCoverlessKey, false);
+  const hideCoverless = GM_getValue(hideCoverlessKey, false);
   const $header = $browser.children('.lista_fej').addClass('makeup-browser-header');
   $header.contents().wrapAll('<span class="makeup-browser-title"></span>');
-  const $controls = $(`
-    <div class="makeup-blocklist-controls">
-      <span role="status"></span>
-      <button type="button" class="makeup-button" aria-expanded="false"
-              aria-controls="makeup-blocklist-panel">Tiltólista</button>
-    </div>
-  `).appendTo($header);
-  const $settings = $(`
-    <div class="makeup-blocklist-panel" id="makeup-blocklist-panel" hidden>
-      <form>
-        <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
-        <textarea id="makeup-blocklist" rows="4"></textarea>
-        <label class="makeup-coverless-option">
-          <input type="checkbox" name="hide-coverless"> Borító nélküli találatok elrejtése
-        </label>
-        <button type="submit" class="makeup-button">Mentés</button>
-      </form>
-    </div>
-  `).insertBefore($headings);
-  const $editor = $settings.find('textarea').val(blocklist);
-  const $hideCoverless = $settings.find('[name="hide-coverless"]').prop('checked', hideCoverless);
-  const $status = $controls.find('[role="status"]');
   const $empty = $('<div class="makeup-empty" hidden>A szűrők az összes itteni találatot elrejtik.</div>');
   const groups = [];
   const failedCovers = new Set();
   let coverRefreshFrame;
-
-  $controls.find('button').on('click', function () {
-    const open = $settings.prop('hidden');
-    $(this).attr('aria-expanded', String(open));
-    $settings.prop('hidden', !open);
-  });
-  $editor.on('keydown', (event) => event.stopPropagation());
-  $hideCoverless.on('change', () => {
-    hideCoverless = $hideCoverless.is(':checked');
-    GM_setValue(hideCoverlessKey, hideCoverless);
-    applyBlocklist();
-  });
-  $settings.find('form').on('submit', (event) => {
-    event.preventDefault();
-    saveBlocklist($editor.val());
-  });
 
   // Preserve the existing group order, including for entries without an IMDb ID.
   const byImdb = new Map();
@@ -1341,7 +1362,7 @@
     byImdb.get(torrent.imdbId).push(torrent);
   }
 
-  const orderedGroups = [...byImdb.values()];
+  const orderedGroups = wideList ? torrentRows.map(torrent => [torrent]) : [...byImdb.values()];
   const sortBy = params.get('miszerint');
   if (hasCovers && (!sortBy || sortBy === 'fid') && params.get('hogyan') !== 'ASC') {
     orderedGroups.sort((a, b) => Math.min(...b.map((t) => t.uploaded)) - Math.min(...a.map((t) => t.uploaded)));
@@ -1356,53 +1377,26 @@
     }
   }
   $list.append($empty);
-  applyBlocklist();
+  refreshTorrentList();
 
   function normalizeTitle(title) {
     return title.normalize('NFD').toLowerCase().replace(/\p{M}+/gu, '')
       .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
 
-  function saveBlocklist(value) {
-    blocklist = value.trim();
-    GM_setValue(storageKey, blocklist);
-    $editor.val(blocklist);
-    applyBlocklist();
-  }
-
   function usableCover(cover) {
     return cover && !failedCovers.has(cover);
   }
 
-  function applyBlocklist() {
-    const ids = new Set();
-    const keywords = [];
-    for (const line of blocklist.split(/\r?\n/)) {
-      const rule = line.trim().toLowerCase();
-      const imdbRule = rule.match(/^((?:ch|co|ev|nm|tt)\d{7,}(?:\/\d{4}(?:-\d)?)?)(?:\s+\(.*\))?$/);
-      if (imdbRule) {
-        ids.add(imdbRule[1]);
-      } else {
-        const keyword = normalizeTitle(rule);
-        if (keyword) keywords.push(keyword);
-      }
-    }
-
-    let hiddenGroups = 0;
+  function refreshTorrentList() {
     let visibleRows = 0;
     let showGroup = false;
     for (const group of groups) {
       const groupCover = group.cover ? group.entries.find((entry) => usableCover(entry.cover))?.cover : undefined;
-      const listed = ids.has(group.imdbId);
       const hideWithoutCover = hideCoverless && !groupCover;
-      let hasBlocklistMatch = false;
-      const allowedEntries = new Set(group.entries.filter(entry => {
-        const matchesBlocklist = listed || keywords.some(keyword => entry.normalizedTitle.includes(keyword));
-        hasBlocklistMatch ||= matchesBlocklist;
-        return !matchesBlocklist && !hideWithoutCover;
-      }));
       let activeFilters = [];
       if (group.releaseFilters) {
+        const allowedEntries = new Set(hideWithoutCover ? [] : group.entries);
         const previous = group.filterableEntries;
         group.filterableEntries = allowedEntries;
         if (previous?.size !== allowedEntries.size ||
@@ -1415,7 +1409,7 @@
       let matched = 0;
       let firstCover;
       for (const entry of group.entries) {
-        const eligibleEntry = allowedEntries.has(entry) && inReleaseScope(group, entry, activeFilters);
+        const eligibleEntry = !hideWithoutCover && inReleaseScope(group, entry, activeFilters);
         if (eligibleEntry) eligible++;
         entry.element.hidden = !eligibleEntry || !matchesReleaseFilters(entry, activeFilters);
         if (entry.element.hidden) continue;
@@ -1427,7 +1421,6 @@
         entry.detailClasses?.toggle('torrent_lenyilo', !even);
         if (usableCover(entry.cover)) firstCover ||= entry.cover;
       }
-      if (hasBlocklistMatch) hiddenGroups++;
       group.element.hidden = !matched && !(group.releaseFilters && eligible);
       showGroup ||= !group.element.hidden;
       if (group.releaseCount) {
@@ -1441,7 +1434,6 @@
         group.cover.hidden = !firstCover;
       }
     }
-    $status.text(hiddenGroups ? `Elrejtve: ${hiddenGroups}` : '');
     $empty.prop('hidden', showGroup);
   }
 
@@ -1463,24 +1455,23 @@
         if (!coverRefreshFrame) {
           coverRefreshFrame = requestAnimationFrame(() => {
             coverRefreshFrame = undefined;
-            applyBlocklist();
+            refreshTorrentList();
           });
         }
       });
     }
 
-    const catalogTitle = first.imdbId && torrents.map(({ row }) => row.querySelector('.siterank span[title]')?.title.trim()).find(Boolean);
-    const $rank = first.imdbId ? $(first.row).find('.siterank').first().detach() : $();
+    const $rank = first.imdbId && !wideList ? $(first.row).find('.siterank').first().detach() : $();
     for (const torrent of torrents) addEntry(group, $entries, torrent);
 
-    if (!first.imdbId) return;
+    if (!first.imdbId || wideList) return;
 
     $rank.find('span[title]').each(function () { $(this).text(this.title); });
     const $info = $('<div class="makeup-group-info">').append($rank).appendTo($content);
     const source = torrents.find((torrent) => torrent.id);
     if (isDefaultTheme) {
       group.canLoadVersions = Boolean(source);
-      group.filterPanel = createReleaseFilters(group, $content[0]);
+      if (releaseFiltersEnabled) group.filterPanel = createReleaseFilters(group, $content[0]);
     }
     const $actions = $('<div class="makeup-group-actions">').appendTo($info);
     if (source) {
@@ -1489,24 +1480,14 @@
       const load = () => loadOtherVersions(group, $entries, source.id, $button, $feedback);
       $button.on('click', () => {
         group.showOtherVersions = true;
-        if (group.versionsLoaded) applyBlocklist();
+        if (group.versionsLoaded) refreshTorrentList();
         else load();
       });
       group.filterPanel?.addEventListener('toggle', () => {
         if (group.filterPanel.open && !group.versionsLoaded) load();
       });
     }
-    $('<button type="button" class="makeup-button">Tartalom elrejtése</button>').appendTo($actions).on('click', () => {
-      const rules = $editor.val().trim();
-      const release = first.title.match(/^(.+?)[ ._-]+(?:((?:19|20)\d{2})[ ._-]+)?(?:S\d{1,2}(?:E\d{1,3})?|\d{3,4}[pi]|UHD|BluRay|WEB(?:[ ._-]?(?:DL|Rip))?|BDRip|DVDRip)\b/i);
-      const fullTitle = catalogTitle || release?.[1].replace(/[._]+/g, ' ') || first.title;
-      const title = fullTitle.replace(/\s+/g, ' ').trim();
-      const shortTitle = title.length > 48 ? title.slice(0, 47).trimEnd() + '…' : title;
-      const year = release?.[2];
-      const label = [shortTitle, year && !title.includes(year) ? year : ''].filter(Boolean).join(', ');
-      const rule = label ? first.imdbId + ' (' + label + ')' : first.imdbId;
-      saveBlocklist([rules, rule].filter(Boolean).join('\n'));
-    });
+
   }
 
   function seriesTags(title) {
@@ -1630,7 +1611,7 @@
       keepFilterPosition(reset, () => {
         for (const { select } of group.releaseFilters) select.value = '';
         refreshReleaseFilters(group);
-        applyBlocklist();
+        refreshTorrentList();
       });
     });
     fields.append(reset, group.releaseCount);
@@ -1640,7 +1621,7 @@
       keepFilterPosition(event.target, () => {
         if (event.target === season) episode.value = '';
         refreshReleaseFilters(group);
-        applyBlocklist();
+        refreshTorrentList();
       });
     });
     const body = document.createElement('div');
@@ -1703,7 +1684,7 @@
     const newBadge = torrent.row.querySelector('.box_nev2 .torrent_new');
     if (titleBar && newBadge) titleBar.append(newBadge);
     if (hasCovers) $row.find('.box_feltolto2').remove();
-    if (group.imdbId) $row.find('.siterank').remove();
+    if (group.imdbId && !wideList) $row.find('.siterank').remove();
     if (group.cover && torrent.cover) {
       $row.find('.infobar').remove();
       $row.on('mouseenter', () => {
@@ -1725,7 +1706,6 @@
       rowClasses: $row.children('.box_nagy, .box_nagy2')[0]?.classList,
       detailClasses: torrent.detail?.classList,
       cover: torrent.cover,
-      normalizedTitle: normalizeTitle(torrent.title),
       tags,
     });
   }
@@ -1758,7 +1738,7 @@
           $feedback.text(loadError);
           return;
         }
-        group.versionsLoaded = Boolean(group.filterPanel);
+        group.versionsLoaded = true;
         const added = group.entries.length - initialLength;
         if (added) {
           const focused = document.activeElement;
@@ -1766,9 +1746,9 @@
           const anchor = panel?.open && (panel.contains(focused) ? focused : panel.firstElementChild);
           const bounds = anchor && anchor.getBoundingClientRect();
           if (bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
-            keepFilterPosition(anchor, applyBlocklist);
+            keepFilterPosition(anchor, refreshTorrentList);
           } else {
-            applyBlocklist();
+            refreshTorrentList();
           }
         }
         $feedback.text(added ? `Új verziók betöltve: ${added}` : 'Nincs új verzió.');
