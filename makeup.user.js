@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.98
+// @version      0.6.99
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -115,6 +115,30 @@
     .makeup-options {
       z-index: 20;
     }
+    .infosav_c:has(#infosav_extra > .makeup-info-options) {
+      display: flex;
+      justify-content: space-between;
+    }
+    .infosav_c:has(#infosav_extra > .makeup-info-options) #infosav_adatok {
+      width: auto;
+      min-width: 0;
+    }
+    #infosav_extra:has(> .makeup-info-options) {
+      display: flex;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    #infosav_extra > .makeup-info-options {
+      position: relative;
+      margin-inline-start: 5px;
+    }
+    .makeup-info-options > .makeup-toggle {
+      white-space: nowrap;
+      padding: 1px 6px;
+    }
+    .makeup-info-options[data-makeup-options-theme="brutecore"] > .makeup-toggle {
+      margin-top: 3px;
+    }
     .makeup-options-panel {
       position: absolute;
       inset: calc(100% + 5px) 0 auto auto;
@@ -148,6 +172,7 @@
   const header = theme === 'brutecore'
     ? document.getElementById('fej_fejlec_bg') || banner
     : banner;
+  const infoBar = document.getElementById('infosav_extra');
   let headerControl = toggle;
   if (theme) {
     const options = document.createElement('div');
@@ -156,7 +181,7 @@
     trigger.type = 'button';
     trigger.className = 'makeup-toggle';
     trigger.classList.toggle('makeup-toggle-active', enabled);
-    trigger.textContent = 'Opciók';
+    trigger.textContent = infoBar ? 'Makeup' : 'Opciók';
     trigger.setAttribute('aria-controls', 'makeup-options-panel');
     const panel = document.createElement('div');
     panel.className = 'makeup-options-panel';
@@ -198,10 +223,16 @@
     headerControl = options;
   }
   if (theme) headerControl.dataset.makeupOptionsTheme = theme;
-  if (header) header.append(headerControl);
-  else document.getElementById('main_all').prepend(headerControl);
+  if (infoBar && theme) {
+    headerControl.classList.add('makeup-info-options');
+    infoBar.append(headerControl);
+  } else if (header) {
+    header.append(headerControl);
+  } else {
+    document.getElementById('main_all').prepend(headerControl);
+  }
 
-  if (!enabled && theme === 'brutecore' && header) {
+  if (!infoBar && !enabled && theme === 'brutecore' && header) {
     const content = document.getElementById('main_tartalom') || document.getElementById('main_all');
     const alignOptions = () => {
       const headerRight = header.getBoundingClientRect().right;
