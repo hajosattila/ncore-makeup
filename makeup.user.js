@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.111
+// @version      0.6.112
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -83,6 +83,13 @@
     [data-makeup-options-theme="nspring"] {
       --makeup-options-accent: #7bac70;
     }
+    @font-face {
+      font-family: Creepster;
+      src: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/spooky/fonts/creepster/Creepster-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
     [data-makeup-options-theme="spooky"] {
       --makeup-options-button: linear-gradient(#4c2615, #1a0d08);
       --makeup-options-hover: #57311d;
@@ -103,14 +110,15 @@
     }
     #infosav_extra > .makeup-spooky-header-options {
       position: absolute;
-      inset: calc(100% + 17px) 48px auto auto;
+      inset: calc(100% + 23px) 60px auto auto;
       line-height: normal;
     }
     .makeup-spooky-header-options > .makeup-toggle {
       white-space: nowrap;
       padding: 1px 9px 2px;
       color: #2b150a;
-      font: bold 12px/1.1 Georgia, serif;
+      font: 400 14px/1.1 Creepster, Georgia, serif;
+      letter-spacing: 0.4px;
       border: 1px solid #9c8058;
       border-radius: 24% 33% 29% 27% / 70% 55% 65% 50%;
       background: linear-gradient(172deg, #f1e4c3, #c8ae7f 66%, #967245);
