@@ -2,7 +2,7 @@
 
 <a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/fokep.png"><img src="images/fokep.png" alt="Az nCore Makeup Extra torrentlistája Brutecore témával" width="840"></a>
 
-Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az azonos IMDb-azonosítóhoz tartozó release-eket közös borító alá rendezi. A szélesebb elrendezésben a teljes release-nevek is olvashatók, a tiltólistával pedig elrejtheted, ami nem érdekel.
+Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az azonos IMDb-azonosítóhoz tartozó release-eket közös borító alá rendezi. A szélesebb elrendezésben a teljes release-nevek is olvashatók.
 
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 
@@ -13,8 +13,8 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 1. **Egy cím, egy borító.** Az azonos IMDb-azonosítóhoz tartozó film- és sorozatkiadások közös borító alatt jelennek meg.
 2. **További kiadások, kombinálható szűrők.** Egy kattintással betöltheted a többi verziót, majd szűrhetsz évad, epizód, felbontás, forrás, kiadástípus, dinamika és release szerint.
-3. **Szélesebb felület, gyors nézetváltás.** Több hely jut a torrentneveknek, a fejlécből pedig egy kattintással visszaválthatsz az eredeti nézetre.
-4. **Saját tiltólista és borítószűrő.** Elrejtheted a nem kívánt találatokat névrészlet vagy IMDb-azonosító alapján. A borító nélküli találatok elrejtése külön kapcsolható.
+3. **Széles lista és nézetváltás.** A fejléc **Opciók** menüjében válthatsz a borítós csoportok, a széles, soronkénti lista és az eredeti nézet között.
+4. **Kapcsolható szűrők.** Az **Opciók** menüben külön kapcsolhatod a kiadásszűrőket és a borító nélküli találatok elrejtését.
 
 ## Képernyőképek
 
@@ -27,9 +27,6 @@ Kattints egy előnézetre a teljes méretű kép megnyitásához.
   </tr>
   <tr>
     <td width="50%" align="center" valign="top"><strong>Más verziók keresése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/mas-verziok-keresese.png"><img src="images/mas-verziok-keresese.png" alt="A torrentböngészőben egy IMDb-csoporthoz betöltött további release-ek" width="350"></a></td>
-    <td width="50%" align="center" valign="top"><strong>Tiltólista szerkesztése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/tiltolista-es-boritoszuro.png"><img src="images/tiltolista-es-boritoszuro.png" alt="A Tiltólista szerkesztő IMDb-azonosítókkal és bekapcsolt borítószűrővel" width="350"></a></td>
-  </tr>
-  <tr>
     <td width="50%" align="center" valign="top"><strong>Csoportosított keresési találatok</strong><br><a href="https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/images/csoportositott-keresesi-talalatok.png"><img src="images/csoportositott-keresesi-talalatok.png" alt="A Cliffhanger keresési találatai közös borítóval, teljes release-nevekkel" width="350"></a></td>
   </tr>
 </table>
