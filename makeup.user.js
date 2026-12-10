@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.94
+// @version      0.6.95
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -203,7 +203,7 @@
         GM_setValue(blocklistEnabledKey, input.checked);
         location.reload();
       });
-      field.append(input, 'Tiltólista engedélyezése');
+      field.append(input, 'Címek elrejtése');
       row.append(field);
       panel.append(row);
     }
@@ -1230,10 +1230,21 @@
     .makeup-group-menu > button:hover {
       background: #494949;
     }
+    .makeup-blocklist-empty {
+      margin: 0 0 8px;
+    }
+    .makeup-blocklist-manual > summary {
+      cursor: pointer;
+    }
+    .makeup-blocklist-manual[open] > summary {
+      margin-bottom: 8px;
+    }
     .makeup-blocklist-titles {
       list-style: none;
       padding: 0;
       margin: 0 0 8px;
+      max-height: 220px;
+      overflow-y: auto;
     }
     .makeup-blocklist-titles li {
       display: flex;
@@ -1449,20 +1460,24 @@
       <span role="status"></span>
       <button type="button" class="makeup-button makeup-undo-hide" hidden>Visszavonás</button>
       <button type="button" class="makeup-button" aria-expanded="false"
-              aria-controls="makeup-blocklist-panel">Tiltólista</button>
+              aria-controls="makeup-blocklist-panel">Elrejtett címek</button>
     </div>
   `).appendTo($header);
   const $settings = $(`
     <div class="makeup-blocklist-panel" id="makeup-blocklist-panel" hidden>
-      <form>
-        <ul class="makeup-blocklist-titles" hidden></ul>
-        <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
-        <textarea id="makeup-blocklist" rows="4"></textarea>
-        <label class="makeup-coverless-option">
-          <input type="checkbox" name="hide-coverless"> Borító nélküli találatok elrejtése
-        </label>
-        <button type="submit" class="makeup-button">Mentés</button>
-      </form>
+      <p class="makeup-blocklist-empty">Még nincs elrejtett cím.</p>
+      <ul class="makeup-blocklist-titles" hidden></ul>
+      <details class="makeup-blocklist-manual">
+        <summary>Kézi szabályok</summary>
+        <form>
+          <label for="makeup-blocklist">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
+          <textarea id="makeup-blocklist" rows="4"></textarea>
+          <label class="makeup-coverless-option">
+            <input type="checkbox" name="hide-coverless"> Borító nélküli találatok elrejtése
+          </label>
+          <button type="submit" class="makeup-button">Mentés</button>
+        </form>
+      </details>
     </div>
   `).insertBefore($headings);
   const $editor = $settings.find('textarea').val(blocklist);
@@ -1489,7 +1504,6 @@
     const open = $settings.prop('hidden');
     $(this).attr('aria-expanded', String(open));
     $settings.prop('hidden', !open);
-    if (open) $editor.trigger('focus');
   });
   $editor.on('keydown', (event) => event.stopPropagation());
   $hideCoverless.on('change', () => {
@@ -1558,7 +1572,9 @@
         .attr('aria-label', name + ' visszaállítása')
         .appendTo($item).on('click', () => restoreTitle(rule));
     }
-    $savedTitles.prop('hidden', !$savedTitles.children().length);
+    const hasTitles = Boolean($savedTitles.children().length);
+    $savedTitles.prop('hidden', !hasTitles);
+    $settings.find('.makeup-blocklist-empty').prop('hidden', hasTitles);
     $undo.prop('hidden', !lastHiddenRule || !blocklist.split(/\r?\n/).some(line => line.trim() === lastHiddenRule));
   }
 
@@ -1691,7 +1707,7 @@
     if (!blocklistEnabled) return;
     const $menu = $('<details class="makeup-group-menu">').appendTo($actions);
     $('<summary class="makeup-button" aria-label="További műveletek">⋯</summary>').appendTo($menu);
-    $('<button type="button" class="makeup-button">Tartalom elrejtése</button>').appendTo($menu).on('click', () => {
+    $('<button type="button" class="makeup-button">Cím elrejtése</button>').appendTo($menu).on('click', () => {
       const release = first.title.match(/^(.+?)[ ._-]+(?:((?:19|20)\d{2})[ ._-]+)?(?:S\d{1,2}(?:E\d{1,3})?|\d{3,4}[pi]|UHD|BluRay|WEB(?:[ ._-]?(?:DL|Rip))?|BDRip|DVDRip)\b/i);
       const fullTitle = catalogTitle || release?.[1].replace(/[._]+/g, ' ') || first.title;
       const title = fullTitle.replace(/\s+/g, ' ').trim();
