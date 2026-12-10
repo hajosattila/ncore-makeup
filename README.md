@@ -13,8 +13,10 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 1. **Egy cím, egy borító.** Az azonos IMDb-azonosítóhoz tartozó film- és sorozatkiadások közös borító alatt jelennek meg.
 2. **További kiadások, kombinálható szűrők.** Egy kattintással betöltheted a többi verziót, majd szűrhetsz évad, epizód, felbontás, forrás, kiadástípus, dinamika és release szerint.
-3. **Széles lista és nézetváltás.** A fejléc **Opciók** menüjében válthatsz a borítós csoportok, a széles, soronkénti lista és az eredeti nézet között.
-4. **Kapcsolható szűrők.** Az **Opciók** menüben külön kapcsolhatod a kiadásszűrőket és a borító nélküli találatok elrejtését.
+3. **Széles lista és nézetváltás.** A **Makeup** menüben válthatsz a borítós csoportok, a széles, soronkénti lista és az eredeti nézet között.
+4. **Kapcsolható szűrők.** A **Makeup** menüben külön kapcsolhatod a kiadásszűrőket és a borító nélküli találatok elrejtését.
+
+A Makeup gombot nDefault, nCold és nSpring témán a **Kereső & Lapozó** fejlécében, Brutecore-on a felső ikonsor elején találod.
 
 ## Képernyőképek
 
