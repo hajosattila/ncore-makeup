@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.114
+// @version      0.6.115
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -484,7 +484,7 @@
       background-repeat: no-repeat !important;
       background-size: 100% 100% !important;
     }
-    .makeup-helpdesk #main_tartalom .commentbox_fej {
+    .makeup-helpdesk #main_tartalom :is(.commentbox_fej, .commentbox_lab) {
       display: flex;
       align-items: center;
       height: auto;
@@ -818,7 +818,8 @@
       width: min(168px, 24%);
       margin: 0 10px 0 0;
     }
-    .makeup-forum .hsz_jobb_all {
+    .makeup-forum .hsz_jobb_all,
+    .makeup-spooky.makeup-details .hsz_jobb_all {
       display: flow-root;
     }
     .makeup-forum .hsz_jobb {
@@ -1224,10 +1225,10 @@
     .makeup-spooky #footer_center {
       width: calc(747px + var(--makeup-spooky-extra));
     }
-    .makeup-spooky #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .fobox_lab, .fobox_lab_alone, .commentbox_lab, .lista_fej) {
+    .makeup-spooky #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .fobox_lab, .fobox_lab_alone, .commentbox_fej, .commentbox_lab, .lista_fej) {
       background-size: 100% auto;
     }
-    .makeup-spooky #main_tartalom :is(.fobox_tartalom, .fobox_tartalom_alone) {
+    .makeup-spooky #main_tartalom :is(.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom) {
       background-size: 100% auto;
     }
     .makeup-spooky.makeup-site-page #main_all #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .commentbox_all) {
@@ -1245,7 +1246,7 @@
       --makeup-request-columns: minmax(0, 1fr) 62px 60px 75px 80px 90px 90px;
     }
     .makeup-spooky.makeup-list :is(#torrents1, #torrents2, .makeup-browser),
-    .makeup-spooky.makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone) {
+    .makeup-spooky.makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone, .commentbox_all) {
       width: var(--makeup-spooky-panel-width);
     }
     .makeup-spooky :is(#torrents1, #details1, #details2) > .fobox_fej {
@@ -1255,6 +1256,16 @@
       --makeup-cover: 96px;
       --makeup-type: 56px;
       --makeup-columns: minmax(0, 1fr) 83px 76px repeat(3, 36px);
+    }
+    .makeup-spooky.makeup-details .hsz_block + .hr_stuff {
+      width: 100%;
+    }
+    .makeup-spooky.makeup-details #main_tartalom .commentbox_tartalom {
+      background-repeat: repeat-y;
+    }
+    .makeup-spooky.makeup-details #main_tartalom :is(.commentbox_fej, .commentbox_lab) {
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
     }
     .makeup-spooky.makeup-details .torrent_leiras {
       width: 750px;
@@ -1471,7 +1482,7 @@
   function alignDetailPanels(otherVersions) {
     const selector = '.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom';
     const panels = new Map();
-    const elements = document.querySelectorAll(isDefaultTheme ? '#otherlist' : '.hsz_jobb_felso, #otherlist');
+    const elements = document.querySelectorAll((isDefaultTheme || isSpooky) ? '#otherlist' : '.hsz_jobb_felso, #otherlist');
 
     for (const element of elements) {
       let panel = element.closest('#main_tartalom');
