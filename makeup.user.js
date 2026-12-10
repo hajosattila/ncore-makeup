@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.105
+// @version      0.6.106
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -136,12 +136,6 @@
       white-space: nowrap;
       padding: 1px 6px;
     }
-    .makeup-info-options:is([data-makeup-options-theme="default"], [data-makeup-options-theme="ncold"], [data-makeup-options-theme="nspring"]) > .makeup-toggle {
-      margin-top: -2px;
-    }
-    #infosav_extra > .makeup-info-options:has(+ .i_e_vonal) {
-      margin-inline-end: 0;
-    }
     .makeup-info-options[data-makeup-options-theme="brutecore"] > .makeup-toggle {
       margin-top: 5px;
     }
@@ -187,7 +181,7 @@
     trigger.type = 'button';
     trigger.className = 'makeup-toggle';
     trigger.classList.toggle('makeup-toggle-active', enabled);
-    trigger.textContent = infoBar ? 'Makeup' : 'Opciók';
+    trigger.textContent = 'Makeup';
     trigger.setAttribute('aria-controls', 'makeup-options-panel');
     const panel = document.createElement('div');
     panel.className = 'makeup-options-panel';
@@ -229,11 +223,9 @@
     headerControl = options;
   }
   if (theme) headerControl.dataset.makeupOptionsTheme = theme;
-  if (infoBar && theme) {
+  if (infoBar && theme === 'brutecore') {
     headerControl.classList.add('makeup-info-options');
-    const separator = theme !== 'brutecore' && infoBar.querySelector('.i_e_vonal');
-    if (separator) infoBar.prepend(headerControl, separator.cloneNode(false));
-    else infoBar.prepend(headerControl);
+    infoBar.prepend(headerControl);
   } else if (header) {
     header.append(headerControl);
   } else {
