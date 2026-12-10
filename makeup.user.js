@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.93
+// @version      0.6.94
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -45,7 +45,7 @@
   const releaseFiltersKey = 'releaseFiltersEnabled';
   const enabled = GM_getValue(enabledKey, true);
   const wideList = GM_getValue(viewKey, 'covers') === 'list';
-  const blocklistEnabled = GM_getValue(blocklistEnabledKey, true);
+  const blocklistEnabled = !wideList && GM_getValue(blocklistEnabledKey, true);
   const releaseFiltersEnabled = GM_getValue(releaseFiltersKey, true);
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -115,6 +115,21 @@
       border: 1px solid #838383;
       border-radius: 4px;
     }
+    .makeup-options-blocklist {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #555;
+    }
+    .makeup-options-panel .makeup-blocklist-panel {
+      box-sizing: border-box;
+      width: min(320px, calc(100vw - 56px));
+    }
+    .makeup-options-panel .makeup-blocklist-panel form {
+      width: 100%;
+    }
     .makeup-options-panel[hidden] {
       display: none;
     }
@@ -160,7 +175,6 @@
     if (enabled) {
       for (const [label, checked, key, onValue, offValue] of [
         ['Borítós csoportok', !wideList, viewKey, 'covers', 'list'],
-        ['Tiltólista', blocklistEnabled, blocklistEnabledKey, true, false],
         ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
         ['Borító nélküli találatok elrejtése', GM_getValue(hideCoverlessKey, false), hideCoverlessKey, true, false],
       ]) {
@@ -177,6 +191,22 @@
       }
     }
     panel.append(toggle);
+    if (enabled && !wideList && location.pathname === '/torrents.php' &&
+        new URLSearchParams(location.search).get('action') !== 'details') {
+      const row = document.createElement('div');
+      row.className = 'makeup-options-blocklist';
+      const field = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = blocklistEnabled;
+      input.addEventListener('change', () => {
+        GM_setValue(blocklistEnabledKey, input.checked);
+        location.reload();
+      });
+      field.append(input, 'Tiltólista engedélyezése');
+      row.append(field);
+      panel.append(row);
+    }
     options.append(trigger, panel);
     headerControl = options;
   }
@@ -1449,10 +1479,17 @@
   const failedCovers = new Set();
   let coverRefreshFrame;
 
-  $controls.find('[aria-controls="makeup-blocklist-panel"]').prop('hidden', !blocklistEnabled).on('click', function () {
+  const $blocklistButton = $controls.find('[aria-controls="makeup-blocklist-panel"]');
+  const $blocklistRow = $('.makeup-options-blocklist');
+  if (theme === 'brutecore' && $blocklistRow.length && blocklistEnabled) {
+    $blocklistButton.appendTo($blocklistRow);
+    $settings.insertAfter($blocklistRow);
+  }
+  $blocklistButton.prop('hidden', !blocklistEnabled).on('click', function () {
     const open = $settings.prop('hidden');
     $(this).attr('aria-expanded', String(open));
     $settings.prop('hidden', !open);
+    if (open) $editor.trigger('focus');
   });
   $editor.on('keydown', (event) => event.stopPropagation());
   $hideCoverless.on('change', () => {
