@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.80
+// @version      0.6.91
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és szerkeszthető tiltólistával.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -1270,7 +1270,7 @@
   });
 
   const torrentIds = new Set(torrentRows.map((torrent) => torrent.id));
-  const hasCovers = torrentRows.some((torrent) => torrent.imdbId);
+  const hasCovers = torrentRows.some((torrent) => torrent.imdbId || torrent.cover);
   const $browser = $list.closest('.lista_all').addClass('makeup-browser').toggleClass('makeup-has-covers', hasCovers);
   const $headings = $browser.children('.box_alcimek_all');
   if (hasCovers) {
@@ -1315,6 +1315,8 @@
   const $status = $controls.find('[role="status"]');
   const $empty = $('<div class="makeup-empty" hidden>A szűrők az összes itteni találatot elrejtik.</div>');
   const groups = [];
+  const failedCovers = new Set();
+  let coverRefreshFrame;
 
   $controls.find('button').on('click', function () {
     const open = $settings.prop('hidden');
@@ -1322,10 +1324,13 @@
     $settings.prop('hidden', !open);
   });
   $editor.on('keydown', (event) => event.stopPropagation());
-  $settings.find('form').on('submit', (event) => {
-    event.preventDefault();
+  $hideCoverless.on('change', () => {
     hideCoverless = $hideCoverless.is(':checked');
     GM_setValue(hideCoverlessKey, hideCoverless);
+    applyBlocklist();
+  });
+  $settings.find('form').on('submit', (event) => {
+    event.preventDefault();
     saveBlocklist($editor.val());
   });
 
@@ -1365,6 +1370,10 @@
     applyBlocklist();
   }
 
+  function usableCover(cover) {
+    return cover && !failedCovers.has(cover);
+  }
+
   function applyBlocklist() {
     const ids = new Set();
     const keywords = [];
@@ -1383,7 +1392,7 @@
     let visibleRows = 0;
     let showGroup = false;
     for (const group of groups) {
-      const groupCover = group.cover ? group.entries.find((entry) => entry.cover)?.cover : undefined;
+      const groupCover = group.cover ? group.entries.find((entry) => usableCover(entry.cover))?.cover : undefined;
       const listed = ids.has(group.imdbId);
       const hideWithoutCover = hideCoverless && !groupCover;
       let hasBlocklistMatch = false;
@@ -1416,7 +1425,7 @@
         entry.rowClasses?.toggle('box_nagy2', !even);
         entry.detailClasses?.toggle('torrent_lenyilo2', even);
         entry.detailClasses?.toggle('torrent_lenyilo', !even);
-        firstCover ||= entry.cover;
+        if (usableCover(entry.cover)) firstCover ||= entry.cover;
       }
       if (hasBlocklistMatch) hiddenGroups++;
       group.element.hidden = !matched && !(group.releaseFilters && eligible);
@@ -1428,6 +1437,7 @@
       if (group.cover) {
         firstCover ||= groupCover;
         if (firstCover && group.cover.getAttribute('src') !== firstCover) group.cover.src = firstCover;
+        if (!firstCover) group.cover.removeAttribute('src');
         group.cover.hidden = !firstCover;
       }
     }
@@ -1444,8 +1454,19 @@
     const group = { imdbId: first.imdbId, element: $group[0], entries: [] };
     groups.push(group);
 
-    if (first.imdbId) {
-      group.cover = $('<img alt="">').appendTo($cover)[0];
+    if (first.imdbId || first.cover) {
+      group.cover = $('<img alt="" hidden>').appendTo($cover)[0];
+      group.cover.addEventListener('error', () => {
+        const failed = group.cover.getAttribute('src');
+        if (!failed || failedCovers.has(failed)) return;
+        failedCovers.add(failed);
+        if (!coverRefreshFrame) {
+          coverRefreshFrame = requestAnimationFrame(() => {
+            coverRefreshFrame = undefined;
+            applyBlocklist();
+          });
+        }
+      });
     }
 
     const catalogTitle = first.imdbId && torrents.map(({ row }) => row.querySelector('.siterank span[title]')?.title.trim()).find(Boolean);
@@ -1682,12 +1703,14 @@
     const newBadge = torrent.row.querySelector('.box_nev2 .torrent_new');
     if (titleBar && newBadge) titleBar.append(newBadge);
     if (hasCovers) $row.find('.box_feltolto2').remove();
-    if (group.imdbId) {
-      $row.find('.siterank').remove();
-      if (torrent.cover) {
-        $row.find('.infobar').remove();
-        $row.on('mouseenter', () => { group.cover.src = torrent.cover; group.cover.hidden = false; });
-      }
+    if (group.imdbId) $row.find('.siterank').remove();
+    if (group.cover && torrent.cover) {
+      $row.find('.infobar').remove();
+      $row.on('mouseenter', () => {
+        if (!usableCover(torrent.cover) || group.cover.getAttribute('src') === torrent.cover) return;
+        group.cover.src = torrent.cover;
+        group.cover.hidden = false;
+      });
     }
     const $extra = $row.find('.torrent_txt_also');
     if (!$extra.children().length) {
