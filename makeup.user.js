@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.112
+// @version      0.6.113
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -110,7 +110,7 @@
     }
     #infosav_extra > .makeup-spooky-header-options {
       position: absolute;
-      inset: calc(100% + 23px) 60px auto auto;
+      inset: calc(100% + 26px) calc(60px + var(--makeup-spooky-extra, 0px) * .066) auto auto;
       line-height: normal;
     }
     .makeup-spooky-header-options > .makeup-toggle {
@@ -1194,16 +1194,51 @@
     .makeup-list .makeup-entry .torrent_lenyilo_tartalom .banner {
       zoom: 50%;
     }
-    /* The Spookye panel cap and frame artwork is 907 px wide. */
+    .makeup-spooky {
+      --makeup-spooky-extra: clamp(0px, calc(100vw - 1007px), 253px);
+      --makeup-spooky-panel-width: calc(907px + var(--makeup-spooky-extra));
+      /* Match the width of the painted frame to the panels while keeping the artwork's height. */
+      background-size: calc(1700px + var(--makeup-spooky-extra) * 1.8743) 1076px;
+    }
+    .makeup-spooky #main_all {
+      width: calc(975px + var(--makeup-spooky-extra));
+    }
+    .makeup-spooky #main {
+      width: calc(973px + var(--makeup-spooky-extra));
+    }
+    .makeup-spooky #menu_bg {
+      width: calc(768px + var(--makeup-spooky-extra) * .847);
+      padding-left: calc(135px + var(--makeup-spooky-extra) * .149);
+    }
+    .makeup-spooky #infosav {
+      width: calc(740px + var(--makeup-spooky-extra) * .816);
+      padding-left: calc(140px + var(--makeup-spooky-extra) * .154);
+    }
+    .makeup-spooky #infosav_adatok {
+      width: calc(580px + var(--makeup-spooky-extra) * .816);
+    }
+    .makeup-spooky #footer_bg {
+      width: calc(947px + var(--makeup-spooky-extra));
+      background-size: 100% auto;
+    }
+    .makeup-spooky #footer_center {
+      width: calc(747px + var(--makeup-spooky-extra));
+    }
+    .makeup-spooky #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .fobox_lab, .fobox_lab_alone, .commentbox_lab, .lista_fej) {
+      background-size: 100% auto;
+    }
+    .makeup-spooky #main_tartalom :is(.fobox_tartalom, .fobox_tartalom_alone) {
+      background-size: 100% auto;
+    }
     .makeup-spooky.makeup-site-page #main_all #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .commentbox_all) {
-      width: 907px;
+      width: var(--makeup-spooky-panel-width);
     }
     .makeup-spooky.makeup-site-page #main_all #main_tartalom .box_forumtopic_all {
-      width: 922px;
+      width: calc(var(--makeup-spooky-panel-width) + 15px);
     }
     .makeup-spooky.makeup-site-page #main_tartalom :is(.fobox_fej, .fobox_fej_alone) {
       min-height: 40px;
-      background-size: auto;
+      background-size: 100% auto;
     }
     .makeup-spooky.makeup-site-page {
       --makeup-forum-columns: minmax(0, 1fr) 62px 62px 220px;
@@ -1211,7 +1246,7 @@
     }
     .makeup-spooky.makeup-list :is(#torrents1, #torrents2, .makeup-browser),
     .makeup-spooky.makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone) {
-      width: 907px;
+      width: var(--makeup-spooky-panel-width);
     }
     .makeup-spooky :is(#torrents1, #details1, #details2) > .fobox_fej {
       height: 40px;
