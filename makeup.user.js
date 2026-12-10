@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.103
+// @version      0.6.104
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -145,6 +145,30 @@
     .makeup-info-options[data-makeup-options-theme="brutecore"] > .makeup-toggle {
       margin-top: 5px;
     }
+    #torrents1 > .fobox_fej:has(> .makeup-search-options) {
+      position: relative;
+      overflow: visible;
+    }
+    #torrents1 > .fobox_fej > .makeup-search-options {
+      position: absolute;
+      inset-inline-end: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      line-height: normal;
+    }
+    .makeup-search-options > .makeup-toggle {
+      white-space: nowrap;
+      padding: 1px 6px;
+    }
+    .makeup-search-options > .makeup-toggle::after {
+      content: '';
+      display: inline-block;
+      margin-inline-start: 5px;
+      vertical-align: middle;
+      border: 3px solid transparent;
+      border-top-color: currentColor;
+      border-bottom: 0;
+    }
     .makeup-options-panel {
       position: absolute;
       inset: calc(100% + 5px) 0 auto auto;
@@ -178,6 +202,9 @@
   const header = theme === 'brutecore'
     ? document.getElementById('fej_fejlec_bg') || banner
     : banner;
+  const searchHeader = ['default', 'ncold', 'nspring'].includes(theme)
+    ? document.querySelector('#torrents1 > .fobox_fej')
+    : null;
   const infoBar = document.getElementById('infosav_extra');
   let headerControl = toggle;
   if (theme) {
@@ -187,7 +214,7 @@
     trigger.type = 'button';
     trigger.className = 'makeup-toggle';
     trigger.classList.toggle('makeup-toggle-active', enabled);
-    trigger.textContent = infoBar ? 'Makeup' : 'Opciók';
+    trigger.textContent = searchHeader || infoBar ? 'Makeup' : 'Opciók';
     trigger.setAttribute('aria-controls', 'makeup-options-panel');
     const panel = document.createElement('div');
     panel.className = 'makeup-options-panel';
@@ -229,7 +256,10 @@
     headerControl = options;
   }
   if (theme) headerControl.dataset.makeupOptionsTheme = theme;
-  if (infoBar && theme) {
+  if (searchHeader) {
+    headerControl.classList.add('makeup-search-options');
+    searchHeader.append(headerControl);
+  } else if (infoBar && theme) {
     headerControl.classList.add('makeup-info-options');
     const separator = theme !== 'brutecore' && infoBar.querySelector('.i_e_vonal');
     if (separator) infoBar.prepend(headerControl, separator.cloneNode(false));
