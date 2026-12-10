@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (test)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.89
+// @version      0.6.90
 // @description  Userscript az nCore-hoz dinamikus keresővel, szélesebb felülettel és IMDb-alapú torrentcsoportosítással.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -16,8 +16,8 @@
 // @match        https://ncore.pro/helpdesk.php*
 // @match        https://ncore.pro/profile.php*
 // @match        https://ncore.pro/hitnrun.php*
-// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/test/makeup.user.js
-// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/test/makeup.user.js
+// @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/experimental/makeup.user.js
+// @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/experimental/makeup.user.js
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js
 // @grant        GM_log
 // @grant        GM_getValue
