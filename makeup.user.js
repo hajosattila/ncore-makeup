@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.109
+// @version      0.6.110
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -42,7 +42,9 @@
   const params = new URLSearchParams(location.search);
   const isTorrents = location.pathname === '/torrents.php';
   const isDetails = isTorrents && params.get('action') === 'details';
-  if (isSpooky && !isTorrents) return;
+  const isForum = location.pathname === '/forum.php';
+  const isRequests = location.pathname === '/requests.php';
+  if (isSpooky && !isTorrents && !isForum && !isRequests) return;
 
   const enabledKey = 'makeupEnabled';
   const hideCoverlessKey = 'hideCoverless';
@@ -314,10 +316,10 @@
   if (isDetails) document.body.classList.add('makeup-details');
   else if ($originalRows.length) document.body.classList.add('makeup-list');
   else document.body.classList.add('makeup-site-page');
-  if (isDefaultTheme) {
-    document.body.classList.add('makeup-default');
-    if (location.pathname === '/forum.php') document.body.classList.add('makeup-forum');
-    if (location.pathname === '/requests.php' && params.get('action') === 'details') {
+  if (isDefaultTheme) document.body.classList.add('makeup-default');
+  if (isDefaultTheme || isSpooky) {
+    if (isForum) document.body.classList.add('makeup-forum');
+    if (isRequests && params.get('action') === 'details') {
       document.body.classList.add('makeup-request-details');
     }
   }
@@ -1184,6 +1186,20 @@
       zoom: 50%;
     }
     /* The Spookye panel cap and frame artwork is 907 px wide. */
+    .makeup-spooky.makeup-site-page #main_all #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .commentbox_all) {
+      width: 907px;
+    }
+    .makeup-spooky.makeup-site-page #main_all #main_tartalom .box_forumtopic_all {
+      width: 922px;
+    }
+    .makeup-spooky.makeup-site-page #main_tartalom :is(.fobox_fej, .fobox_fej_alone) {
+      min-height: 40px;
+      background-size: auto;
+    }
+    .makeup-spooky.makeup-site-page {
+      --makeup-forum-columns: minmax(0, 1fr) 62px 62px 220px;
+      --makeup-request-columns: minmax(0, 1fr) 62px 60px 75px 80px 90px 90px;
+    }
     .makeup-spooky.makeup-list :is(#torrents1, #torrents2, .makeup-browser),
     .makeup-spooky.makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone) {
       width: 907px;
