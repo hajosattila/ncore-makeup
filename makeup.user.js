@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.102
+// @version      0.6.103
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -139,6 +139,9 @@
     .makeup-info-options:is([data-makeup-options-theme="default"], [data-makeup-options-theme="ncold"], [data-makeup-options-theme="nspring"]) > .makeup-toggle {
       margin-top: -2px;
     }
+    #infosav_extra > .makeup-info-options:has(+ .i_e_vonal) {
+      margin-inline-end: 0;
+    }
     .makeup-info-options[data-makeup-options-theme="brutecore"] > .makeup-toggle {
       margin-top: 5px;
     }
@@ -228,7 +231,9 @@
   if (theme) headerControl.dataset.makeupOptionsTheme = theme;
   if (infoBar && theme) {
     headerControl.classList.add('makeup-info-options');
-    infoBar.prepend(headerControl);
+    const separator = theme !== 'brutecore' && infoBar.querySelector('.i_e_vonal');
+    if (separator) infoBar.prepend(headerControl, separator.cloneNode(false));
+    else infoBar.prepend(headerControl);
   } else if (header) {
     header.append(headerControl);
   } else {
