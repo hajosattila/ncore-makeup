@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.96
+// @version      0.6.97
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -60,12 +60,27 @@
     :is(#fej_fejlec, #fej_fejlec_bg):has(> :is(.makeup-toggle, .makeup-options)) {
       position: relative;
     }
+    [data-makeup-options-theme="default"],
+    [data-makeup-options-theme="ncold"],
+    [data-makeup-options-theme="nspring"] {
+      --makeup-options-button: linear-gradient(#535353, #393939);
+      --makeup-options-hover: #555;
+      --makeup-options-panel: #414141;
+      --makeup-options-accent: #bb895b;
+      --makeup-options-border: #8d8d8d;
+    }
+    [data-makeup-options-theme="ncold"] {
+      --makeup-options-accent: #6aadd6;
+    }
+    [data-makeup-options-theme="nspring"] {
+      --makeup-options-accent: #7bac70;
+    }
     .makeup-toggle {
       box-sizing: border-box;
       padding: 3px 8px;
-      border: 1px solid #838383;
+      border: 1px solid var(--makeup-options-border, #838383);
       border-radius: 3px;
-      background: #282828;
+      background: var(--makeup-options-button, #282828);
       color: #eee;
       font: 600 11px/1.3 sans-serif;
       cursor: pointer;
@@ -79,10 +94,10 @@
       right: max(24px, calc((100% - 1160px) / 2 + 8px));
     }
     .makeup-toggle-active {
-      border-color: #9abb74;
+      border-color: var(--makeup-options-accent, #9abb74);
     }
     .makeup-toggle:hover {
-      background: #444;
+      background: var(--makeup-options-hover, #444);
     }
     .makeup-toggle:focus-visible {
       outline: 2px solid #eee;
@@ -109,8 +124,8 @@
       padding: 10px;
       text-align: left;
       color: #eee;
-      background: #282828;
-      border: 1px solid #838383;
+      background: var(--makeup-options-panel, #282828);
+      border: 1px solid var(--makeup-options-border, #838383);
       border-radius: 4px;
     }
     .makeup-options-panel[hidden] {
@@ -121,6 +136,11 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
+    }
+  `;
+  toggleStyle.textContent += `
+    .makeup-options-panel input[type="checkbox"] {
+      accent-color: var(--makeup-options-accent, #9abb74);
     }
   `;
   document.head.append(toggleStyle);
@@ -177,6 +197,7 @@
     options.append(trigger, panel);
     headerControl = options;
   }
+  if (theme) headerControl.dataset.makeupOptionsTheme = theme;
   if (header) header.append(headerControl);
   else document.getElementById('main_all').prepend(headerControl);
 
