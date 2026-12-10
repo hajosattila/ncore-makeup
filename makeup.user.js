@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.107
+// @version      0.6.108
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @match        https://ncore.pro/torrents.php*
@@ -95,6 +95,20 @@
       position: absolute;
       inset: 6px 24px auto auto;
       line-height: normal;
+    }
+    #infosav_extra:has(> .makeup-spooky-header-options) {
+      position: relative;
+    }
+    #infosav_extra > .makeup-spooky-header-options {
+      position: absolute;
+      inset: calc(100% + 5px) 14px auto auto;
+      line-height: normal;
+    }
+    .makeup-spooky-header-options > .makeup-toggle {
+      color: #ffce9e;
+      text-shadow: 0 1px 2px #160700;
+      box-shadow: inset 0 0 0 1px #3c1b0b;
+      white-space: nowrap;
     }
     .makeup-toggle {
       box-sizing: border-box;
@@ -245,7 +259,10 @@
     headerControl = options;
   }
   if (theme) headerControl.dataset.makeupOptionsTheme = theme;
-  if (spookyHeading) {
+  if (isSpooky && infoBar) {
+    headerControl.classList.add('makeup-spooky-header-options');
+    infoBar.append(headerControl);
+  } else if (spookyHeading) {
     headerControl.classList.add('makeup-spooky-options');
     spookyHeading.append(headerControl);
   } else if (infoBar && theme === 'brutecore') {
