@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.117
+// @version      0.6.118
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1254,8 +1254,35 @@
       background-size: 100% auto;
     }
     .makeup-spooky.makeup-site-page {
-      --makeup-forum-columns: minmax(0, 1fr) 62px 62px 220px;
+      --makeup-forum-columns: minmax(0, 1fr) 78px 92px 245px;
       --makeup-request-columns: minmax(0, 1fr) 76px 60px 86px 104px 104px 90px;
+    }
+    .makeup-spooky.makeup-forum .forum_fobox_lab {
+      background-size: 100% 100% !important;
+      background-repeat: no-repeat !important;
+    }
+    .makeup-spooky.makeup-forum .box_alcimek_all:has(.box_forum_tema) {
+      width: 100%;
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-forum .box_alcimek_all:has(.box_forum_tema) > div {
+      box-sizing: border-box;
+      height: auto;
+    }
+    .makeup-spooky.makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim :is(td:first-child, td:last-child) {
+      display: none;
+    }
+    .makeup-spooky.makeup-forum .box_forum:has(.box_forum_tema_txt) {
+      margin-inline: 0;
+      border-block: 0;
+      border-bottom: 1px solid #1f0d03;
+    }
+    .makeup-spooky.makeup-forum .box_forum > :is(.box_nagy_forum_right, .box_nagy2_forum_right) {
+      box-shadow: none;
+    }
+    .makeup-spooky.makeup-forum .box_forum_tema_txt2,
+    .makeup-spooky.makeup-forum .hsz_jobb_felso {
+      width: 100%;
     }
     .makeup-spooky-requests #main_tartalom :is(.box_alcimek_all:has(.box_keres_nev), .box_keresek_all) {
       width: auto;
