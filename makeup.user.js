@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.123
+// @version      0.6.124
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1470,6 +1470,12 @@
     }
     .makeup-spooky.makeup-list .makeup-browser > :is(.box_alcimek_all, .box_torrent_all) {
       width: auto;
+    }
+    .makeup-spooky.makeup-list #main_tartalom .makeup-has-covers .makeup-cover {
+      padding-top: 2px;
+    }
+    .makeup-spooky.makeup-list #main_tartalom .makeup-has-covers .makeup-entry .box_alap_img {
+      align-self: start;
     }
     .makeup-spooky.makeup-list .makeup-entry > .box_torrent {
       margin-inline: 0;
