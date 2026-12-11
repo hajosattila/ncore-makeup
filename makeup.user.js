@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.110
+// @version      0.6.111
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1616,8 +1616,9 @@
       const group = groups.find(entry => entry.imdbId?.toLowerCase() === id.toLowerCase());
       const title = savedYear?.[1] || savedTitle || group?.blocklistTitle;
       const year = savedYear?.[2] || savedYear?.[3] || group?.blocklistYear;
-      const label = title ? [title, year].filter(Boolean).join(' · ') + ' (' + id + ')' : id;
-      const $item = $('<li>').append($('<span>').text(label)).appendTo($titles);
+      const label = title || 'Ismeretlen cím';
+      const $item = $('<li>').attr('data-imdb-id', id)
+        .append($('<span>').text(year ? label + ' (' + year + ')' : label)).appendTo($titles);
       $('<button type="button" class="makeup-button">Visszaállítás</button>').appendTo($item).on('click', () => {
         const oldButtons = $titles.find('li:not([hidden]) > button').get();
         const index = oldButtons.indexOf($item.children('button')[0]);
@@ -1641,7 +1642,7 @@
     $search.prop('hidden', $items.length < 8 && !$search.val());
     let matches = 0;
     $items.each(function () {
-      const match = normalizeTitle(this.firstElementChild.textContent).includes(query);
+      const match = normalizeTitle(this.firstElementChild.textContent + ' ' + this.dataset.imdbId).includes(query);
       this.hidden = !match;
       if (match) matches++;
     });
