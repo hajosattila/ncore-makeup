@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.105
+// @version      0.6.106
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1570,8 +1570,15 @@
     const $titles = $blocklistPanel.children('ul').empty();
     for (const line of blocklist.split(/\r?\n/)) {
       const rule = line.trim();
-      if (!imdbRulePattern.test(rule)) continue;
-      const $item = $('<li>').append($('<span>').text(rule)).appendTo($titles);
+      const match = rule.match(imdbRulePattern);
+      if (!match) continue;
+      const [, id, savedTitle] = match;
+      const savedYear = savedTitle?.match(/^(.*?)(?:,\s*((?:19|20)\d{2})|\s+\(((?:19|20)\d{2})\))$/);
+      const group = groups.find(entry => entry.imdbId?.toLowerCase() === id.toLowerCase());
+      const title = savedYear?.[1] || savedTitle || group?.blocklistTitle;
+      const year = savedYear?.[2] || savedYear?.[3] || group?.blocklistYear;
+      const label = title ? [title, year].filter(Boolean).join(' · ') + ' (' + id + ')' : id;
+      const $item = $('<li>').append($('<span>').text(label)).appendTo($titles);
       $('<button type="button" class="makeup-button">Visszaállítás</button>').appendTo($item).on('click', () => {
         saveBlocklist(blocklist.split(/\r?\n/).filter(entry => entry.trim() !== rule).join('\n'));
         if (activeBlocklistButton) activeBlocklistButton.focus();
@@ -1726,11 +1733,13 @@
 
     if (blocklistEnabled) {
       group.hasBlocklistTrigger = true;
+      const release = first.title.match(/^(.+?)[ ._-]+(?:((?:19|20)\d{2})[ ._-]+)?(?:S\d{1,2}(?:E\d{1,3})?|\d{3,4}[pi]|UHD|BluRay|WEB(?:[ ._-]?(?:DL|Rip))?|BDRip|DVDRip)\b/i);
+      group.blocklistTitle = (catalogTitle || release?.[1].replace(/[._]+/g, ' ') || first.title).trim();
+      group.blocklistYear = release?.[2];
       const $split = $('<div class="makeup-hide-split">').appendTo($actions);
       $('<button type="button" class="makeup-button">Tartalom elrejtése</button>').appendTo($split).on('click', () => {
-        const release = first.title.match(/^(.+?)[ ._-]+(?:((?:19|20)\d{2})[ ._-]+)?(?:S\d{1,2}(?:E\d{1,3})?|\d{3,4}[pi]|UHD|BluRay|WEB(?:[ ._-]?(?:DL|Rip))?|BDRip|DVDRip)\b/i);
-        const title = catalogTitle || release?.[1].replace(/[._]+/g, ' ') || first.title;
-        const label = [title.trim(), release?.[2] && !title.includes(release[2]) ? release[2] : ''].filter(Boolean).join(', ');
+        const { blocklistTitle: title, blocklistYear: year } = group;
+        const label = [title, year && !title.endsWith('(' + year + ')') ? year : ''].filter(Boolean).join(', ');
         saveBlocklist([blocklist, label ? first.imdbId + ' (' + label + ')' : first.imdbId].filter(Boolean).join('\n'));
         const nextTrigger = $list.find('[aria-controls="makeup-blocklist-panel"]:visible')[0];
         nextTrigger?.focus();
