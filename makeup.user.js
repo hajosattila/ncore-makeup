@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.119
+// @version      0.6.120
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -64,8 +64,27 @@
 
   const toggleStyle = document.createElement('style');
   document.body.classList.toggle('makeup-hide-ads', enabled && hideAds && Boolean(theme));
+  if (enabled && hideAds && theme) {
+    for (const heading of document.querySelectorAll('#main_tartalom .fobox_all > .fobox_fej')) {
+      if (heading.textContent.trim() === 'Friss hírek, kritikák') {
+        heading.parentElement.classList.add('makeup-promoted-news');
+      }
+    }
+  }
   toggleStyle.textContent = `
-    .makeup-hide-ads :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad) {
+    .makeup-spooky .infocsik:has(> a[href="premium.php"]):has(> a[href="discord.php"]) {
+      box-sizing: border-box;
+      width: min(460px, 85vw);
+      min-width: 0 !important;
+      margin: 14px auto 0;
+      font-size: 10px;
+      line-height: 1.35;
+    }
+    .makeup-hide-ads :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad, .makeup-promoted-news),
+    .makeup-hide-ads .infocsik:has(> a[href="premium.php"]):has(> a[href="discord.php"]),
+    .makeup-hide-ads :is(#details1, #details2) > .fobox_tartalom
+      :is(.fobox_tartalom > iframe, .fobox_tartalom > center > iframe:only-child):is([width="800"], [style*="width:800px"], [style*="width: 800px"]):is([height="100"], [style*="height:100px"], [style*="height: 100px"]),
+    .makeup-hide-ads :is(#pager_top, #pager_bottom) a.premium[href="/shop"] {
       display: none !important;
     }
     :is(#fej_fejlec, #fej_fejlec_bg):has(> :is(.makeup-toggle, .makeup-options)) {
@@ -224,7 +243,7 @@
       for (const [label, checked, key, onValue, offValue] of [
         ['Borítós csoportosítás', !wideList, viewKey, 'covers', 'list'],
         ['Tiltólista', blocklistEnabled, blocklistEnabledKey, true, false],
-        ['Reklámbannerek elrejtése', hideAds, hideAdsKey, true, false],
+        ['Reklámok és felhívások elrejtése', hideAds, hideAdsKey, true, false],
         ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
         ['Borító nélküli találatok elrejtése', GM_getValue(hideCoverlessKey, false), hideCoverlessKey, true, false],
       ]) {
