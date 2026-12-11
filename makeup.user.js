@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.136
+// @version      0.6.137
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -23,6 +23,8 @@
 // @grant        GM_log
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_xmlhttpRequest
+// @connect      v3.sg.media-imdb.com
 // ==/UserScript==
 
 /* DEVNOTE:
@@ -1915,6 +1917,8 @@
   let blockedIds = new Set();
   let blockedKeywords = [];
   let activeBlocklistButton;
+  const imdbYearRequests = new Map();
+  let imdbYearQueue = Promise.resolve();
   const $blocklistPanel = $(`
     <div class="makeup-blocklist-panel" id="makeup-blocklist-panel" hidden>
       <input class="makeup-blocklist-search" type="search" aria-label="Keresés a tiltólistában" placeholder="Cím, év vagy IMDb-azonosító" hidden>
@@ -2026,8 +2030,14 @@
       const title = savedYear?.[1] || savedTitle || group?.blocklistTitle;
       const year = savedYear?.[2] || savedYear?.[3] || group?.blocklistYear;
       const label = title || 'Ismeretlen cím';
-      const $item = $('<li>').attr('data-imdb-id', id)
-        .append($('<span>').text(year ? label + ' (' + year + ')' : label)).appendTo($titles);
+      const $label = $('<span>').text(year ? label + ' (' + year + ')' : label);
+      const $item = $('<li>').attr('data-imdb-id', id).append($label).appendTo($titles);
+      if (!year) lookupBlocklistYear(id).then(imdbYear => {
+        if (imdbYear && $label[0].isConnected) {
+          $label.text(label + ' (' + imdbYear + ')');
+          filterBlocklist();
+        }
+      });
       $('<button type="button" class="makeup-button">Visszaállítás</button>').appendTo($item).on('click', () => {
         const oldButtons = $titles.find('li:not([hidden]) > button').get();
         const index = oldButtons.indexOf($item.children('button')[0]);
@@ -2051,6 +2061,43 @@
     filterBlocklist();
     $titles.scrollTop(scrollTop);
     $blocklistPanel.find('textarea').val(blocklist);
+  }
+
+  function lookupBlocklistYear(id) {
+    id = id.toLowerCase();
+    if (!/^tt\d{7,}$/.test(id) || typeof GM_xmlhttpRequest !== 'function') return Promise.resolve();
+    const cacheKey = 'blocklistImdbYear:' + id;
+    const cached = GM_getValue(cacheKey, null);
+    if (Number.isInteger(cached)) return Promise.resolve(cached);
+    if (!imdbYearRequests.has(id)) {
+      const request = imdbYearQueue.then(() => new Promise(resolve => {
+        GM_xmlhttpRequest({
+          method: 'GET',
+          url: 'https://v3.sg.media-imdb.com/suggestion/t/' + id + '.json',
+          anonymous: true,
+          timeout: 5000,
+          responseType: 'json',
+          onload(response) {
+            const matches = response.response?.d;
+            const year = response.status === 200 && Array.isArray(matches)
+              ? matches.find(entry => entry.id === id)?.y
+              : undefined;
+            if (Number.isInteger(year) && year >= 1800 && year <= 2100) {
+              GM_setValue(cacheKey, year);
+              resolve(year);
+            } else {
+              resolve();
+            }
+          },
+          onerror: () => resolve(),
+          ontimeout: () => resolve(),
+          onabort: () => resolve(),
+        });
+      })).catch(() => undefined);
+      imdbYearRequests.set(id, request);
+      imdbYearQueue = request;
+    }
+    return imdbYearRequests.get(id);
   }
 
   function filterBlocklist() {
