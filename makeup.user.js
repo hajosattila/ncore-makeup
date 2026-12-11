@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.121
+// @version      0.6.122
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1279,6 +1279,8 @@
       display: grid;
       grid-template-columns: min(160px, 24%) minmax(0, 1fr);
       column-gap: 8px;
+      margin-inline: 4px;
+      overflow-wrap: anywhere;
       align-items: start;
     }
     .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_block > .hsz_bal {
@@ -1296,6 +1298,9 @@
     .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_jobb .hsz_jobb_comment {
       margin-inline: 0;
       margin-top: 0;
+    }
+    .makeup-spooky:is(.makeup-forum, .makeup-details) :is(.hsz_jobb_edit, .hsz_jobb_edit_last) {
+      margin-inline-start: 0;
     }
     .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .szerkesztes_box > table,
     .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .hsz_textarea {
@@ -1380,7 +1385,7 @@
       height: 40px;
     }
     .makeup-spooky:is(.makeup-list, .makeup-details) {
-      --makeup-cover: 96px;
+      --makeup-cover: calc(96px + var(--makeup-spooky-extra) * 32 / 253);
       --makeup-type: 56px;
       --makeup-columns: minmax(0, 1fr) 83px 76px repeat(3, 36px);
     }
