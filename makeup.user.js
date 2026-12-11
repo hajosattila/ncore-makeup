@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.107
+// @version      0.6.126
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -36,8 +36,17 @@
   if (!document.getElementById('main_all')) return;
 
   const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
-    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring)\//i)?.[1]?.toLowerCase())
+    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring|spooky)\//i)?.[1]?.toLowerCase())
     .find(Boolean);
+
+  const isSpooky = theme === 'spooky';
+  const params = new URLSearchParams(location.search);
+  const isTorrents = location.pathname === '/torrents.php';
+  const isDetails = isTorrents && params.get('action') === 'details';
+  const isForum = location.pathname === '/forum.php';
+  const isRequests = location.pathname === '/requests.php';
+  const spookySitePages = ['/', '/index.php', '/upload.php', '/recommended.php', '/wiki.php', '/helpdesk.php', '/users.php', '/profile.php'];
+  if (isSpooky && !isTorrents && !isForum && !isRequests && !spookySitePages.includes(location.pathname)) return;
 
   const enabledKey = 'makeupEnabled';
   const hideCoverlessKey = 'hideCoverless';
@@ -75,6 +84,52 @@
     }
     [data-makeup-options-theme="nspring"] {
       --makeup-options-accent: #7bac70;
+    }
+    @font-face {
+      font-family: Creepster;
+      src: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/fonts/creepster/Creepster-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    [data-makeup-options-theme="spooky"] {
+      --makeup-options-button: linear-gradient(#4c2615, #1a0d08);
+      --makeup-options-hover: #57311d;
+      --makeup-options-panel: #20120b;
+      --makeup-options-accent: #d3874b;
+      --makeup-options-border: #8d5437;
+    }
+    :is(#torrents1, #details1) > .fobox_fej:has(> .makeup-spooky-options) {
+      position: relative;
+    }
+    :is(#torrents1, #details1) > .fobox_fej > .makeup-spooky-options {
+      position: absolute;
+      inset: 6px 24px auto auto;
+      line-height: normal;
+    }
+    #infosav_extra:has(> .makeup-spooky-header-options) {
+      position: relative;
+    }
+    #infosav_extra > .makeup-spooky-header-options {
+      position: absolute;
+      inset: calc(100% + 27px) calc(60px + var(--makeup-spooky-extra, 0px) * .066) auto auto;
+      line-height: normal;
+    }
+    .makeup-spooky-header-options > .makeup-toggle {
+      white-space: nowrap;
+      padding: 1px 9px 2px;
+      color: #2b150a;
+      font: 400 14px/1.1 Creepster, Georgia, serif;
+      letter-spacing: 0.4px;
+      border: 1px solid #9c8058;
+      border-radius: 24% 33% 29% 27% / 70% 55% 65% 50%;
+      background: linear-gradient(172deg, #f1e4c3, #c8ae7f 66%, #967245);
+      box-shadow: inset 0 0 0 1px #e6d5aa80, 0 1px 3px #100703;
+      text-shadow: 0 1px #f4e3b781;
+    }
+    .makeup-spooky-header-options > .makeup-toggle:hover,
+    .makeup-spooky-header-options > .makeup-toggle[aria-expanded="true"] {
+      background: linear-gradient(172deg, #fff2d6, #ddc69b 66%, #ab8657);
     }
     .makeup-toggle {
       box-sizing: border-box;
@@ -173,6 +228,7 @@
   const header = theme === 'brutecore'
     ? document.getElementById('fej_fejlec_bg') || banner
     : banner;
+  const spookyHeading = isSpooky && document.querySelector(isDetails ? '#details1 > .fobox_fej' : '#torrents1 > .fobox_fej');
   const infoBar = document.getElementById('infosav_extra');
   let headerControl = toggle;
   if (theme) {
@@ -224,7 +280,13 @@
     headerControl = options;
   }
   if (theme) headerControl.dataset.makeupOptionsTheme = theme;
-  if (infoBar && theme === 'brutecore') {
+  if (isSpooky && infoBar) {
+    headerControl.classList.add('makeup-spooky-header-options');
+    infoBar.append(headerControl);
+  } else if (spookyHeading) {
+    headerControl.classList.add('makeup-spooky-options');
+    spookyHeading.append(headerControl);
+  } else if (infoBar && theme === 'brutecore') {
     headerControl.classList.add('makeup-info-options');
     infoBar.prepend(headerControl);
   } else if (header) {
@@ -251,9 +313,6 @@
 
   const isDefaultTheme = theme === 'default' || theme === 'ncold' || theme === 'nspring';
 
-  const params = new URLSearchParams(location.search);
-  const isTorrents = location.pathname === '/torrents.php';
-  const isDetails = isTorrents && params.get('action') === 'details';
   if (isDetails) collapseThankYouList();
   if (!theme) return;
 
@@ -262,16 +321,18 @@
 
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
-  document.body.classList.add('makeup-wide');
+  document.body.classList.add(isSpooky ? 'makeup-spooky' : 'makeup-wide');
   if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
   if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
   if (isDetails) document.body.classList.add('makeup-details');
   else if ($originalRows.length) document.body.classList.add('makeup-list');
   else document.body.classList.add('makeup-site-page');
-  if (isDefaultTheme) {
-    document.body.classList.add('makeup-default');
-    if (location.pathname === '/forum.php') document.body.classList.add('makeup-forum');
-    if (location.pathname === '/requests.php' && params.get('action') === 'details') {
+  if (isDefaultTheme) document.body.classList.add('makeup-default');
+  if (isSpooky && spookySitePages.includes(location.pathname)) document.body.classList.add('makeup-spooky-site');
+  if (isSpooky && isRequests) document.body.classList.add('makeup-spooky-requests');
+  if (isDefaultTheme || isSpooky) {
+    if (isForum) document.body.classList.add('makeup-forum');
+    if (isRequests && params.get('action') === 'details') {
       document.body.classList.add('makeup-request-details');
     }
   }
@@ -427,7 +488,7 @@
       background-repeat: no-repeat !important;
       background-size: 100% 100% !important;
     }
-    .makeup-helpdesk #main_tartalom .commentbox_fej {
+    .makeup-helpdesk #main_tartalom :is(.commentbox_fej, .commentbox_lab) {
       display: flex;
       align-items: center;
       height: auto;
@@ -761,7 +822,8 @@
       width: min(168px, 24%);
       margin: 0 10px 0 0;
     }
-    .makeup-forum .hsz_jobb_all {
+    .makeup-forum .hsz_jobb_all,
+    .makeup-spooky.makeup-details .hsz_jobb_all {
       display: flow-root;
     }
     .makeup-forum .hsz_jobb {
@@ -1137,6 +1199,353 @@
     .makeup-list .makeup-entry .torrent_lenyilo_tartalom .banner {
       zoom: 50%;
     }
+    .makeup-spooky {
+      --makeup-spooky-extra: clamp(0px, calc(100vw - 1007px), 253px);
+      --makeup-spooky-panel-width: calc(907px + var(--makeup-spooky-extra));
+      /* Match the width of the painted frame to the panels while keeping the artwork's height. */
+      background-size: calc(1700px + var(--makeup-spooky-extra) * 1.8743) 1076px;
+    }
+    .makeup-spooky #main_all {
+      width: calc(975px + var(--makeup-spooky-extra));
+    }
+    .makeup-spooky #main {
+      width: calc(973px + var(--makeup-spooky-extra));
+    }
+    .makeup-spooky #menu_bg {
+      width: calc(768px + var(--makeup-spooky-extra) * .847);
+      padding-left: calc(135px + var(--makeup-spooky-extra) * .149);
+    }
+    .makeup-spooky #infosav {
+      width: calc(740px + var(--makeup-spooky-extra) * .816);
+      padding-left: calc(140px + var(--makeup-spooky-extra) * .154);
+    }
+    .makeup-spooky #infosav_adatok {
+      width: calc(580px + var(--makeup-spooky-extra) * .816);
+    }
+    .makeup-spooky #footer_bg {
+      width: calc(947px + var(--makeup-spooky-extra));
+      background-size: 100% auto;
+    }
+    .makeup-spooky #footer_center {
+      width: calc(747px + var(--makeup-spooky-extra));
+    }
+    .makeup-spooky #main_tartalom :is(.fobox_fej, .fobox_fej_alone, .fobox_lab, .fobox_lab_alone, .commentbox_fej, .commentbox_lab, .lista_fej) {
+      background-size: 100% auto;
+    }
+    .makeup-spooky #main_tartalom :is(.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom) {
+      background-size: 100% auto;
+    }
+    .makeup-spooky-site #main_tartalom {
+      width: var(--makeup-spooky-panel-width);
+      margin-inline: auto;
+    }
+    .makeup-spooky-site #main_tartalom > :is(.userbox_all, .lista_mini_all) {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .makeup-spooky-site #main_tartalom table:has(> tbody > tr > .feltoltes_doboz) {
+      width: 100%;
+    }
+    .makeup-spooky-site #main_tartalom .feltoltes_doboz {
+      width: 180px;
+    }
+    .makeup-spooky-site #main_tartalom .feltoltes_box > input.beviteliMezo[type="text"] {
+      box-sizing: border-box;
+      width: min(100%, 508px);
+    }
+    .makeup-spooky-site #main_tartalom .feltoltes_box :is(textarea, select, iframe) {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    .makeup-spooky-site #main_tartalom :is(.box_alcimek_all:has(.box_users_varos), .box_felhasznalok:has(.box_telepules)) {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      margin-inline: 5px;
+    }
+    .makeup-spooky-site :is(.box_alcimek_all:has(.box_users_varos),
+        .box_felhasznalok :is(.box_nagy_users, .box_nagy2_users):has(.box_telepules)) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) > div {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      margin: 0;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) .alcim :is(td:first-child, td:last-child) {
+      display: none;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) .alcim td:nth-child(2) > div {
+      width: auto;
+      overflow-wrap: anywhere;
+    }
+    .makeup-spooky-site .box_felhasznalok :is(.box_nagy_users, .box_nagy2_users):has(.box_telepules) {
+      float: none;
+      width: 100%;
+      height: auto;
+      min-height: 34px;
+    }
+    .makeup-spooky-site .box_felhasznalok :is(.box_nev_users, .box_rang, .box_regtime, .box_lastvisit, .box_telepules) {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-spooky-site .box_felhasznalok:has(.box_telepules) .users_box_sepa {
+      display: none;
+    }
+    .makeup-spooky.makeup-profile #profile_top {
+      min-height: 0;
+      padding: 5px 10px;
+      line-height: 1.4;
+    }
+    .makeup-spooky.makeup-profile #profile_top .profile_top_c {
+      padding-inline: 0;
+    }
+    .makeup-spooky.makeup-profile #profil1 > .fobox_tartalom:has(> #profil_left + #profil_right) {
+      display: grid;
+      grid-template-columns: 274px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      padding: 6px 14px 14px;
+    }
+    .makeup-spooky.makeup-profile #profil1 :is(#profil_left, #profil_right) {
+      float: none;
+      width: auto;
+      min-width: 0;
+      margin: 0;
+    }
+    .makeup-spooky.makeup-profile #profil_avatar img {
+      max-width: 100%;
+      height: auto;
+    }
+    .makeup-spooky.makeup-profile #profil_left .userbox_tartalom_mini:has(> :is(.profil_jobb_elso, .profil_jobb_elso2)) {
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr);
+      column-gap: 8px;
+      align-items: baseline;
+      overflow-wrap: anywhere;
+    }
+    .makeup-spooky.makeup-profile #profil_left .userbox_tartalom_mini:has(> .profil_jobb_elso2) {
+      grid-template-columns: 140px minmax(0, 1fr);
+    }
+    .makeup-spooky.makeup-profile #profil_left :is(.profil_jobb_elso, .profil_jobb_elso2) {
+      float: none;
+      width: auto;
+    }
+    .makeup-spooky.makeup-profile #profil_left .profil_jobb_valaszto {
+      grid-column: 1 / -1;
+      margin: 3px 0;
+    }
+    .makeup-spooky.makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany),
+    .makeup-spooky.makeup-profile #profil_right :is(.box_torrent_mini, .box_torrent_mini2):has(.box_profil_arany2) {
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-profile #profil_right .box_alcimek_all_mini:has(.box_profil_arany) > div {
+      height: auto;
+    }
+    .makeup-spooky.makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany) .alcim :is(td:first-child, td:last-child),
+    .makeup-spooky.makeup-profile #profil_right .box_nagy_mini:has(.box_profil_arany2) > .users_box_sepa {
+      display: none;
+    }
+    .makeup-spooky.makeup-profile #footer_bg {
+      background-size: 100% 100%;
+    }
+    .makeup-spooky.makeup-site-page #main_all #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .commentbox_all) {
+      width: var(--makeup-spooky-panel-width);
+    }
+    .makeup-spooky.makeup-site-page #main_all #main_tartalom .box_forumtopic_all {
+      width: calc(var(--makeup-spooky-panel-width) + 15px);
+    }
+    .makeup-spooky.makeup-site-page #main_tartalom :is(.fobox_fej, .fobox_fej_alone) {
+      min-height: 40px;
+      background-size: 100% auto;
+    }
+    .makeup-spooky.makeup-site-page {
+      --makeup-forum-columns: minmax(0, 1fr) 78px 92px 245px;
+      --makeup-request-columns: minmax(0, 1fr) 76px 60px 86px 104px 104px 90px;
+    }
+    .makeup-spooky.makeup-forum #footer_bg {
+      background-size: 100% 100%;
+    }
+    .makeup-spooky.makeup-forum #main_tartalom :is(.fobox_fej, .lista_fej, .fobox_lab) {
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+    .makeup-spooky.makeup-forum .lista_all:has(.box_forum_tema) {
+      background-color: #000;
+    }
+    .makeup-spooky.makeup-forum .lista_all:has(.box_forum_tema) > .lista_lab {
+      height: 7px;
+      background: url(https://static.ncore.pro/styles/spooky/fobox_lab.png) center / 100% 100% no-repeat;
+    }
+    .makeup-spooky.makeup-forum :is(.box_forum_utolso, .box_forum_utolso_txt) {
+      text-align: right;
+      padding-inline: 8px;
+    }
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_block:has(> .hsz_bal + .hsz_jobb_all) {
+      display: grid;
+      grid-template-columns: min(160px, 24%) minmax(0, 1fr);
+      column-gap: 8px;
+      margin-inline: 4px;
+      overflow-wrap: anywhere;
+      align-items: start;
+    }
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_block > .hsz_bal {
+      width: 100%;
+      margin: 0;
+    }
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_jobb_felso {
+      min-height: 0;
+      padding: 2px 0 6px;
+      margin-bottom: 8px;
+    }
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_jobb_felso .hsz_jobb_felso_txt {
+      flex: 1 1 140px;
+    }
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_jobb .hsz_jobb_comment {
+      margin-inline: 0;
+      margin-top: 0;
+    }
+    .makeup-spooky:is(.makeup-forum, .makeup-details) :is(.hsz_jobb_edit, .hsz_jobb_edit_last) {
+      margin-inline-start: 0;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .szerkesztes_box > table,
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .hsz_textarea {
+      width: 100%;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .textarea_fancy {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .hsz_iconok_table {
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] > center {
+      display: flex;
+      justify-content: flex-end;
+      padding: 14px 5px 4px;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] > center > br {
+      display: none;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .g_mehet {
+      display: block;
+      border: 0;
+      padding: 0;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+    .makeup-spooky.makeup-forum .forum_fobox_lab {
+      background-size: 100% 100% !important;
+      background-repeat: no-repeat !important;
+    }
+    .makeup-spooky.makeup-forum .box_alcimek_all:has(.box_forum_tema) {
+      width: 100%;
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-forum .box_alcimek_all:has(.box_forum_tema) > div {
+      box-sizing: border-box;
+      height: auto;
+    }
+    .makeup-spooky.makeup-forum .box_alcimek_all:has(.box_forum_tema) .alcim :is(td:first-child, td:last-child) {
+      display: none;
+    }
+    .makeup-spooky.makeup-forum .box_forum:has(.box_forum_tema_txt) {
+      margin-inline: 0;
+      border-block: 0;
+      border-bottom: 1px solid #1f0d03;
+    }
+    .makeup-spooky.makeup-forum .box_forum > :is(.box_nagy_forum_right, .box_nagy2_forum_right) {
+      box-shadow: none;
+    }
+    .makeup-spooky.makeup-forum .box_forum_tema_txt2,
+    .makeup-spooky.makeup-forum .hsz_jobb_felso {
+      width: 100%;
+    }
+    .makeup-spooky-requests #main_tartalom :is(.box_alcimek_all:has(.box_keres_nev), .box_keresek_all) {
+      width: auto;
+      margin-inline: 5px 3px;
+    }
+    .makeup-spooky-requests .box_alcimek_all:has(.box_keres_nev) {
+      height: auto;
+    }
+    .makeup-spooky-requests .box_torrent_keresek:has(.box_nev_keres) {
+      margin-inline: 0;
+    }
+    .makeup-spooky-requests .box_torrent_keresek > :is(.box_nagy, .box_nagy2) > .users_box_sepa {
+      display: none;
+    }
+    .makeup-spooky-requests .box_nev_keres .torrent_txt_keres {
+      float: none;
+      width: auto;
+    }
+    .makeup-spooky-requests .box_ideje_keres {
+      white-space: nowrap;
+    }
+    .makeup-spooky.makeup-list :is(#torrents1, #torrents2, .makeup-browser),
+    .makeup-spooky.makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone, .commentbox_all) {
+      width: var(--makeup-spooky-panel-width);
+    }
+    .makeup-spooky :is(#torrents1, #details1, #details2) > .fobox_fej {
+      height: 40px;
+    }
+    .makeup-spooky:is(.makeup-list, .makeup-details) {
+      --makeup-cover: calc(96px + var(--makeup-spooky-extra) * 32 / 253);
+      --makeup-type: 56px;
+      --makeup-columns: minmax(0, 1fr) 83px 76px repeat(3, 36px);
+    }
+    .makeup-spooky.makeup-details #otherlist .box_alcimek_all_mini > div:first-child .alcim :is(td:first-child, td:last-child) {
+      display: none;
+    }
+    .makeup-spooky.makeup-details #otherlist .box_alcimek_all_mini > div:first-child .alcim {
+      white-space: nowrap;
+    }
+    .makeup-spooky.makeup-details .hsz_avatar img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .makeup-spooky.makeup-details .hsz_block + .hr_stuff {
+      width: 100%;
+    }
+    .makeup-spooky.makeup-details #main_tartalom .commentbox_tartalom {
+      background-repeat: repeat-y;
+    }
+    .makeup-spooky.makeup-details #main_tartalom :is(.commentbox_fej, .commentbox_lab) {
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+    .makeup-spooky.makeup-details .torrent_leiras {
+      width: 750px;
+      max-width: 100%;
+    }
+    .makeup-spooky.makeup-list .makeup-browser > :is(.box_alcimek_all, .box_torrent_all) {
+      width: auto;
+    }
+    .makeup-spooky.makeup-list #main_tartalom .makeup-has-covers .makeup-cover {
+      padding-top: 2px;
+    }
+    .makeup-spooky.makeup-list #main_tartalom .makeup-has-covers .makeup-entry .box_alap_img {
+      align-self: start;
+    }
+    .makeup-spooky.makeup-list .makeup-entry > .box_torrent {
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-list .makeup-browser > .lista_fej.makeup-browser-header {
+      min-height: 37px;
+      padding-inline-start: 70px;
+    }
     .makeup-list .makeup-browser > .makeup-browser-header {
       display: flex;
       align-items: center;
@@ -1338,7 +1747,7 @@
   function alignDetailPanels(otherVersions) {
     const selector = '.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom';
     const panels = new Map();
-    const elements = document.querySelectorAll(isDefaultTheme ? '#otherlist' : '.hsz_jobb_felso, #otherlist');
+    const elements = document.querySelectorAll((isDefaultTheme || isSpooky) ? '#otherlist' : '.hsz_jobb_felso, #otherlist');
 
     for (const element of elements) {
       let panel = element.closest('#main_tartalom');

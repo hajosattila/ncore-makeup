@@ -7,7 +7,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 
 > [!IMPORTANT]
-> A script egyelőre csak az **nDefault**, az **nCold**, az **nSpring** és a **Brutecore** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt.
+> A script az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore** és a **Spookye** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt.
 
 ## Mi változik az oldalon?
 
@@ -16,7 +16,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 3. **Széles lista és nézetváltás.** A **Makeup** menüben válthatsz a borítós csoportok, a széles, soronkénti lista és az eredeti nézet között.
 4. **Kapcsolható szűrők.** A **Makeup** menüben külön kapcsolhatod a kiadásszűrőket és a borító nélküli találatok elrejtését.
 
-A Makeup gomb nDefault, nCold és nSpring témán a nagy fejléc jobb alsó sarkában, Brutecore-on a felső ikonsor elején található.
+A Makeup gomb nDefault, nCold és nSpring témán a nagy fejléc jobb alsó sarkában, Brutecore-on a felső ikonsor elején, Spookye-n a fejléc jobb oldalán, a csontkéz mellett található.
 
 ## Képernyőképek
 
@@ -37,7 +37,7 @@ Kattints egy előnézetre a teljes méretű kép megnyitásához.
 
 1. Telepítsük a [**Violentmonkey**](https://violentmonkey.github.io/) vagy a [**Tampermonkey**](https://www.tampermonkey.net/) böngészőbővítményt.
 2. A [telepítési linkre](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js) kattintva adjuk hozzá a userscriptet.
-3. Az nCore profilbeállításaiban válasszuk az **nDefault**, az **nCold**, az **nSpring** vagy a **Brutecore** témát. A script automatikusan felismeri a beállított témát.
+3. Az nCore profilbeállításaiban válasszuk az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore** vagy a **Spookye** témát. A script automatikusan felismeri a beállított témát.
 4. Nyissuk meg vagy töltsük újra az oldalt.
 
 ## Eredeti projekt
