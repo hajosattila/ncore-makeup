@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.103
+// @version      0.6.104
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1625,11 +1625,18 @@
         }
         activeFilters = selectedReleaseFilters(group);
       }
+      const showOtherVersions = group.showOtherVersions ?? (activeFilters.length > 0);
+      if (group.versionsButton) {
+        const expanded = showOtherVersions && group.entries.some(entry => entry.additionalVersion && allowedEntries.has(entry));
+        const label = expanded ? 'További kiadások elrejtése' : 'További kiadások';
+        if (group.versionsButton.textContent !== label) group.versionsButton.textContent = label;
+        group.versionsButton.setAttribute('aria-expanded', String(expanded));
+      }
       let eligible = 0;
       let matched = 0;
       let firstCover;
       for (const entry of group.entries) {
-        const eligibleEntry = allowedEntries.has(entry) && inReleaseScope(group, entry, activeFilters);
+        const eligibleEntry = allowedEntries.has(entry) && (!entry.additionalVersion || showOtherVersions);
         if (eligibleEntry) eligible++;
         entry.element.hidden = !eligibleEntry || !matchesReleaseFilters(entry, activeFilters);
         if (entry.element.hidden) continue;
@@ -1703,11 +1710,15 @@
     if (source) {
       const $feedback = $('<div class="makeup-release-feedback" role="status">').appendTo($content);
       const $button = $('<button type="button" class="makeup-button">További kiadások</button>').appendTo($actions);
+      group.versionsButton = $button[0];
       const load = () => loadOtherVersions(group, $entries, source.id, $button, $feedback);
       $button.on('click', () => {
-        group.showOtherVersions = true;
-        if (group.versionsLoaded) refreshTorrentList();
-        else load();
+        group.showOtherVersions = $button.attr('aria-expanded') !== 'true';
+        if (group.versionsLoaded) {
+          keepFilterPosition(group.versionsButton, refreshTorrentList);
+        } else {
+          load();
+        }
       });
       group.filterPanel?.addEventListener('toggle', () => {
         if (group.filterPanel.open && !group.versionsLoaded) load();
@@ -1787,10 +1798,6 @@
       hdr: hdr.length ? hdr : ['SDR'],
       team: releaseTeam(title),
     };
-  }
-
-  function inReleaseScope(group, entry, filters) {
-    return !entry.additionalVersion || group.showOtherVersions || filters.length > 0;
   }
 
   function matchesReleaseFilters(entry, filters) {
@@ -1983,7 +1990,8 @@
         if (added) {
           const focused = document.activeElement;
           const panel = group.filterPanel;
-          const anchor = panel?.open && (panel.contains(focused) ? focused : panel.firstElementChild);
+          const anchor = focused === group.versionsButton ? focused
+            : panel?.open && (panel.contains(focused) ? focused : panel.firstElementChild);
           const bounds = anchor && anchor.getBoundingClientRect();
           if (bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
             keepFilterPosition(anchor, refreshTorrentList);
