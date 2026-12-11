@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.118
+// @version      0.6.119
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1256,6 +1256,73 @@
     .makeup-spooky.makeup-site-page {
       --makeup-forum-columns: minmax(0, 1fr) 78px 92px 245px;
       --makeup-request-columns: minmax(0, 1fr) 76px 60px 86px 104px 104px 90px;
+    }
+    .makeup-spooky.makeup-forum #footer_bg {
+      background-size: 100% 100%;
+    }
+    .makeup-spooky.makeup-forum #main_tartalom :is(.fobox_fej, .lista_fej, .fobox_lab) {
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+    .makeup-spooky.makeup-forum .lista_all:has(.box_forum_tema) {
+      background-color: #000;
+    }
+    .makeup-spooky.makeup-forum .lista_all:has(.box_forum_tema) > .lista_lab {
+      height: 7px;
+      background: url(https://static.ncore.pro/styles/spooky/fobox_lab.png) center / 100% 100% no-repeat;
+    }
+    .makeup-spooky.makeup-forum :is(.box_forum_utolso, .box_forum_utolso_txt) {
+      text-align: right;
+      padding-inline: 8px;
+    }
+    .makeup-spooky.makeup-forum .hsz_block:has(> .hsz_bal + .hsz_jobb_all) {
+      display: grid;
+      grid-template-columns: min(160px, 24%) minmax(0, 1fr);
+      column-gap: 16px;
+      align-items: start;
+    }
+    .makeup-spooky.makeup-forum .hsz_block > .hsz_bal {
+      width: 100%;
+      margin: 0;
+    }
+    .makeup-spooky.makeup-forum .hsz_jobb_felso {
+      min-height: 0;
+      padding: 2px 0 6px;
+      margin-bottom: 8px;
+    }
+    .makeup-spooky.makeup-forum .hsz_jobb_felso_txt {
+      flex: 1 1 140px;
+    }
+    .makeup-spooky.makeup-forum .hsz_jobb_comment {
+      margin-top: 0;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .szerkesztes_box > table,
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .hsz_textarea {
+      width: 100%;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .textarea_fancy {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .hsz_iconok_table {
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] > center {
+      display: flex;
+      justify-content: flex-end;
+      padding: 14px 5px 4px;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] > center > br {
+      display: none;
+    }
+    .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .g_mehet {
+      display: block;
+      border: 0;
+      padding: 0;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
     }
     .makeup-spooky.makeup-forum .forum_fobox_lab {
       background-size: 100% 100% !important;
