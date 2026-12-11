@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.116
+// @version      0.6.117
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -45,7 +45,8 @@
   const isDetails = isTorrents && params.get('action') === 'details';
   const isForum = location.pathname === '/forum.php';
   const isRequests = location.pathname === '/requests.php';
-  if (isSpooky && !isTorrents && !isForum && !isRequests) return;
+  const spookySitePages = ['/', '/index.php', '/upload.php', '/recommended.php', '/wiki.php', '/helpdesk.php', '/users.php'];
+  if (isSpooky && !isTorrents && !isForum && !isRequests && !spookySitePages.includes(location.pathname)) return;
 
   const enabledKey = 'makeupEnabled';
   const hideCoverlessKey = 'hideCoverless';
@@ -327,6 +328,8 @@
   else if ($originalRows.length) document.body.classList.add('makeup-list');
   else document.body.classList.add('makeup-site-page');
   if (isDefaultTheme) document.body.classList.add('makeup-default');
+  if (isSpooky && spookySitePages.includes(location.pathname)) document.body.classList.add('makeup-spooky-site');
+  if (isSpooky && isRequests) document.body.classList.add('makeup-spooky-requests');
   if (isDefaultTheme || isSpooky) {
     if (isForum) document.body.classList.add('makeup-forum');
     if (isRequests && params.get('action') === 'details') {
@@ -1232,6 +1235,14 @@
     .makeup-spooky #main_tartalom :is(.fobox_tartalom, .fobox_tartalom_alone, .commentbox_tartalom) {
       background-size: 100% auto;
     }
+    .makeup-spooky-site #main_tartalom {
+      width: var(--makeup-spooky-panel-width);
+      margin-inline: auto;
+    }
+    .makeup-spooky-site #main_tartalom > :is(.userbox_all, .lista_mini_all) {
+      box-sizing: border-box;
+      width: 100%;
+    }
     .makeup-spooky.makeup-site-page #main_all #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .commentbox_all) {
       width: var(--makeup-spooky-panel-width);
     }
@@ -1244,7 +1255,27 @@
     }
     .makeup-spooky.makeup-site-page {
       --makeup-forum-columns: minmax(0, 1fr) 62px 62px 220px;
-      --makeup-request-columns: minmax(0, 1fr) 62px 60px 75px 80px 90px 90px;
+      --makeup-request-columns: minmax(0, 1fr) 76px 60px 86px 104px 104px 90px;
+    }
+    .makeup-spooky-requests #main_tartalom :is(.box_alcimek_all:has(.box_keres_nev), .box_keresek_all) {
+      width: auto;
+      margin-inline: 5px 3px;
+    }
+    .makeup-spooky-requests .box_alcimek_all:has(.box_keres_nev) {
+      height: auto;
+    }
+    .makeup-spooky-requests .box_torrent_keresek:has(.box_nev_keres) {
+      margin-inline: 0;
+    }
+    .makeup-spooky-requests .box_torrent_keresek > :is(.box_nagy, .box_nagy2) > .users_box_sepa {
+      display: none;
+    }
+    .makeup-spooky-requests .box_nev_keres .torrent_txt_keres {
+      float: none;
+      width: auto;
+    }
+    .makeup-spooky-requests .box_ideje_keres {
+      white-space: nowrap;
     }
     .makeup-spooky.makeup-list :is(#torrents1, #torrents2, .makeup-browser),
     .makeup-spooky.makeup-details #main_tartalom > :is(.fobox_all, .fobox_all_alone, .commentbox_all) {
