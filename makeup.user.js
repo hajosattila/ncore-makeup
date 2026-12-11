@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.132
+// @version      0.6.133
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1998,8 +1998,14 @@
     blocklist = value.trim();
     GM_setValue(blocklistKey, blocklist);
     readBlocklist();
-    refreshTorrentList();
-    if (activeBlocklistButton) renderBlocklist();
+    if (activeBlocklistButton) {
+      keepFilterPosition(activeBlocklistButton, () => {
+        refreshTorrentList();
+        if (activeBlocklistButton) renderBlocklist();
+      });
+    } else {
+      refreshTorrentList();
+    }
   }
 
   function renderBlocklist() {
