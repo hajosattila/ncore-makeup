@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.142
+// @version      0.6.146
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -51,6 +51,8 @@
   if (isSpooky && !isTorrents && !isForum && !isRequests && !spookySitePages.includes(location.pathname)) return;
 
   const enabledKey = 'makeupEnabled';
+  const hideAdsKey = 'hideAdBanners';
+  const hideAds = GM_getValue(hideAdsKey, false);
   const hideCoverlessKey = 'hideCoverless';
   const viewKey = 'torrentBrowserView';
   const blocklistEnabledKey = 'blocklistEnabled';
@@ -70,7 +72,35 @@
   });
 
   const toggleStyle = document.createElement('style');
+  document.body.classList.toggle('makeup-hide-ads', enabled && hideAds && Boolean(theme));
+  if (enabled && hideAds && theme) {
+    for (const link of document.querySelectorAll('#main_tartalom a.premium[href="premium.php"]')) {
+      if (link.textContent.trim() === 'PRÉMIUM AKCIÓ, KLIKK!') {
+        link.classList.add('makeup-premium-promo');
+      }
+    }
+    for (const heading of document.querySelectorAll('#main_tartalom .fobox_all > .fobox_fej')) {
+      if (heading.textContent.trim() === 'Friss hírek, kritikák') {
+        heading.parentElement.classList.add('makeup-promoted-news');
+      }
+    }
+  }
   toggleStyle.textContent = `
+    .makeup-spooky .infocsik:has(> a[href="premium.php"]):has(> a[href="discord.php"]) {
+      box-sizing: border-box;
+      width: min(460px, 85vw);
+      min-width: 0 !important;
+      margin: 14px auto 0;
+      font-size: 10px;
+      line-height: 1.35;
+    }
+    .makeup-hide-ads :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad, .makeup-promoted-news, .makeup-premium-promo),
+    .makeup-hide-ads .infocsik:has(> a[href="premium.php"]):has(> a[href="discord.php"]),
+    .makeup-hide-ads :is(#details1, #details2) > .fobox_tartalom
+      :is(.fobox_tartalom > iframe, .fobox_tartalom > center > iframe:only-child):is([width="800"], [style*="width:800px"], [style*="width: 800px"]):is([height="100"], [style*="height:100px"], [style*="height: 100px"]),
+    .makeup-hide-ads :is(#pager_top, #pager_bottom) a.premium[href="/shop"] {
+      display: none !important;
+    }
     :is(#fej_fejlec, #fej_fejlec_bg):has(> :is(.makeup-toggle, .makeup-options)) {
       position: relative;
     }
@@ -274,6 +304,7 @@
       for (const [label, checked, key, onValue, offValue] of [
         ['Borítós csoportosítás', !wideList, viewKey, 'covers', 'list'],
         ['Tiltólista', blocklistEnabled, blocklistEnabledKey, true, false],
+        ['Reklámok és felhívások elrejtése', hideAds, hideAdsKey, true, false],
         ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
         ['Borító nélküli találatok elrejtése', GM_getValue(hideCoverlessKey, false), hideCoverlessKey, true, false],
       ]) {
@@ -963,6 +994,29 @@
     .makeup-details :is(.commentbox_all, .commentbox_fej, .commentbox_tartalom) {
       box-sizing: border-box;
       width: 100%;
+    }
+    .makeup-wide.makeup-details:not(.makeup-default) .commentbox_fej {
+      display: flex;
+      align-items: center;
+      min-height: 22px;
+      height: auto;
+      padding: 3px 12px;
+      background: #303134;
+      border-inline-start: 4px solid #84bd00;
+    }
+    .makeup-default.makeup-details #main_tartalom :is(.hsz_block, .hsz_jobb_all) {
+      display: flow-root;
+    }
+    .makeup-default.makeup-details #main_tartalom :is(.hsz_jobb_all, .hsz_jobb) {
+      float: none;
+      width: auto;
+    }
+    .makeup-default.makeup-details #main_tartalom .hsz_jobb_comment {
+      overflow-wrap: anywhere;
+    }
+    .makeup-default.makeup-details #main_tartalom .hsz_block + .hr_stuff {
+      width: 100%;
+      background-size: 100% 100%;
     }
     .makeup-details:not(.makeup-default) .hsz_jobb_felso {
       display: flex;
