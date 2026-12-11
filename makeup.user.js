@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.139
+// @version      0.6.140
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -211,6 +211,15 @@
       background: var(--makeup-options-panel, #282828);
       border: 1px solid var(--makeup-options-border, #838383);
       border-radius: 4px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.makeup-options-panel, .makeup-blocklist-panel):not([hidden]) {
+        animation: makeup-open-panel 180ms ease-out;
+      }
+    }
+    @keyframes makeup-open-panel {
+      from { clip-path: inset(0 0 100%); opacity: 0; }
+      to { clip-path: inset(0); opacity: 1; }
     }
     .makeup-options-panel[hidden] {
       display: none;
@@ -1583,7 +1592,7 @@
       overflow: clip;
     }
     @media (prefers-reduced-motion: no-preference) {
-      .makeup-release-filters[open] > .makeup-release-filter-body {
+      :is(.makeup-release-filters, .makeup-blocklist-panel details)[open] > .makeup-release-filter-body {
         animation: makeup-open-filters 180ms ease-out;
       }
     }
@@ -1926,11 +1935,13 @@
       <p class="makeup-blocklist-status" role="status"></p>
       <details>
         <summary>Kézi szabályok</summary>
-        <form>
-          <label for="makeup-blocklist-rules">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
-          <textarea id="makeup-blocklist-rules" rows="4"></textarea>
-          <button type="submit" class="makeup-button">Mentés</button>
-        </form>
+        <div class="makeup-release-filter-body"><div>
+          <form>
+            <label for="makeup-blocklist-rules">Kulcsszó vagy IMDb-azonosító, soronként egy</label>
+            <textarea id="makeup-blocklist-rules" rows="4"></textarea>
+            <button type="submit" class="makeup-button">Mentés</button>
+          </form>
+        </div></div>
       </details>
     </div>
   `);
