@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.135
+// @version      0.6.136
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -2032,6 +2032,15 @@
         const oldButtons = $titles.find('li:not([hidden]) > button').get();
         const index = oldButtons.indexOf($item.children('button')[0]);
         saveBlocklist(blocklist.split(/\r?\n/).filter(entry => entry.trim() !== rule).join('\n'));
+        if (activeBlocklistButton && !$titles.children().length) {
+          const trigger = activeBlocklistButton;
+          closeBlocklist();
+          const focusTarget = trigger.closest('[hidden]')
+            ? $list.find('[aria-controls="makeup-blocklist-panel"]:visible')[0]
+            : trigger;
+          focusTarget?.focus({ preventScroll: true });
+          return;
+        }
         if (activeBlocklistButton) {
           const buttons = $titles.find('li:not([hidden]) > button').get();
           const search = $blocklistPanel.find('input[type="search"]:not([hidden])')[0];
