@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.128
+// @version      0.6.129
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1616,7 +1616,7 @@
       display: grid;
       gap: 3px;
     }
-    .makeup-group-info, .makeup-group-actions {
+    .makeup-group-actions {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -1624,13 +1624,12 @@
     }
     .makeup-group-info {
       display: grid;
-      grid-template-columns: var(--makeup-type) var(--makeup-columns) var(--makeup-uploader, 0px);
-      gap: 6px 0;
+      grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+      align-items: center;
       padding-block: 5px;
     }
     .makeup-group-info > .siterank {
       display: flex;
-      grid-column: 1 / 3;
       align-items: baseline;
       margin-inline: 8px 6px;
       gap: 4px;
@@ -1639,7 +1638,7 @@
       white-space: nowrap;
     }
     .makeup-group-info > .makeup-group-actions {
-      grid-column: 3 / -1;
+      grid-column: 2;
       margin-inline: 0 8px;
     }
     .makeup-group-info > .siterank > span[title] {
@@ -1651,7 +1650,7 @@
       flex-shrink: 0;
     }
     .makeup-group-actions {
-      margin-left: auto;
+      white-space: nowrap;
       justify-content: flex-end;
     }
     .makeup-list button {
