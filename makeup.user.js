@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.119
+// @version      0.6.120
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1275,25 +1275,26 @@
       text-align: right;
       padding-inline: 8px;
     }
-    .makeup-spooky.makeup-forum .hsz_block:has(> .hsz_bal + .hsz_jobb_all) {
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_block:has(> .hsz_bal + .hsz_jobb_all) {
       display: grid;
       grid-template-columns: min(160px, 24%) minmax(0, 1fr);
       column-gap: 16px;
       align-items: start;
     }
-    .makeup-spooky.makeup-forum .hsz_block > .hsz_bal {
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_block > .hsz_bal {
       width: 100%;
       margin: 0;
     }
-    .makeup-spooky.makeup-forum .hsz_jobb_felso {
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_jobb_felso {
       min-height: 0;
       padding: 2px 0 6px;
       margin-bottom: 8px;
     }
-    .makeup-spooky.makeup-forum .hsz_jobb_felso_txt {
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_jobb_felso .hsz_jobb_felso_txt {
       flex: 1 1 140px;
     }
-    .makeup-spooky.makeup-forum .hsz_jobb_comment {
+    .makeup-spooky:is(.makeup-forum, .makeup-details) .hsz_jobb .hsz_jobb_comment {
+      margin-inline: 0;
       margin-top: 0;
     }
     .makeup-spooky.makeup-forum form[name="uj_hozzaszolas"] .szerkesztes_box > table,
@@ -1382,6 +1383,17 @@
       --makeup-cover: 96px;
       --makeup-type: 56px;
       --makeup-columns: minmax(0, 1fr) 83px 76px repeat(3, 36px);
+    }
+    .makeup-spooky.makeup-details #otherlist .box_alcimek_all_mini > div:first-child .alcim :is(td:first-child, td:last-child) {
+      display: none;
+    }
+    .makeup-spooky.makeup-details #otherlist .box_alcimek_all_mini > div:first-child .alcim {
+      white-space: nowrap;
+    }
+    .makeup-spooky.makeup-details .hsz_avatar img {
+      display: block;
+      max-width: 100%;
+      height: auto;
     }
     .makeup-spooky.makeup-details .hsz_block + .hr_stuff {
       width: 100%;
