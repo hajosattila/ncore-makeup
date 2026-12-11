@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.124
+// @version      0.6.125
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1253,7 +1253,7 @@
     }
     .makeup-spooky.makeup-profile #profil1 > .fobox_tartalom:has(> #profil_left + #profil_right) {
       display: grid;
-      grid-template-columns: 252px minmax(0, 1fr);
+      grid-template-columns: 274px minmax(0, 1fr);
       gap: 20px;
       align-items: start;
       padding: 6px 14px 14px;
@@ -1270,10 +1270,13 @@
     }
     .makeup-spooky.makeup-profile #profil_left .userbox_tartalom_mini:has(> :is(.profil_jobb_elso, .profil_jobb_elso2)) {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 3px 8px;
+      grid-template-columns: 60px minmax(0, 1fr);
+      column-gap: 8px;
       align-items: baseline;
       overflow-wrap: anywhere;
+    }
+    .makeup-spooky.makeup-profile #profil_left .userbox_tartalom_mini:has(> .profil_jobb_elso2) {
+      grid-template-columns: 140px minmax(0, 1fr);
     }
     .makeup-spooky.makeup-profile #profil_left :is(.profil_jobb_elso, .profil_jobb_elso2) {
       float: none;
