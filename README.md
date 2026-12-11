@@ -8,6 +8,8 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 
 > [!IMPORTANT]
 > A script az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore** és a **Spookye** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt.
+>
+> A fejlesztés folyamatos, ezért a képernyőképek korábbi verziókat is mutathatnak. Az aktuális megjelenés eltérhet a képeken látottaktól.
 
 ## Mi változik az oldalon?
 
@@ -15,8 +17,6 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 2. **További kiadások, kombinálható szűrők.** Egy kattintással betöltheted a többi verziót, majd szűrhetsz évad, epizód, felbontás, forrás, kiadástípus, dinamika és release szerint.
 3. **Széles lista és nézetváltás.** A **Makeup** menüben válthatsz a borítós csoportok, a széles, soronkénti lista és az eredeti nézet között.
 4. **Kapcsolható szűrők.** A **Makeup** menüben külön kapcsolhatod a kiadásszűrőket és a borító nélküli találatok elrejtését.
-
-A Makeup gomb nDefault, nCold és nSpring témán a nagy fejléc jobb alsó sarkában, Brutecore-on a felső ikonsor elején, Spookye-n a fejléc jobb oldalán, a csontkéz mellett található.
 
 ## Képernyőképek
 
