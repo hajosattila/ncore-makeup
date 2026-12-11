@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.125
+// @version      0.6.126
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1242,6 +1242,65 @@
     .makeup-spooky-site #main_tartalom > :is(.userbox_all, .lista_mini_all) {
       box-sizing: border-box;
       width: 100%;
+    }
+    .makeup-spooky-site #main_tartalom table:has(> tbody > tr > .feltoltes_doboz) {
+      width: 100%;
+    }
+    .makeup-spooky-site #main_tartalom .feltoltes_doboz {
+      width: 180px;
+    }
+    .makeup-spooky-site #main_tartalom .feltoltes_box > input.beviteliMezo[type="text"] {
+      box-sizing: border-box;
+      width: min(100%, 508px);
+    }
+    .makeup-spooky-site #main_tartalom .feltoltes_box :is(textarea, select, iframe) {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    .makeup-spooky-site #main_tartalom :is(.box_alcimek_all:has(.box_users_varos), .box_felhasznalok:has(.box_telepules)) {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      margin-inline: 5px;
+    }
+    .makeup-spooky-site :is(.box_alcimek_all:has(.box_users_varos),
+        .box_felhasznalok :is(.box_nagy_users, .box_nagy2_users):has(.box_telepules)) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) > div {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      margin: 0;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) .alcim :is(td:first-child, td:last-child) {
+      display: none;
+    }
+    .makeup-spooky-site .box_alcimek_all:has(.box_users_varos) .alcim td:nth-child(2) > div {
+      width: auto;
+      overflow-wrap: anywhere;
+    }
+    .makeup-spooky-site .box_felhasznalok :is(.box_nagy_users, .box_nagy2_users):has(.box_telepules) {
+      float: none;
+      width: 100%;
+      height: auto;
+      min-height: 34px;
+    }
+    .makeup-spooky-site .box_felhasznalok :is(.box_nev_users, .box_rang, .box_regtime, .box_lastvisit, .box_telepules) {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-spooky-site .box_felhasznalok:has(.box_telepules) .users_box_sepa {
+      display: none;
     }
     .makeup-spooky.makeup-profile #profile_top {
       min-height: 0;
