@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.122
+// @version      0.6.123
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -45,7 +45,7 @@
   const isDetails = isTorrents && params.get('action') === 'details';
   const isForum = location.pathname === '/forum.php';
   const isRequests = location.pathname === '/requests.php';
-  const spookySitePages = ['/', '/index.php', '/upload.php', '/recommended.php', '/wiki.php', '/helpdesk.php', '/users.php'];
+  const spookySitePages = ['/', '/index.php', '/upload.php', '/recommended.php', '/wiki.php', '/helpdesk.php', '/users.php', '/profile.php'];
   if (isSpooky && !isTorrents && !isForum && !isRequests && !spookySitePages.includes(location.pathname)) return;
 
   const enabledKey = 'makeupEnabled';
@@ -1242,6 +1242,60 @@
     .makeup-spooky-site #main_tartalom > :is(.userbox_all, .lista_mini_all) {
       box-sizing: border-box;
       width: 100%;
+    }
+    .makeup-spooky.makeup-profile #profile_top {
+      min-height: 0;
+      padding: 5px 10px;
+      line-height: 1.4;
+    }
+    .makeup-spooky.makeup-profile #profile_top .profile_top_c {
+      padding-inline: 0;
+    }
+    .makeup-spooky.makeup-profile #profil1 > .fobox_tartalom:has(> #profil_left + #profil_right) {
+      display: grid;
+      grid-template-columns: 252px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      padding: 6px 14px 14px;
+    }
+    .makeup-spooky.makeup-profile #profil1 :is(#profil_left, #profil_right) {
+      float: none;
+      width: auto;
+      min-width: 0;
+      margin: 0;
+    }
+    .makeup-spooky.makeup-profile #profil_avatar img {
+      max-width: 100%;
+      height: auto;
+    }
+    .makeup-spooky.makeup-profile #profil_left .userbox_tartalom_mini:has(> :is(.profil_jobb_elso, .profil_jobb_elso2)) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 3px 8px;
+      align-items: baseline;
+      overflow-wrap: anywhere;
+    }
+    .makeup-spooky.makeup-profile #profil_left :is(.profil_jobb_elso, .profil_jobb_elso2) {
+      float: none;
+      width: auto;
+    }
+    .makeup-spooky.makeup-profile #profil_left .profil_jobb_valaszto {
+      grid-column: 1 / -1;
+      margin: 3px 0;
+    }
+    .makeup-spooky.makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany),
+    .makeup-spooky.makeup-profile #profil_right :is(.box_torrent_mini, .box_torrent_mini2):has(.box_profil_arany2) {
+      margin-inline: 0;
+    }
+    .makeup-spooky.makeup-profile #profil_right .box_alcimek_all_mini:has(.box_profil_arany) > div {
+      height: auto;
+    }
+    .makeup-spooky.makeup-profile #profil_right :is(.box_alcimek_all, .box_alcimek_all_mini):has(.box_profil_arany) .alcim :is(td:first-child, td:last-child),
+    .makeup-spooky.makeup-profile #profil_right .box_nagy_mini:has(.box_profil_arany2) > .users_box_sepa {
+      display: none;
+    }
+    .makeup-spooky.makeup-profile #footer_bg {
+      background-size: 100% 100%;
     }
     .makeup-spooky.makeup-site-page #main_all #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .commentbox_all) {
       width: var(--makeup-spooky-panel-width);
