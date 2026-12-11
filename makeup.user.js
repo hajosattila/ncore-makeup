@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.112
+// @version      0.6.113
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1283,7 +1283,24 @@
       border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
       border-radius: 4px;
     }
+    .makeup-blocklist-panel:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+    }
+    .makeup-blocklist-search {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 4px 6px;
+      margin-bottom: 6px;
+      color: inherit;
+      background: transparent;
+      border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    }
     .makeup-blocklist-panel ul {
+      min-height: 0;
+      max-height: 32vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 0;
       margin: 0 0 8px;
       list-style: none;
@@ -1295,6 +1312,12 @@
       gap: 8px;
       padding-block: 4px;
       overflow-wrap: anywhere;
+    }
+    .makeup-blocklist-panel li[hidden] {
+      display: none;
+    }
+    .makeup-blocklist-panel details {
+      flex-shrink: 0;
     }
     .makeup-blocklist-panel textarea {
       box-sizing: border-box;
@@ -1481,8 +1504,9 @@
   let activeBlocklistButton;
   const $blocklistPanel = $(`
     <div class="makeup-blocklist-panel" id="makeup-blocklist-panel" hidden>
+      <input class="makeup-blocklist-search" type="search" aria-label="Keresés a tiltólistában" placeholder="Cím, év vagy IMDb-azonosító" hidden>
       <ul></ul>
-      <p>Még nincs elrejtett cím.</p>
+      <p class="makeup-blocklist-status" role="status"></p>
       <details>
         <summary>Kézi szabályok</summary>
         <form>
@@ -1495,13 +1519,16 @@
   `);
   const $blocklistFallback = $('<div class="makeup-blocklist-fallback" hidden>');
   if (blocklistEnabled) {
+    $blocklistPanel.find('input[type="search"]').on('input', filterBlocklist);
     addBlocklistTrigger($blocklistFallback, 'Tiltólista ▾');
     $blocklistPanel.find('form').on('submit', event => {
       event.preventDefault();
       saveBlocklist($blocklistPanel.find('textarea').val());
     });
     $(document).on('click', event => {
-      if (activeBlocklistButton && !activeBlocklistButton.parentElement.contains(event.target)) closeBlocklist();
+      // A restore click can replace the clicked row before it bubbles to the document.
+      if (activeBlocklistButton && !event.originalEvent?.composedPath().includes(activeBlocklistButton.parentElement)
+          && !activeBlocklistButton.parentElement.contains(event.target)) closeBlocklist();
     }).on('keydown', event => {
       if (event.key === 'Escape' && activeBlocklistButton) {
         const button = activeBlocklistButton;
@@ -1567,7 +1594,9 @@
   }
 
   function renderBlocklist() {
-    const $titles = $blocklistPanel.children('ul').empty();
+    const $titles = $blocklistPanel.children('ul');
+    const scrollTop = $titles.scrollTop();
+    $titles.empty();
     for (const line of blocklist.split(/\r?\n/)) {
       const rule = line.trim();
       const match = rule.match(imdbRulePattern);
@@ -1580,18 +1609,44 @@
       const label = title ? [title, year].filter(Boolean).join(' · ') + ' (' + id + ')' : id;
       const $item = $('<li>').append($('<span>').text(label)).appendTo($titles);
       $('<button type="button" class="makeup-button">Visszaállítás</button>').appendTo($item).on('click', () => {
+        const oldButtons = $titles.find('li:not([hidden]) > button').get();
+        const index = oldButtons.indexOf($item.children('button')[0]);
         saveBlocklist(blocklist.split(/\r?\n/).filter(entry => entry.trim() !== rule).join('\n'));
-        if (activeBlocklistButton) activeBlocklistButton.focus();
+        if (activeBlocklistButton) {
+          const buttons = $titles.find('li:not([hidden]) > button').get();
+          const search = $blocklistPanel.find('input[type="search"]:not([hidden])')[0];
+          (buttons[Math.min(index, buttons.length - 1)] || search || activeBlocklistButton).focus({ preventScroll: true });
+        }
       });
     }
-    $blocklistPanel.children('p').prop('hidden', Boolean($titles.children().length));
+    filterBlocklist();
+    $titles.scrollTop(scrollTop);
     $blocklistPanel.find('textarea').val(blocklist);
+  }
+
+  function filterBlocklist() {
+    const $search = $blocklistPanel.find('input[type="search"]');
+    const query = normalizeTitle($search.val());
+    const $items = $blocklistPanel.find('li');
+    $search.prop('hidden', $items.length < 8 && !$search.val());
+    let matches = 0;
+    $items.each(function () {
+      const match = normalizeTitle(this.firstElementChild.textContent).includes(query);
+      this.hidden = !match;
+      if (match) matches++;
+    });
+    $blocklistPanel.children('.makeup-blocklist-status')
+      .text($items.length ? 'Nincs találat a tiltólistában.' : 'Még nincs elrejtett cím.')
+      .prop('hidden', matches > 0);
   }
 
   function closeBlocklist() {
     activeBlocklistButton?.setAttribute('aria-expanded', 'false');
     activeBlocklistButton = undefined;
     $blocklistPanel.prop('hidden', true).detach();
+    $blocklistPanel.find('input[type="search"]').val('');
+    $blocklistPanel.children('ul').scrollTop(0);
+    updateBlocklistFallback();
   }
 
   function addBlocklistTrigger($parent, label) {
@@ -1605,6 +1660,12 @@
         renderBlocklist();
         $blocklistPanel.appendTo($parent).prop('hidden', false);
       });
+  }
+
+  function updateBlocklistFallback() {
+    const anchoredHere = activeBlocklistButton?.parentElement === $blocklistFallback[0];
+    const hasVisibleTrigger = groups.some(group => group.hasBlocklistTrigger && !group.element.hidden);
+    $blocklistFallback.prop('hidden', !anchoredHere && (hasVisibleTrigger || !blocklist));
   }
 
   function usableCover(cover) {
@@ -1668,8 +1729,7 @@
       }
     }
     if (blocklistEnabled) {
-      const hasVisibleTrigger = groups.some(group => group.hasBlocklistTrigger && !group.element.hidden);
-      $blocklistFallback.prop('hidden', hasVisibleTrigger || !blocklist);
+      updateBlocklistFallback();
       if (activeBlocklistButton?.closest('[hidden]')) closeBlocklist();
     }
     $empty.prop('hidden', showGroup);
