@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.125
+// @version      0.6.126
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -65,6 +65,11 @@
   const toggleStyle = document.createElement('style');
   document.body.classList.toggle('makeup-hide-ads', enabled && hideAds && Boolean(theme));
   if (enabled && hideAds && theme) {
+    for (const link of document.querySelectorAll('#main_tartalom a.premium[href="premium.php"]')) {
+      if (link.textContent.trim() === 'PRÉMIUM AKCIÓ, KLIKK!') {
+        link.classList.add('makeup-premium-promo');
+      }
+    }
     for (const heading of document.querySelectorAll('#main_tartalom .fobox_all > .fobox_fej')) {
       if (heading.textContent.trim() === 'Friss hírek, kritikák') {
         heading.parentElement.classList.add('makeup-promoted-news');
@@ -80,7 +85,7 @@
       font-size: 10px;
       line-height: 1.35;
     }
-    .makeup-hide-ads :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad, .makeup-promoted-news),
+    .makeup-hide-ads :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad, .makeup-promoted-news, .makeup-premium-promo),
     .makeup-hide-ads .infocsik:has(> a[href="premium.php"]):has(> a[href="discord.php"]),
     .makeup-hide-ads :is(#details1, #details2) > .fobox_tartalom
       :is(.fobox_tartalom > iframe, .fobox_tartalom > center > iframe:only-child):is([width="800"], [style*="width:800px"], [style*="width: 800px"]):is([height="100"], [style*="height:100px"], [style*="height: 100px"]),
