@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.111
+// @version      0.6.112
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1735,7 +1735,6 @@
       group.hasBlocklistTrigger = true;
       const release = first.title.match(/^(.+?)[ ._-]+(?:((?:19|20)\d{2})[ ._-]+)?(?:S\d{1,2}(?:E\d{1,3})?|\d{3,4}[pi]|UHD|BluRay|WEB(?:[ ._-]?(?:DL|Rip))?|BDRip|DVDRip)\b/i);
       group.blocklistTitle = (catalogTitle || release?.[1].replace(/[._]+/g, ' ') || first.title).trim();
-      group.blocklistYear = release?.[2];
       const $split = $('<div class="makeup-hide-split">').appendTo($actions);
       $('<button type="button" class="makeup-button">Tartalom elrejtése</button>').appendTo($split).on('click', () => {
         const { blocklistTitle: title, blocklistYear: year } = group;
@@ -1921,7 +1920,16 @@
     group.filterPanel.hidden = !group.canLoadVersions && (allEntries.length < 2 || !hasOptions);
   }
 
+  function releaseYear(title) {
+    const [name, tags] = title.split(/[ ._-]+(?:S\d{1,2}(?:E\d{1,3})?|\d{3,4}[pi]|UHD|BluRay|WEB(?:[ ._-]?(?:DL|Rip))?|BDRip|DVDRip)\b/i, 2);
+    if (tags === undefined) return;
+    // Take the last year before the release tags to handle titles that contain a year themselves.
+    const years = [...name.matchAll(/(?:[ ._-]+\(?|\()((?:19|20)\d{2})(?=$|[ ._)-])/g)];
+    return years.at(-1)?.[1];
+  }
+
   function addEntry(group, $target, torrent, additionalVersion = false) {
+    if (blocklistEnabled && group.imdbId) group.blocklistYear ||= releaseYear(torrent.title);
     const $row = $(torrent.row);
     const link = torrent.row.querySelector(releaseLink);
     if (link) showFullTitle(link);
