@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.142
+// @version      0.6.143
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -51,6 +51,8 @@
   if (isSpooky && !isTorrents && !isForum && !isRequests && !spookySitePages.includes(location.pathname)) return;
 
   const enabledKey = 'makeupEnabled';
+  const hideAdsKey = 'hideAdBanners';
+  const hideAds = GM_getValue(hideAdsKey, false);
   const hideCoverlessKey = 'hideCoverless';
   const viewKey = 'torrentBrowserView';
   const blocklistEnabledKey = 'blocklistEnabled';
@@ -70,7 +72,11 @@
   });
 
   const toggleStyle = document.createElement('style');
+  document.body.classList.toggle('makeup-hide-ads', enabled && hideAds && Boolean(theme));
   toggleStyle.textContent = `
+    .makeup-hide-ads :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad) {
+      display: none !important;
+    }
     :is(#fej_fejlec, #fej_fejlec_bg):has(> :is(.makeup-toggle, .makeup-options)) {
       position: relative;
     }
@@ -274,6 +280,7 @@
       for (const [label, checked, key, onValue, offValue] of [
         ['Borítós csoportosítás', !wideList, viewKey, 'covers', 'list'],
         ['Tiltólista', blocklistEnabled, blocklistEnabledKey, true, false],
+        ['Reklámbannerek elrejtése', hideAds, hideAdsKey, true, false],
         ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
         ['Borító nélküli találatok elrejtése', GM_getValue(hideCoverlessKey, false), hideCoverlessKey, true, false],
       ]) {
