@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.167
+// @version      0.6.169
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -471,7 +471,15 @@
       --makeup-request-border: #3b593b;
       --makeup-request-icon: #224622;
       --makeup-request-icon-alt: #244c24;
-      background-image: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-page-tile.png");
+      /* The original red surround extends 1397 px from each edge of the green frame. */
+      --makeup-xmas-surround-offset: calc(var(--makeup-site-width) / 2 + var(--makeup-site-gutter) + 698.5px);
+      background:
+        url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-surround-left.png")
+          calc(50% - var(--makeup-xmas-surround-offset)) top repeat-y,
+        url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-surround-right.png")
+          calc(50% + var(--makeup-xmas-surround-offset)) top repeat-y,
+        url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-page-tile.png")
+          center top repeat;
     }
     .makeup-xmas #container {
       background:
