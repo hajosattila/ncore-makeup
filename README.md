@@ -7,7 +7,7 @@ Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az a
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
 
 > [!IMPORTANT]
-> A script az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore** és a **Spookye** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt.
+> A script az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore**, a **Spookye** és az **xMaS** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt.
 >
 > A fejlesztés folyamatos, ezért a képernyőképek korábbi verziókat is mutathatnak. Az aktuális megjelenés eltérhet a képeken látottaktól.
 
@@ -37,7 +37,7 @@ Kattints egy előnézetre a teljes méretű kép megnyitásához.
 
 1. Telepítsük a [**Violentmonkey**](https://violentmonkey.github.io/) vagy a [**Tampermonkey**](https://www.tampermonkey.net/) böngészőbővítményt.
 2. A [telepítési linkre](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js) kattintva adjuk hozzá a userscriptet.
-3. Az nCore profilbeállításaiban válasszuk az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore** vagy a **Spookye** témát. A script automatikusan felismeri a beállított témát.
+3. Az nCore profilbeállításaiban válasszuk az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore**, a **Spookye** vagy az **xMaS** témát. A script automatikusan felismeri a beállított témát.
 4. Nyissuk meg vagy töltsük újra az oldalt.
 
 ## Eredeti projekt
