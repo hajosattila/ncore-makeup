@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.9
+// @version      0.7.10
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -625,6 +625,14 @@
       });
       controls.append(choice);
     }
+    const settingsRestoreKey = 'ncore-makeup-settings-restore:' + location.pathname + location.search;
+    let restoreSetting;
+    try {
+      restoreSetting = sessionStorage.getItem(settingsRestoreKey);
+      sessionStorage.removeItem(settingsRestoreKey);
+    } catch {
+      // The menu still works when the browser blocks session storage.
+    }
     if (enabled) {
       const settingsHeading = document.createElement('h2');
       settingsHeading.textContent = 'Beállítások';
@@ -641,8 +649,21 @@
         input.checked = checked;
         input.addEventListener('change', () => {
           GM_setValue(key, input.checked ? onValue : offValue);
+          try {
+            sessionStorage.setItem(settingsRestoreKey, key);
+          } catch {
+            // Reload even if the menu state cannot be restored.
+          }
           location.reload();
         });
+        if (key === restoreSetting && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+          requestAnimationFrame(() => {
+            if (!panel.isConnected) return;
+            setOpen(true);
+            panel.getAnimations().forEach(animation => animation.finish());
+            input.focus({ preventScroll: true });
+          });
+        }
         field.append(input, label);
         controls.append(field);
       }
