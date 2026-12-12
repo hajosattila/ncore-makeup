@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.161
+// @version      0.6.162
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -439,6 +439,7 @@
     }
     .makeup-xmas {
       --makeup-site-gutter: min(2.4vw, 24px);
+      background-image: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-page-tile.png");
     }
     .makeup-xmas #container {
       background: linear-gradient(90deg, #324e31, #1d3d1c var(--makeup-site-gutter), #1d3d1c calc(100% - var(--makeup-site-gutter)), #324e31);
@@ -548,6 +549,91 @@
       height: auto;
       min-height: 34px;
       padding: 4px 15px;
+    }
+    .makeup-xmas.makeup-helpdesk form[name="helpdesk"] :is(select, .hsz_iconok, .hsz_textarea, .textarea_fancy) {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    .makeup-xmas.makeup-helpdesk form[name="helpdesk"] .hsz_iconok {
+      overflow-x: auto;
+    }
+    .makeup-xmas.makeup-helpdesk form[name="helpdesk"] .hsz_textarea {
+      background-size: 100% 100%;
+    }
+    .makeup-xmas.makeup-request-details :is(.keres_hatter, .keres_nev) {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .makeup-xmas.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) {
+      border-color: #3b593b;
+    }
+    .makeup-xmas.makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres) {
+      box-shadow: inset -1px 0 #3b593b;
+    }
+    .makeup-xmas.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) > .box_alap_img {
+      background-color: #264726;
+    }
+    .makeup-xmas.makeup-site-page .box_torrent_keresek:has(> .box_nagy2 > .box_nev_keres) > .box_alap_img {
+      background-color: #203d20;
+    }
+    .makeup-xmas.makeup-site-page #main_tartalom table:has(> tbody > tr > .feltoltes_doboz) {
+      width: 100%;
+    }
+    .makeup-xmas.makeup-site-page #main_tartalom .feltoltes_doboz {
+      width: clamp(110px, 20%, 180px);
+    }
+    .makeup-xmas.makeup-site-page #main_tartalom .feltoltes_box > input.beviteliMezo[type="text"] {
+      box-sizing: border-box;
+      width: min(100%, 508px);
+    }
+    .makeup-xmas.makeup-site-page #main_tartalom .feltoltes_box :is(textarea, select, iframe) {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    .makeup-xmas.makeup-site-page #main_tartalom :is(.box_alcimek_all:has(.box_users_varos), .box_felhasznalok:has(.box_telepules)) {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      margin-inline: 5px;
+    }
+    .makeup-xmas.makeup-site-page :is(.box_alcimek_all:has(.box_users_varos),
+        .box_felhasznalok :is(.box_nagy_users, .box_nagy2_users):has(.box_telepules)) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+    }
+    .makeup-xmas.makeup-site-page .box_alcimek_all:has(.box_users_varos) > div {
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      margin: 0;
+    }
+    .makeup-xmas.makeup-site-page .box_alcimek_all:has(.box_users_varos) .alcim {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .makeup-xmas.makeup-site-page .box_alcimek_all:has(.box_users_varos) .alcim :is(td:first-child, td:last-child) {
+      display: none;
+    }
+    .makeup-xmas.makeup-site-page .box_alcimek_all:has(.box_users_varos) .alcim td:nth-child(2) > div {
+      width: auto;
+      overflow-wrap: anywhere;
+    }
+    .makeup-xmas.makeup-site-page .box_felhasznalok :is(.box_nagy_users, .box_nagy2_users):has(.box_telepules) {
+      float: none;
+      width: 100%;
+      height: auto;
+      min-height: 34px;
+    }
+    .makeup-xmas.makeup-site-page .box_felhasznalok :is(.box_nev_users, .box_rang, .box_regtime, .box_lastvisit, .box_telepules) {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
+    }
+    .makeup-xmas.makeup-site-page .box_felhasznalok:has(.box_telepules) .users_box_sepa {
+      display: none;
     }
     .makeup-profile #profile_top {
       display: flex;
@@ -1506,6 +1592,12 @@
     }
   `;
   document.head.append(style);
+  if (theme === 'xmas' && document.body.classList.contains('makeup-request-details')) {
+    document.querySelectorAll('.keres_nev[title]').forEach(showFullTitle);
+  }
+  if (theme === 'xmas' && location.pathname === '/requests.php') {
+    document.querySelectorAll('.box_nev_keres a[title]').forEach(showFullTitle);
+  }
   if (!isTorrents || (!isDetails && !$originalRows.length)) return;
 
   function showFullTitle(link) {
