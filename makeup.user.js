@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.11
+// @version      0.7.12
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -637,10 +637,10 @@
       settingsHeading.textContent = 'Beállítások';
       controls.append(settingsHeading);
       for (const [label, checked, key, onValue, offValue] of [
-        ['Tiltólista', blocklistEnabled, blocklistEnabledKey, true, false],
-        ['Reklámok és felhívások elrejtése', hideAds, hideAdsKey, true, false],
-        ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
+        ['Kiadásszűrők engedélyezése', releaseFiltersEnabled, releaseFiltersKey, true, false],
+        ['Tiltólista engedélyezése', blocklistEnabled, blocklistEnabledKey, true, false],
         ['Borító nélküli találatok elrejtése', GM_getValue(hideCoverlessKey, false), hideCoverlessKey, true, false],
+        ['Reklámok és felhívások elrejtése', hideAds, hideAdsKey, true, false],
       ]) {
         const field = document.createElement('label');
         const input = document.createElement('input');
