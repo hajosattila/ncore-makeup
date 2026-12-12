@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.163
+// @version      0.6.166
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -328,6 +328,9 @@
   }
 
   if (location.pathname === '/upload.php') document.body.classList.add('makeup-upload');
+  if (isDefaultTheme && ['/helpdesk.php', '/users.php', '/upload.php'].includes(location.pathname)) {
+    document.body.classList.add('makeup-native-footer-height');
+  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -436,7 +439,7 @@
       min-height: 23px;
       padding-block: 3px;
     }
-    .makeup-default :is(#container, #container_in, #div_body) {
+    .makeup-default:not(.makeup-native-footer-height) :is(#container, #container_in, #div_body) {
       height: auto;
     }
     .makeup-request-details #main {
