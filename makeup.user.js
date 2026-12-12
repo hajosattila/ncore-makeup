@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.1
+// @version      0.7.12
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -329,7 +329,7 @@
       text-transform: uppercase;
     }
     .makeup-view-controls h2:not(:first-child),
-    .makeup-support-link {
+    .makeup-support-section {
       margin-top: 5px;
       padding-top: 10px;
       border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
@@ -348,7 +348,7 @@
       margin: 0;
       accent-color: var(--makeup-options-accent, #9abb74);
     }
-    .makeup-options-panel .makeup-view-choice {
+    .makeup-options-panel :is(.makeup-view-choice, .makeup-support-link) {
       min-height: 34px;
       padding: 6px 8px;
       border-color: transparent;
@@ -357,8 +357,7 @@
       font: inherit;
       text-align: left;
     }
-    .makeup-options-panel .makeup-view-choice:hover,
-    .makeup-options-panel .makeup-view-choice:focus-visible {
+    .makeup-options-panel :is(.makeup-view-choice, .makeup-support-link):is(:hover, :focus-visible) {
       background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 17%, transparent);
     }
     .makeup-options-panel .makeup-view-choice[aria-pressed="true"] {
@@ -375,12 +374,12 @@
       opacity: .7;
       rotate: 180deg;
     }
-    .makeup-support-link {
-      color: inherit;
+    .makeup-options-panel .makeup-support-link {
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid transparent;
+      color: color-mix(in srgb, currentColor 82%, transparent);
       text-decoration: none;
-    }
-    .makeup-support-link:hover {
-      text-decoration: underline;
     }
     .makeup-support-dialog {
       box-sizing: border-box;
@@ -475,16 +474,23 @@
     }
     .makeup-preview-table {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 40px;
+      grid-template-columns: minmax(0, 1fr) repeat(2, max-content);
       gap: 3px;
     }
     .makeup-preview-table[data-view="original"] {
-      width: 88%;
+      width: 76%;
       margin-inline: auto;
-      grid-template-columns: minmax(0, 1fr) 36px 42px;
     }
-    .makeup-preview-table[data-view="original"] .makeup-preview-cell {
+    .makeup-preview-table .makeup-preview-cell {
       white-space: nowrap;
+    }
+    .makeup-preview-table .makeup-preview-column {
+      background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 17%, transparent);
+      font-weight: 600;
+    }
+    .makeup-preview-table .makeup-preview-value {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
     }
     @media (max-width: 620px) {
       .makeup-options-panel {
@@ -575,17 +581,17 @@
     const currentView = !enabled ? 'original' : wideList ? 'list' : 'covers';
     const views = [
       ['covers', 'Borítós nézet', 'Az azonos filmhez vagy sorozathoz tartozó kiadások közös borító alatt jelennek meg.', '<rect x="3" y="3" width="7" height="7"/><path d="M13 4h8m-8 4h8M3 15h18M3 20h18"/>'],
-      ['list', 'Széles lista', 'Minden kiadás külön sorban jelenik meg a Makeup kiszélesített listájában.', '<path d="M7 5h14M7 12h14M7 19h14M3 5h1M3 12h1m-1 7h1"/>'],
-      ['original', 'Eredeti nézet', 'Az nCore saját, tömörebb elrendezése a feltöltő oszlopával.', '<path d="M3 4h18v16H3zM3 9h18M14 9v11M3 14h18"/>'],
+      ['list', 'Széles lista', 'Minden kiadás külön sorban jelenik meg, több hellyel a teljes fájlnévnek.', '<path d="M7 5h14M7 12h14M7 19h14M3 5h1M3 12h1m-1 7h1"/>'],
+      ['original', 'Eredeti nézet', 'Az nCore tömörebb elrendezésében a hosszú fájlnevek rövidítve jelennek meg.', '<path d="M3 4h18v16H3zM3 9h18M14 9v11M3 14h18"/>'],
     ];
     const sampleGroups = [
       ['Film címe (2026)', '2160p UHD BluRay REMUX', '1080p BluRay x264', '1080p WEB-DL H.264'],
       ['Sorozat címe (2025)', 'S01E03 1080p WEB-DL', 'S01E02 1080p WEB-DL', 'S01E01 1080p WEB-DL'],
     ];
     const sampleRows = [
-      ['Film.címe.2026.2160p.UHD.BluRay.REMUX', '62 GiB', 'media'],
-      ['Film.címe.2026.1080p.WEB-DL.H.264', '8 GiB', 'media'],
-      ['Sorozat.címe.S01E03.1080p.WEB-DL', '3 GiB', 'series'],
+      ['Film.Cime.2026.2160p.REMUX', '12. 12.', '62 GiB'],
+      ['Film.Cime.2026.1080p.BluRay', '12. 11.', '8 GiB'],
+      ['Sorozat.Cime.S01E03.1080p', '12. 10.', '3 GiB'],
     ];
     const poster = '<svg class="makeup-preview-poster" viewBox="0 0 58 86" aria-hidden="true"><rect width="58" height="86" fill="currentColor" opacity=".34"/><circle cx="29" cy="27" r="13" fill="currentColor" opacity=".83"/><path d="M0 70l24-33 34 39v10H0z" fill="#171c1e" opacity=".85"/></svg>';
     const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' + path + '</svg>';
@@ -594,9 +600,10 @@
       const content = key === 'covers'
         ? sampleGroups.map(([name, ...releases]) => `<div class="makeup-preview-group">${poster}<div><strong>${name}</strong><div class="makeup-preview-releases">${releases.map(release => `<span>${release}</span>`).join('')}</div></div></div>`).join('')
         : `<div class="makeup-preview-table" data-view="${key}">${[
-            ['Név', 'Méret', 'Feltöltő'], ...sampleRows,
-          ].flatMap(cells => cells.slice(0, key === 'original' ? 3 : 2))
-            .map(cell => `<span class="makeup-preview-cell">${cell}</span>`).join('')}</div>`;
+            ['Név', 'Feltöltve', 'Méret'], ...sampleRows,
+          ].map((cells, row) => cells
+            .map((cell, column) => `<span class="makeup-preview-cell${row === 0 ? ' makeup-preview-column' : ''}${column ? ' makeup-preview-value' : ''}">${cell}</span>`).join('')
+          ).join('')}</div>`;
       preview.innerHTML = `<h2>Előnézet</h2><h3>${title}</h3><div class="makeup-preview-diagram" aria-hidden="true">${content}</div><p>${description}</p>`;
       preview.hidden = false;
     }
@@ -617,15 +624,23 @@
       });
       controls.append(choice);
     }
+    const settingsRestoreKey = 'ncore-makeup-settings-restore:' + location.pathname + location.search;
+    let restoreSetting;
+    try {
+      restoreSetting = sessionStorage.getItem(settingsRestoreKey);
+      sessionStorage.removeItem(settingsRestoreKey);
+    } catch {
+      // The menu still works when the browser blocks session storage.
+    }
     if (enabled) {
       const settingsHeading = document.createElement('h2');
       settingsHeading.textContent = 'Beállítások';
       controls.append(settingsHeading);
       for (const [label, checked, key, onValue, offValue] of [
-        ['Tiltólista', blocklistEnabled, blocklistEnabledKey, true, false],
-        ['Reklámok és felhívások elrejtése', hideAds, hideAdsKey, true, false],
-        ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
+        ['Kiadásszűrők engedélyezése', releaseFiltersEnabled, releaseFiltersKey, true, false],
+        ['Tiltólista engedélyezése', blocklistEnabled, blocklistEnabledKey, true, false],
         ['Borító nélküli találatok elrejtése', GM_getValue(hideCoverlessKey, false), hideCoverlessKey, true, false],
+        ['Reklámok és felhívások elrejtése', hideAds, hideAdsKey, true, false],
       ]) {
         const field = document.createElement('label');
         const input = document.createElement('input');
@@ -633,8 +648,21 @@
         input.checked = checked;
         input.addEventListener('change', () => {
           GM_setValue(key, input.checked ? onValue : offValue);
+          try {
+            sessionStorage.setItem(settingsRestoreKey, key);
+          } catch {
+            // Reload even if the menu state cannot be restored.
+          }
           location.reload();
         });
+        if (key === restoreSetting && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+          requestAnimationFrame(() => {
+            if (!panel.isConnected) return;
+            setOpen(true);
+            panel.getAnimations().forEach(animation => animation.finish());
+            input.focus({ preventScroll: true });
+          });
+        }
         field.append(input, label);
         controls.append(field);
       }
@@ -644,7 +672,8 @@
     support.href = 'https://ko-fi.com/archttila';
     support.target = '_blank';
     support.rel = 'noopener noreferrer';
-    support.innerHTML = icon('<path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3"/>') + '<span>Fejlesztés támogatása · Ko-fi</span>';
+    support.innerHTML = icon('<path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3"/>') +
+      '<span>Fejlesztés támogatása</span>';
     support.setAttribute('aria-haspopup', 'dialog');
     support.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !HTMLDialogElement.prototype.showModal) return;
@@ -684,7 +713,10 @@
       document.body.append(dialog);
       dialog.showModal();
     });
-    controls.append(support);
+    const supportSection = document.createElement('div');
+    supportSection.className = 'makeup-support-section';
+    supportSection.append(support);
+    controls.append(supportSection);
     panel.append(controls, preview);
     options.append(trigger, panel);
     headerControl = options;
