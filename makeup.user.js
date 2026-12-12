@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.159
+// @version      0.6.160
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -387,8 +387,11 @@
       max-width: calc(var(--makeup-site-width) + 2 * var(--makeup-site-gutter));
       background-size: 100% auto;
     }
+    .makeup-xmas {
+      --makeup-site-gutter: min(2.4vw, 24px);
+    }
     .makeup-xmas #container {
-      background: linear-gradient(90deg, #324e31, #1d3d1c 32px, #1d3d1c calc(100% - 32px), #324e31);
+      background: linear-gradient(90deg, #324e31, #1d3d1c var(--makeup-site-gutter), #1d3d1c calc(100% - var(--makeup-site-gutter)), #324e31);
     }
     .makeup-default #main {
       background-size: 100% auto;
@@ -819,21 +822,21 @@
     .makeup-forum .box_forum_tema_txt2 {
       margin-top: 0;
     }
-    .makeup-forum .hsz_bal {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_bal {
       width: min(168px, 24%);
       margin: 0 10px 0 0;
     }
-    .makeup-forum .hsz_jobb_all {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb_all {
       display: flow-root;
     }
-    .makeup-forum .hsz_jobb {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb {
       float: none;
       width: auto;
     }
-    .makeup-forum .hsz_jobb_felso_ico {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb_felso_ico {
       margin: 0;
     }
-    .makeup-forum .hsz_jobb_felso {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb_felso {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -845,37 +848,37 @@
       margin: 0;
       background-size: 100% 100%;
     }
-    .makeup-forum .hsz_jobb_felso_txt {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb_felso_txt {
       flex: 1 1 140px;
       min-width: 0;
       width: auto;
       margin: 0;
     }
-    .makeup-forum .hsz_jobb_felso_date {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb_felso_date {
       margin: 0 0 0 auto;
     }
-    .makeup-forum .hsz_jobb_felso_thumbs {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb_felso_thumbs {
       order: 1;
       margin: 0;
     }
-    .makeup-forum .hsz_jobb_comment {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_jobb_comment {
       margin-inline: 0;
     }
-    .makeup-forum :is(.hsz_avatar_also, .hr_stuff, .hsz_iconok, .hsz_textarea, .textarea_fancy),
-    .makeup-forum :is(.hsz_avatar, .hsz_jobb_comment) :is(img, iframe, video) {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) :is(.hsz_avatar_also, .hr_stuff, .hsz_iconok, .hsz_textarea, .textarea_fancy),
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) :is(.hsz_avatar, .hsz_jobb_comment) :is(img, iframe, video) {
       box-sizing: border-box;
       max-width: 100%;
     }
-    .makeup-forum :is(.hsz_avatar, .hsz_jobb_comment) img {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) :is(.hsz_avatar, .hsz_jobb_comment) img {
       height: auto;
     }
-    .makeup-forum .hr_stuff {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hr_stuff {
       width: 100%;
     }
-    .makeup-forum :is(.hr_stuff, .hsz_avatar_also) {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) :is(.hr_stuff, .hsz_avatar_also) {
       background-size: 100% 100%;
     }
-    .makeup-forum .hsz_iconok {
+    :is(.makeup-forum, .makeup-xmas:where(.makeup-details)) .hsz_iconok {
       overflow-x: auto;
     }
     .makeup-site-page .news_block_left {
@@ -949,6 +952,13 @@
     .makeup-details :is(.commentbox_all, .commentbox_fej, .commentbox_tartalom) {
       box-sizing: border-box;
       width: 100%;
+    }
+    .makeup-xmas #main_tartalom .commentbox_fej {
+      display: flex;
+      align-items: center;
+      min-height: 23px;
+      height: auto;
+      padding-block: 3px;
     }
     .makeup-default.makeup-details #main_tartalom :is(.hsz_block, .hsz_jobb_all) {
       display: flow-root;
