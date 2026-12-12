@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.1
+// @version      0.7.2
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -19,6 +19,7 @@
 // @match        https://ncore.pro/hitnrun.php*
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/makeup.user.js
 // @updateURL    https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/makeup.user.js
+// @run-at       document-start
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js
 // @grant        GM_log
 // @grant        GM_getValue
@@ -32,7 +33,87 @@
    needed to add "grant GM_log" which somehow fixes the issue.
 */
 
-(function () {
+(function (initialize) {
+  'use strict';
+
+  const enabled = GM_getValue('makeupEnabled', true);
+  const hideAds = GM_getValue('hideAdBanners', false);
+
+  function installInitialStyles() {
+    const wideThemes = ['default', 'brutecore', 'ncold', 'nspring', 'xmas'];
+    const defaultThemes = wideThemes.filter(theme => theme !== 'brutecore');
+    const themeRoot = themes => '.makeup-initial:where(:has(' + themes.map(theme =>
+      'head link[rel~="stylesheet"][href*="/styles/' + theme + '/" i]'
+    ).join(', ') + ')) :where(body:has(#main_all))';
+    const wideRoot = themeRoot(wideThemes);
+    const defaultRoot = themeRoot(defaultThemes);
+    const adsRoot = themeRoot(wideThemes.concat('spooky'));
+    const style = document.createElement('style');
+    style.textContent = `
+    ${wideRoot} {
+      --makeup-site-width: 1160px;
+      --makeup-site-gutter: 16px;
+    }
+    ${wideRoot} :is(#container, #container_in) {
+      width: 100%;
+      table-layout: fixed;
+      background-position: center top;
+    }
+    ${wideRoot} #fej_fejlec {
+      max-width: 100%;
+    }
+    ${wideRoot} #main {
+      background-position: center top;
+    }
+    ${wideRoot} :is(#main_all, #menu_all, #infosav, #footer) {
+      box-sizing: border-box;
+      width: calc(100% - 2 * var(--makeup-site-gutter));
+      max-width: var(--makeup-site-width);
+      margin-inline: auto;
+    }
+    ${defaultRoot} {
+      /* The default frame has two 32 px edges in a 982 px texture. */
+      --makeup-site-gutter: min(3.259vw, 40.44px);
+    }
+    ${hideAds ? `
+    ${adsRoot} :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad, .makeup-promoted-news, .makeup-premium-promo),
+    ${adsRoot} .infocsik:has(> a[href="premium.php"]):has(> a[href="discord.php"]),
+    ${adsRoot} :is(#details1, #details2) > .fobox_tartalom
+      :is(.fobox_tartalom > iframe, .fobox_tartalom > center > iframe:only-child):is([width="800"], [style*="width:800px"], [style*="width: 800px"]):is([height="100"], [style*="height:100px"], [style*="height: 100px"]),
+    ${adsRoot} #pager_bottom a.premium[href="/shop"],
+    ${adsRoot} #pager_top > .premium,
+    ${adsRoot} #hessteg,
+    ${adsRoot} #main_tartalom .banner:not(:is(.torrent_leiras, .hsz_jobb_comment) *),
+    ${adsRoot} #main_tartalom :is(div, center):has(> .banner:only-child):not(:is(.torrent_leiras, .hsz_jobb_comment) *, .torrent_leiras, .hsz_jobb_comment, .fobox_tartalom, .fobox_all),
+    ${adsRoot} #main_tartalom :has(> .banner:not(:is(.torrent_leiras, .hsz_jobb_comment) *)) + .hr_stuff,
+    ${adsRoot} #main_tartalom .hr_stuff:has(+ * > .banner:not(:is(.torrent_leiras, .hsz_jobb_comment) *)) {
+      display: none !important;
+    }
+    ` : ''}
+    `;
+    document.documentElement.classList.add('makeup-initial');
+    document.documentElement.append(style);
+  }
+
+  if (enabled) {
+    if (document.documentElement) installInitialStyles();
+    else {
+      const observer = new MutationObserver(() => {
+        if (!document.documentElement) return;
+        observer.disconnect();
+        installInitialStyles();
+      });
+      observer.observe(document, { childList: true });
+    }
+  }
+
+  const start = () => initialize(enabled, hideAds);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
+})(function (enabled, hideAds) {
   'use strict';
 
   if (!document.getElementById('main_all')) return;
@@ -52,13 +133,11 @@
 
   const enabledKey = 'makeupEnabled';
   const hideAdsKey = 'hideAdBanners';
-  const hideAds = GM_getValue(hideAdsKey, false);
   const hideCoverlessKey = 'hideCoverless';
   const viewKey = 'torrentBrowserView';
   const blocklistEnabledKey = 'blocklistEnabled';
   const blocklistEnabled = GM_getValue(blocklistEnabledKey, true);
   const releaseFiltersKey = 'releaseFiltersEnabled';
-  const enabled = GM_getValue(enabledKey, true);
   const wideList = GM_getValue(viewKey, 'covers') === 'list';
   const releaseFiltersEnabled = GM_getValue(releaseFiltersKey, true);
   const toggle = document.createElement('button');
@@ -72,7 +151,6 @@
   });
 
   const toggleStyle = document.createElement('style');
-  document.body.classList.toggle('makeup-hide-ads', enabled && hideAds && Boolean(theme));
   if (enabled && hideAds && theme) {
     for (const link of document.querySelectorAll('#main_tartalom a.premium[href="premium.php"]')) {
       if (link.textContent.trim() === 'PRÉMIUM AKCIÓ, KLIKK!') {
@@ -93,19 +171,6 @@
       margin: 14px auto 0;
       font-size: 10px;
       line-height: 1.35;
-    }
-    .makeup-hide-ads :is(img[src^="https://nc-img.burst.sh/bimages/"], a.hessteg-ad, .makeup-promoted-news, .makeup-premium-promo),
-    .makeup-hide-ads .infocsik:has(> a[href="premium.php"]):has(> a[href="discord.php"]),
-    .makeup-hide-ads :is(#details1, #details2) > .fobox_tartalom
-      :is(.fobox_tartalom > iframe, .fobox_tartalom > center > iframe:only-child):is([width="800"], [style*="width:800px"], [style*="width: 800px"]):is([height="100"], [style*="height:100px"], [style*="height: 100px"]),
-    .makeup-hide-ads #pager_bottom a.premium[href="/shop"],
-    .makeup-hide-ads #pager_top > .premium,
-    .makeup-hide-ads #hessteg,
-    .makeup-hide-ads #main_tartalom .banner:not(:is(.torrent_leiras, .hsz_jobb_comment) *),
-    .makeup-hide-ads #main_tartalom :is(div, center):has(> .banner:only-child):not(:is(.torrent_leiras, .hsz_jobb_comment) *, .torrent_leiras, .hsz_jobb_comment, .fobox_tartalom, .fobox_all),
-    .makeup-hide-ads #main_tartalom :has(> .banner:not(:is(.torrent_leiras, .hsz_jobb_comment) *)) + .hr_stuff,
-    .makeup-hide-ads #main_tartalom .hr_stuff:has(+ * > .banner:not(:is(.torrent_leiras, .hsz_jobb_comment) *)) {
-      display: none !important;
     }
     :is(#fej_fejlec, #fej_fejlec_bg):has(> :is(.makeup-toggle, .makeup-options)) {
       position: relative;
@@ -785,31 +850,6 @@
       --makeup-type: 58px;
       --makeup-columns: minmax(0, 1fr) clamp(65px, 8vw, 100px)
                         clamp(55px, 7vw, 88px) repeat(3, clamp(22px, 4vw, 42px));
-    }
-    .makeup-wide {
-      --makeup-site-width: 1160px;
-      --makeup-site-gutter: 16px;
-    }
-    .makeup-wide :is(#container, #container_in) {
-      width: 100%;
-      table-layout: fixed;
-      background-position: center top;
-    }
-    .makeup-wide #fej_fejlec {
-      max-width: 100%;
-    }
-    .makeup-wide #main {
-      background-position: center top;
-    }
-    .makeup-wide :is(#main_all, #menu_all, #infosav, #footer) {
-      box-sizing: border-box;
-      width: calc(100% - 2 * var(--makeup-site-gutter));
-      max-width: var(--makeup-site-width);
-      margin-inline: auto;
-    }
-    .makeup-default {
-      /* The default frame has two 32 px edges in a 982 px texture. */
-      --makeup-site-gutter: min(3.259vw, 40.44px);
     }
     .makeup-default:is(.makeup-list, .makeup-details) {
       --makeup-type: 54px;
@@ -3267,4 +3307,4 @@
     const detail = $('<div class="torrent_lenyilo" style="display:none">').attr('id', id)[0];
     return { row: $row[0], detail, title };
   }
-})();
+});
