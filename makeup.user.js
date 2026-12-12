@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.157
+// @version      0.6.158
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -37,9 +37,10 @@
 
   if (!document.getElementById('main_all')) return;
 
-  const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
-    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring)\//i)?.[1]?.toLowerCase())
+  const stylesheetTheme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
+    .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring|xmas)\//i)?.[1]?.toLowerCase())
     .find(Boolean);
+  const theme = stylesheetTheme === 'xmas' ? 'default' : stylesheetTheme;
 
   const enabledKey = 'makeupEnabled';
   const hideAdsKey = 'hideAdBanners';
