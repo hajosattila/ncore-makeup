@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.177
+// @version      0.6.178
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -458,7 +458,7 @@
       }
     }
     @media (prefers-reduced-motion: no-preference) {
-      :is(.makeup-options-panel, .makeup-blocklist-panel):not([hidden]) {
+      :is(.makeup-options-panel, .makeup-blocklist-panel, .makeup-view-preview):not([hidden]) {
         animation: makeup-open-panel 180ms ease-out;
       }
     }
@@ -523,6 +523,11 @@
     });
     const controls = document.createElement('section');
     controls.className = 'makeup-view-controls';
+    function hidePreviewOutsideViews(event) {
+      if (!event.target.closest('.makeup-view-choice')) preview.hidden = true;
+    }
+    controls.addEventListener('pointerover', hidePreviewOutsideViews);
+    controls.addEventListener('focusin', hidePreviewOutsideViews);
     const viewHeading = document.createElement('h2');
     viewHeading.textContent = 'Nézet';
     controls.append(viewHeading);
