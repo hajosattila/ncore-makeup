@@ -1887,7 +1887,7 @@
     const group = { imdbId: first.imdbId, element: $group[0], entries: [] };
     groups.push(group);
 
-    if (first.imdbId || first.cover) {
+    if (hasCovers && (first.imdbId || first.cover)) {
       group.cover = $('<img alt="" hidden>').appendTo($cover)[0];
       group.cover.addEventListener('error', () => {
         const failed = group.cover.getAttribute('src');
@@ -2159,6 +2159,9 @@
     }
     if (hasCovers) $row.find('.box_feltolto2').remove();
     if (group.imdbId && !wideList) $row.find('.siterank').remove();
+    if (wideList) {
+      torrent.row.querySelectorAll('.siterank span[title]').forEach(showFullTitle);
+    }
     if (group.cover && torrent.cover) {
       $row.find('.infobar').remove();
       $row.on('mouseenter', () => {
