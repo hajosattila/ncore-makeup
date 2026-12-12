@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.169
+// @version      0.6.170
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -511,26 +511,31 @@
       background-image: none;
     }
     .makeup-xmas #fej_csik_felso {
-      --makeup-xmas-strip: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-top-strip.png");
+      --makeup-xmas-strip: url("https://static.ncore.pro/styles/xmas/fej_csik_felso.png");
+      --makeup-xmas-strip-slice: 43;
       --makeup-xmas-strip-height: 9px;
     }
     .makeup-xmas #menu_bg {
-      --makeup-xmas-strip: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-menu-strip.png");
+      --makeup-xmas-strip: url("https://static.ncore.pro/styles/xmas/menu_bg.png");
+      --makeup-xmas-strip-slice: 44;
       --makeup-xmas-strip-height: 29px;
     }
     .makeup-xmas #footer {
-      --makeup-xmas-strip: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-footer-strip.png");
+      --makeup-xmas-strip: url("https://static.ncore.pro/styles/xmas/footer_bg.png");
+      --makeup-xmas-strip-slice: 43;
       --makeup-xmas-strip-height: 28px;
     }
     .makeup-xmas :is(#fej_csik_felso, #menu_bg, #footer)::before {
       content: '';
       position: absolute;
       inset-block-start: 0;
-      inset-inline: calc(-1 * var(--makeup-site-gutter));
+      --makeup-xmas-strip-tail: clamp(0px, (100vw - var(--makeup-site-width)) / 2 - var(--makeup-site-gutter) - 8px, calc((var(--makeup-xmas-strip-slice) - 23) * 1px));
+      --makeup-xmas-strip-edge: calc(var(--makeup-site-gutter) + var(--makeup-xmas-strip-tail));
+      inset-inline: calc(-1 * var(--makeup-xmas-strip-edge));
       height: var(--makeup-xmas-strip-height);
       z-index: -1;
       pointer-events: none;
-      border-image: var(--makeup-xmas-strip) 0 23 fill / 0 var(--makeup-site-gutter);
+      border-image: var(--makeup-xmas-strip) 0 var(--makeup-xmas-strip-slice) fill / 0 var(--makeup-xmas-strip-edge);
     }
     .makeup-default #infosav {
       background-size: 100% 100%;
