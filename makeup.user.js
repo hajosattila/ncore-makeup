@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.171
+// @version      0.6.172
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -308,6 +308,81 @@
       from { clip-path: inset(0 0 100%); opacity: 0; }
       to { clip-path: inset(0); opacity: 1; }
     }
+    .makeup-options-panel {
+      width: max-content;
+      min-width: 0;
+      max-width: calc(100vw - 24px);
+      box-sizing: border-box;
+      grid-template-columns: minmax(0, 230px) minmax(0, 240px);
+      translate: var(--makeup-panel-offset, 0px) 0;
+    }
+    .makeup-options-panel section {
+      display: grid;
+      align-content: start;
+      gap: 7px;
+      min-width: 0;
+    }
+    .makeup-options-panel h2 {
+      margin: 0;
+      font: 700 11px/1.5 sans-serif;
+    }
+    .makeup-options-panel label {
+      font-weight: normal;
+    }
+    .makeup-options-panel .makeup-view-choice {
+      text-align: left;
+    }
+    .makeup-view-choice[aria-pressed="true"] {
+      border-color: var(--makeup-options-accent, #9abb74);
+    }
+    .makeup-view-preview {
+      padding: 8px;
+      border: 1px solid var(--makeup-options-border, #838383);
+      border-radius: 4px;
+      background: #0003;
+    }
+    .makeup-options-panel .makeup-view-preview[hidden] {
+      visibility: hidden;
+    }
+    .makeup-support-link {
+      margin-top: 4px;
+      padding-top: 7px;
+      border-top: 1px solid var(--makeup-options-border, #838383);
+      color: inherit;
+      text-decoration: underline;
+    }
+    .makeup-view-preview p {
+      margin: 0;
+      line-height: 1.4;
+    }
+    .makeup-preview-row {
+      display: flex;
+      gap: 7px;
+      padding: 6px;
+      border-radius: 3px;
+      background: #fff1;
+    }
+    .makeup-preview-cover {
+      width: 28px;
+      flex: none;
+      border-radius: 3px;
+      background: linear-gradient(155deg, var(--makeup-options-accent, #9abb74), #0006);
+    }
+    .makeup-preview-title {
+      display: grid;
+      gap: 4px;
+      width: 100%;
+    }
+    .makeup-preview-release {
+      height: 5px;
+      border-radius: 2px;
+      background: #fff3;
+    }
+    @media (max-width: 540px) {
+      .makeup-options-panel {
+        grid-template-columns: minmax(0, 280px);
+      }
+    }
     .makeup-options-panel[hidden] {
       display: none;
     }
@@ -349,11 +424,25 @@
     const panel = document.createElement('div');
     panel.className = 'makeup-options-panel';
     panel.id = 'makeup-options-panel';
+    const preview = document.createElement('section');
+    preview.className = 'makeup-view-preview';
+    preview.setAttribute('aria-label', 'Nézet előnézete');
+    function fitPanel() {
+      panel.style.removeProperty('--makeup-panel-offset');
+      const bounds = panel.getBoundingClientRect();
+      const offset = Math.max(8 - bounds.left, 0) - Math.max(bounds.right + 8 - document.documentElement.clientWidth, 0);
+      panel.style.setProperty('--makeup-panel-offset', offset + 'px');
+    }
     function setOpen(open) {
       trigger.setAttribute('aria-expanded', String(open));
       panel.hidden = !open;
+      preview.hidden = true;
+      if (open) fitPanel();
     }
     setOpen(false);
+    window.addEventListener('resize', () => {
+      if (!panel.hidden) fitPanel();
+    });
     trigger.addEventListener('click', () => setOpen(panel.hidden));
     options.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || panel.hidden) return;
@@ -363,9 +452,72 @@
     document.addEventListener('click', event => {
       if (!options.contains(event.target)) setOpen(false);
     });
+    const controls = document.createElement('section');
+    const viewHeading = document.createElement('h2');
+    viewHeading.textContent = 'Nézet';
+    controls.append(viewHeading);
+    const currentView = !enabled ? 'original' : wideList ? 'list' : 'covers';
+    const views = [
+      ['covers', 'Borítós nézet', 'A kiadások közös borító alá kerülnek.'],
+      ['list', 'Széles lista', 'Minden kiadás külön sorban jelenik meg.'],
+      ['original', 'Eredeti nézet', 'Az nCore saját elrendezése.'],
+    ];
+    function showPreview(view) {
+      const [key, title, description] = view;
+      const heading = document.createElement('h2');
+      heading.textContent = title;
+      preview.replaceChildren(heading);
+      preview.hidden = false;
+      for (const title of ['Film címe', 'Sorozat címe']) {
+        const row = document.createElement('div');
+        row.className = 'makeup-preview-row';
+        row.setAttribute('aria-hidden', 'true');
+        if (key === 'covers') {
+          const cover = document.createElement('span');
+          cover.className = 'makeup-preview-cover';
+          row.append(cover);
+        }
+        const content = document.createElement('div');
+        content.className = 'makeup-preview-title';
+        content.textContent = key === 'original' ? '› ' + title : title;
+        for (let release = 0; release < (key === 'covers' ? 3 : 1); release++) {
+          const line = document.createElement('span');
+          line.className = 'makeup-preview-release';
+          if (key === 'original') {
+            line.className = '';
+            line.textContent = 'Dátum · Méret · Feltöltő';
+          }
+          content.append(line);
+        }
+        row.append(content);
+        preview.append(row);
+      }
+      const descriptionText = document.createElement('p');
+      descriptionText.textContent = description;
+      preview.append(descriptionText);
+    }
+    for (const view of views) {
+      const [key, title] = view;
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.className = 'makeup-toggle makeup-view-choice';
+      choice.textContent = title;
+      choice.setAttribute('aria-pressed', String(currentView === key));
+      choice.addEventListener('pointerenter', () => showPreview(view));
+      choice.addEventListener('focus', () => showPreview(view));
+      choice.addEventListener('click', () => {
+        if (currentView === key) return;
+        GM_setValue(enabledKey, key !== 'original');
+        if (key !== 'original') GM_setValue(viewKey, key);
+        location.reload();
+      });
+      controls.append(choice);
+    }
     if (enabled) {
+      const settingsHeading = document.createElement('h2');
+      settingsHeading.textContent = 'Beállítások';
+      controls.append(settingsHeading);
       for (const [label, checked, key, onValue, offValue] of [
-        ['Borítós csoportosítás', !wideList, viewKey, 'covers', 'list'],
         ['Tiltólista', blocklistEnabled, blocklistEnabledKey, true, false],
         ['Reklámok és felhívások elrejtése', hideAds, hideAdsKey, true, false],
         ['Kiadásszűrők', releaseFiltersEnabled, releaseFiltersKey, true, false],
@@ -380,10 +532,17 @@
           location.reload();
         });
         field.append(input, label);
-        panel.append(field);
+        controls.append(field);
       }
     }
-    panel.append(toggle);
+    const support = document.createElement('a');
+    support.className = 'makeup-support-link';
+    support.href = 'https://ko-fi.com/archttila';
+    support.target = '_blank';
+    support.rel = 'noopener noreferrer';
+    support.textContent = 'Fejlesztés támogatása · Ko-fi';
+    controls.append(support);
+    panel.append(controls, preview);
     options.append(trigger, panel);
     headerControl = options;
   }
