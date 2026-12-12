@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.152
+// @version      0.6.154
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1208,6 +1208,9 @@
     }
     .makeup-spooky.makeup-list .makeup-entry .makeup-status-icons {
       flex-direction: row-reverse;
+    }
+    .makeup-spooky.makeup-list .makeup-entry .makeup-status-icons > :not(.torrent_hidden) {
+      scale: 0.9;
     }
     .makeup-list .makeup-entry .makeup-status-icons > * {
       flex: none;
