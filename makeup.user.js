@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.8
+// @version      0.7.9
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -474,16 +474,24 @@
     }
     .makeup-preview-table {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 40px;
+      grid-template-columns: minmax(0, 1fr) repeat(2, max-content);
       gap: 3px;
     }
     .makeup-preview-table[data-view="original"] {
-      width: 88%;
+      width: 96%;
       margin-inline: auto;
-      grid-template-columns: minmax(0, 1fr) 36px 42px;
+      grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
     }
-    .makeup-preview-table[data-view="original"] .makeup-preview-cell {
+    .makeup-preview-table .makeup-preview-cell {
       white-space: nowrap;
+    }
+    .makeup-preview-table .makeup-preview-column {
+      background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 17%, transparent);
+      font-weight: 600;
+    }
+    .makeup-preview-table .makeup-preview-value {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
     }
     @media (max-width: 620px) {
       .makeup-options-panel {
@@ -582,9 +590,9 @@
       ['Sorozat címe (2025)', 'S01E03 1080p WEB-DL', 'S01E02 1080p WEB-DL', 'S01E01 1080p WEB-DL'],
     ];
     const sampleRows = [
-      ['Film.címe.2026.2160p.UHD.BluRay.REMUX', '62 GiB', 'media'],
-      ['Film.címe.2026.1080p.WEB-DL.H.264', '8 GiB', 'media'],
-      ['Sorozat.címe.S01E03.1080p.WEB-DL', '3 GiB', 'series'],
+      ['Film címe · 2160p REMUX', '12. 12.', '62 GiB', 'media'],
+      ['Film címe · 1080p BluRay', '12. 11.', '8 GiB', 'media'],
+      ['Sorozat címe · S01E03', '12. 10.', '3 GiB', 'series'],
     ];
     const poster = '<svg class="makeup-preview-poster" viewBox="0 0 58 86" aria-hidden="true"><rect width="58" height="86" fill="currentColor" opacity=".34"/><circle cx="29" cy="27" r="13" fill="currentColor" opacity=".83"/><path d="M0 70l24-33 34 39v10H0z" fill="#171c1e" opacity=".85"/></svg>';
     const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' + path + '</svg>';
@@ -593,9 +601,10 @@
       const content = key === 'covers'
         ? sampleGroups.map(([name, ...releases]) => `<div class="makeup-preview-group">${poster}<div><strong>${name}</strong><div class="makeup-preview-releases">${releases.map(release => `<span>${release}</span>`).join('')}</div></div></div>`).join('')
         : `<div class="makeup-preview-table" data-view="${key}">${[
-            ['Név', 'Méret', 'Feltöltő'], ...sampleRows,
-          ].flatMap(cells => cells.slice(0, key === 'original' ? 3 : 2))
-            .map(cell => `<span class="makeup-preview-cell">${cell}</span>`).join('')}</div>`;
+            ['Név', 'Feltöltve', 'Méret', 'Feltöltő'], ...sampleRows,
+          ].map((cells, row) => cells.slice(0, key === 'original' ? 4 : 3)
+            .map((cell, column) => `<span class="makeup-preview-cell${row === 0 ? ' makeup-preview-column' : ''}${column ? ' makeup-preview-value' : ''}">${cell}</span>`).join('')
+          ).join('')}</div>`;
       preview.innerHTML = `<h2>Előnézet</h2><h3>${title}</h3><div class="makeup-preview-diagram" aria-hidden="true">${content}</div><p>${description}</p>`;
       preview.hidden = false;
     }
