@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.166
+// @version      0.6.168
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1340,7 +1340,7 @@
     }
     .makeup-spooky #footer_bg {
       width: calc(947px + var(--makeup-spooky-extra));
-      background-size: 100% auto;
+      background-size: 100% 100%;
     }
     .makeup-spooky #footer_center {
       width: calc(747px + var(--makeup-spooky-extra));
@@ -1469,9 +1469,6 @@
     .makeup-spooky.makeup-profile #profil_right .box_nagy_mini:has(.box_profil_arany2) > .users_box_sepa {
       display: none;
     }
-    .makeup-spooky.makeup-profile #footer_bg {
-      background-size: 100% 100%;
-    }
     .makeup-spooky.makeup-site-page #main_all #main_tartalom :is(.fobox_all, .fobox_all_alone, .lista_all, .commentbox_all) {
       width: var(--makeup-spooky-panel-width);
     }
@@ -1485,9 +1482,6 @@
     .makeup-spooky.makeup-site-page {
       --makeup-forum-columns: minmax(0, 1fr) 78px 92px 245px;
       --makeup-request-columns: minmax(0, 1fr) 76px 60px 86px 104px 104px 90px;
-    }
-    .makeup-spooky.makeup-forum #footer_bg {
-      background-size: 100% 100%;
     }
     .makeup-spooky.makeup-forum #main_tartalom :is(.fobox_fej, .lista_fej, .fobox_lab) {
       background-size: 100% 100%;
