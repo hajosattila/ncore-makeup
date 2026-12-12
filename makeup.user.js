@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.166
+// @version      0.6.167
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -467,7 +467,7 @@
       background-size: 100% auto;
     }
     .makeup-xmas {
-      --makeup-site-gutter: min(2.4vw, 24px);
+      --makeup-site-gutter: min(2.4vw, 23px);
       --makeup-request-border: #3b593b;
       --makeup-request-icon: #224622;
       --makeup-request-icon-alt: #244c24;
@@ -475,10 +475,10 @@
     }
     .makeup-xmas #container {
       background:
-        linear-gradient(to right, #5d855d 0 1px, #375f37 1px, #2c542c 25%, #1b431b 55%, #173f17 82%)
-          left top / var(--makeup-site-gutter) 100% no-repeat,
-        linear-gradient(to left, #5c845c 0 1px, #365e36 1px, #2b532b 25%, #1b431b 55%, #173f17 82%)
-          right top / var(--makeup-site-gutter) 100% no-repeat,
+        url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-frame-left.png")
+          left top / var(--makeup-site-gutter) 54px repeat-y,
+        url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-frame-right.png")
+          right top / var(--makeup-site-gutter) 54px repeat-y,
         #173f17;
     }
     .makeup-default #main {
@@ -497,25 +497,32 @@
     .makeup-default #menu_bg #menu_all {
       width: 100%;
     }
-    .makeup-xmas :is(#fej_csik_felso, #menu_bg) {
+    .makeup-xmas :is(#fej_csik_felso, #menu_bg, #footer) {
       position: relative;
       isolation: isolate;
       background-image: none;
     }
     .makeup-xmas #fej_csik_felso {
-      --makeup-xmas-header-strip: url("https://static.ncore.pro/styles/xmas/fej_csik_felso.png");
+      --makeup-xmas-strip: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-top-strip.png");
+      --makeup-xmas-strip-height: 9px;
     }
     .makeup-xmas #menu_bg {
-      --makeup-xmas-header-strip: url("https://static.ncore.pro/styles/xmas/menu_bg.png");
+      --makeup-xmas-strip: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-menu-strip.png");
+      --makeup-xmas-strip-height: 29px;
     }
-    .makeup-xmas :is(#fej_csik_felso, #menu_bg)::before {
+    .makeup-xmas #footer {
+      --makeup-xmas-strip: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-footer-strip.png");
+      --makeup-xmas-strip-height: 28px;
+    }
+    .makeup-xmas :is(#fej_csik_felso, #menu_bg, #footer)::before {
       content: '';
       position: absolute;
-      inset-block: 0;
-      inset-inline: calc(-1 * min(44px, max(0px, (100vw - 100%) / 2 - 8px)));
+      inset-block-start: 0;
+      inset-inline: calc(-1 * var(--makeup-site-gutter));
+      height: var(--makeup-xmas-strip-height);
       z-index: -1;
       pointer-events: none;
-      background: var(--makeup-xmas-header-strip) center / 100% 100% no-repeat;
+      border-image: var(--makeup-xmas-strip) 0 23 fill / 0 var(--makeup-site-gutter);
     }
     .makeup-default #infosav {
       background-size: 100% 100%;
