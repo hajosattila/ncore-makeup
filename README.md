@@ -4,7 +4,7 @@
 
 Az **nCore Makeup Extra** egy userscript az nCore torrentböngészőjéhez. Az azonos IMDb-azonosítóhoz tartozó release-eket közös borító alá rendezi. A szélesebb elrendezésben a teljes release-nevek is olvashatók.
 
-[![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js)
+[![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/main/makeup.user.js) [![Támogatás a Ko-fi-on](https://img.shields.io/badge/Ko--fi-T%C3%A1mogat%C3%A1s-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/archttila)
 
 > [!IMPORTANT]
 > A script az **nDefault**, az **nCold**, az **nSpring**, a **Brutecore**, a **Spookye** és az **xMaS** témát támogatja. A script minden oldalbetöltéskor automatikusan felismeri a témát. Témaváltás után töltsd újra az oldalt.
