@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.172
+// @version      0.6.173
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -289,15 +289,160 @@
     .makeup-options-panel {
       position: absolute;
       inset: calc(100% + 5px) 0 auto auto;
-      min-width: max-content;
       display: grid;
+      grid-template-columns: minmax(0, 248px) minmax(0, 334px);
+      align-items: start;
       gap: 8px;
-      padding: 10px;
+      width: min(590px, calc(100vw - 24px));
       text-align: left;
       color: #eee;
-      background: var(--makeup-options-panel, #282828);
+      translate: var(--makeup-panel-offset, 0px) 0;
+    }
+    .makeup-options-panel[hidden] {
+      display: none;
+    }
+    :is(.makeup-view-controls, .makeup-view-preview) {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      min-width: 0;
+      padding: 12px;
       border: 1px solid var(--makeup-options-border, #838383);
+      border-radius: 6px;
+      background: var(--makeup-options-panel, #282828);
+      font: 400 12px/1.45 system-ui, sans-serif;
+    }
+    .makeup-view-preview[hidden] {
+      visibility: hidden;
+    }
+    .makeup-options-panel h2 {
+      margin: 0;
+      color: var(--makeup-options-accent, #b8d998);
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+    }
+    .makeup-view-controls h2:not(:first-child),
+    .makeup-support-link {
+      margin-top: 5px;
+      padding-top: 10px;
+      border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    }
+    .makeup-view-controls label,
+    .makeup-view-choice,
+    .makeup-support-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .makeup-view-controls label {
+      cursor: pointer;
+    }
+    .makeup-view-controls input[type="checkbox"] {
+      margin: 0;
+      accent-color: var(--makeup-options-accent, #9abb74);
+    }
+    .makeup-options-panel .makeup-view-choice {
+      min-height: 34px;
+      padding: 6px 8px;
+      border-color: transparent;
       border-radius: 4px;
+      background: transparent;
+      font: inherit;
+      text-align: left;
+    }
+    .makeup-options-panel .makeup-view-choice:hover,
+    .makeup-options-panel .makeup-view-choice:focus-visible {
+      background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 17%, transparent);
+    }
+    .makeup-options-panel .makeup-view-choice[aria-pressed="true"] {
+      border-color: var(--makeup-options-accent, #9abb74);
+      background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 13%, transparent);
+    }
+    .makeup-options-panel svg {
+      width: 14px;
+      height: 14px;
+      flex: none;
+    }
+    .makeup-view-choice .makeup-view-arrow {
+      margin-inline-start: auto;
+      opacity: .7;
+    }
+    .makeup-support-link {
+      color: inherit;
+      text-decoration: none;
+    }
+    .makeup-support-link:hover {
+      text-decoration: underline;
+    }
+    .makeup-view-preview h3,
+    .makeup-view-preview p {
+      margin: 0;
+    }
+    .makeup-view-preview h3 {
+      font-size: 13px;
+    }
+    .makeup-view-preview p {
+      opacity: .85;
+    }
+    .makeup-preview-diagram {
+      display: grid;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      background: #0004;
+    }
+    .makeup-preview-group {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 10px;
+      padding: 7px;
+      border-radius: 5px;
+      background: #fff1;
+    }
+    .makeup-options-panel .makeup-preview-poster {
+      width: 100%;
+      height: auto;
+      align-self: stretch;
+      border-radius: 3px;
+      color: var(--makeup-options-accent, #9abb74);
+    }
+    .makeup-preview-group:nth-child(even) .makeup-preview-poster {
+      color: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 55%, #c28063);
+    }
+    .makeup-preview-releases {
+      display: grid;
+      gap: 3px;
+      margin-top: 5px;
+    }
+    .makeup-preview-releases span,
+    .makeup-preview-cell {
+      display: block;
+      overflow: hidden;
+      padding: 3px 4px;
+      border-radius: 2px;
+      background: #fff1;
+      font-size: 10px;
+      text-overflow: ellipsis;
+    }
+    .makeup-preview-table {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 40px;
+      gap: 3px;
+    }
+    .makeup-preview-table[data-view="original"] {
+      width: 88%;
+      margin-inline: auto;
+      grid-template-columns: minmax(0, 1fr) 36px 42px;
+    }
+    .makeup-preview-table[data-view="original"] .makeup-preview-cell {
+      white-space: nowrap;
+    }
+    @media (max-width: 620px) {
+      .makeup-options-panel {
+        width: min(340px, calc(100vw - 24px));
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
     @media (prefers-reduced-motion: no-preference) {
       :is(.makeup-options-panel, .makeup-blocklist-panel):not([hidden]) {
@@ -307,95 +452,6 @@
     @keyframes makeup-open-panel {
       from { clip-path: inset(0 0 100%); opacity: 0; }
       to { clip-path: inset(0); opacity: 1; }
-    }
-    .makeup-options-panel {
-      width: max-content;
-      min-width: 0;
-      max-width: calc(100vw - 24px);
-      box-sizing: border-box;
-      grid-template-columns: minmax(0, 230px) minmax(0, 240px);
-      translate: var(--makeup-panel-offset, 0px) 0;
-    }
-    .makeup-options-panel section {
-      display: grid;
-      align-content: start;
-      gap: 7px;
-      min-width: 0;
-    }
-    .makeup-options-panel h2 {
-      margin: 0;
-      font: 700 11px/1.5 sans-serif;
-    }
-    .makeup-options-panel label {
-      font-weight: normal;
-    }
-    .makeup-options-panel .makeup-view-choice {
-      text-align: left;
-    }
-    .makeup-view-choice[aria-pressed="true"] {
-      border-color: var(--makeup-options-accent, #9abb74);
-    }
-    .makeup-view-preview {
-      padding: 8px;
-      border: 1px solid var(--makeup-options-border, #838383);
-      border-radius: 4px;
-      background: #0003;
-    }
-    .makeup-options-panel .makeup-view-preview[hidden] {
-      visibility: hidden;
-    }
-    .makeup-support-link {
-      margin-top: 4px;
-      padding-top: 7px;
-      border-top: 1px solid var(--makeup-options-border, #838383);
-      color: inherit;
-      text-decoration: underline;
-    }
-    .makeup-view-preview p {
-      margin: 0;
-      line-height: 1.4;
-    }
-    .makeup-preview-row {
-      display: flex;
-      gap: 7px;
-      padding: 6px;
-      border-radius: 3px;
-      background: #fff1;
-    }
-    .makeup-preview-cover {
-      width: 28px;
-      flex: none;
-      border-radius: 3px;
-      background: linear-gradient(155deg, var(--makeup-options-accent, #9abb74), #0006);
-    }
-    .makeup-preview-title {
-      display: grid;
-      gap: 4px;
-      width: 100%;
-    }
-    .makeup-preview-release {
-      height: 5px;
-      border-radius: 2px;
-      background: #fff3;
-    }
-    @media (max-width: 540px) {
-      .makeup-options-panel {
-        grid-template-columns: minmax(0, 280px);
-      }
-    }
-    .makeup-options-panel[hidden] {
-      display: none;
-    }
-    .makeup-options-panel label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-  `;
-  toggleStyle.textContent += `
-    .makeup-options-panel input[type="checkbox"] {
-      accent-color: var(--makeup-options-accent, #9abb74);
     }
   `;
   document.head.append(toggleStyle);
@@ -453,55 +509,44 @@
       if (!options.contains(event.target)) setOpen(false);
     });
     const controls = document.createElement('section');
+    controls.className = 'makeup-view-controls';
     const viewHeading = document.createElement('h2');
     viewHeading.textContent = 'Nézet';
     controls.append(viewHeading);
     const currentView = !enabled ? 'original' : wideList ? 'list' : 'covers';
     const views = [
-      ['covers', 'Borítós nézet', 'A kiadások közös borító alá kerülnek.'],
-      ['list', 'Széles lista', 'Minden kiadás külön sorban jelenik meg.'],
-      ['original', 'Eredeti nézet', 'Az nCore saját elrendezése.'],
+      ['covers', 'Borítós nézet', 'Az azonos filmhez vagy sorozathoz tartozó kiadások közös borító alatt jelennek meg.', '<rect x="3" y="3" width="7" height="7"/><path d="M13 4h8m-8 4h8M3 15h18M3 20h18"/>'],
+      ['list', 'Széles lista', 'Minden kiadás külön sorban jelenik meg a Makeup kiszélesített listájában.', '<path d="M7 5h14M7 12h14M7 19h14M3 5h1M3 12h1m-1 7h1"/>'],
+      ['original', 'Eredeti nézet', 'Az nCore saját, tömörebb elrendezése a feltöltő oszlopával.', '<path d="M3 4h18v16H3zM3 9h18M14 9v11M3 14h18"/>'],
     ];
-    function showPreview(view) {
-      const [key, title, description] = view;
-      const heading = document.createElement('h2');
-      heading.textContent = title;
-      preview.replaceChildren(heading);
+    const sampleGroups = [
+      ['Film címe (2026)', '2160p UHD BluRay REMUX', '1080p BluRay x264', '1080p WEB-DL H.264'],
+      ['Sorozat címe (2025)', 'S01E03 1080p WEB-DL', 'S01E02 1080p WEB-DL', 'S01E01 1080p WEB-DL'],
+    ];
+    const sampleRows = [
+      ['Film.címe.2026.2160p.UHD.BluRay.REMUX', '62 GiB', 'media'],
+      ['Film.címe.2026.1080p.WEB-DL.H.264', '8 GiB', 'media'],
+      ['Sorozat.címe.S01E03.1080p.WEB-DL', '3 GiB', 'series'],
+    ];
+    const poster = '<svg class="makeup-preview-poster" viewBox="0 0 58 86" aria-hidden="true"><rect width="58" height="86" fill="currentColor" opacity=".34"/><circle cx="29" cy="27" r="13" fill="currentColor" opacity=".83"/><path d="M0 70l24-33 34 39v10H0z" fill="#171c1e" opacity=".85"/></svg>';
+    const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' + path + '</svg>';
+    function showPreview([key, title, description]) {
+      // The preview contains only the static example data defined above.
+      const content = key === 'covers'
+        ? sampleGroups.map(([name, ...releases]) => `<div class="makeup-preview-group">${poster}<div><strong>${name}</strong><div class="makeup-preview-releases">${releases.map(release => `<span>${release}</span>`).join('')}</div></div></div>`).join('')
+        : `<div class="makeup-preview-table" data-view="${key}">${[
+            ['Név', 'Méret', 'Feltöltő'], ...sampleRows,
+          ].flatMap(cells => cells.slice(0, key === 'original' ? 3 : 2))
+            .map(cell => `<span class="makeup-preview-cell">${cell}</span>`).join('')}</div>`;
+      preview.innerHTML = `<h2>Előnézet</h2><h3>${title}</h3><div class="makeup-preview-diagram" aria-hidden="true">${content}</div><p>${description}</p>`;
       preview.hidden = false;
-      for (const title of ['Film címe', 'Sorozat címe']) {
-        const row = document.createElement('div');
-        row.className = 'makeup-preview-row';
-        row.setAttribute('aria-hidden', 'true');
-        if (key === 'covers') {
-          const cover = document.createElement('span');
-          cover.className = 'makeup-preview-cover';
-          row.append(cover);
-        }
-        const content = document.createElement('div');
-        content.className = 'makeup-preview-title';
-        content.textContent = key === 'original' ? '› ' + title : title;
-        for (let release = 0; release < (key === 'covers' ? 3 : 1); release++) {
-          const line = document.createElement('span');
-          line.className = 'makeup-preview-release';
-          if (key === 'original') {
-            line.className = '';
-            line.textContent = 'Dátum · Méret · Feltöltő';
-          }
-          content.append(line);
-        }
-        row.append(content);
-        preview.append(row);
-      }
-      const descriptionText = document.createElement('p');
-      descriptionText.textContent = description;
-      preview.append(descriptionText);
     }
     for (const view of views) {
-      const [key, title] = view;
+      const [key, title, , symbol] = view;
       const choice = document.createElement('button');
       choice.type = 'button';
       choice.className = 'makeup-toggle makeup-view-choice';
-      choice.textContent = title;
+      choice.innerHTML = icon(symbol) + '<span>' + title + '</span><span class="makeup-view-arrow" aria-hidden="true">›</span>';
       choice.setAttribute('aria-pressed', String(currentView === key));
       choice.addEventListener('pointerenter', () => showPreview(view));
       choice.addEventListener('focus', () => showPreview(view));
@@ -540,7 +585,7 @@
     support.href = 'https://ko-fi.com/archttila';
     support.target = '_blank';
     support.rel = 'noopener noreferrer';
-    support.textContent = 'Fejlesztés támogatása · Ko-fi';
+    support.innerHTML = icon('<path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3"/>') + '<span>Fejlesztés támogatása · Ko-fi</span>';
     controls.append(support);
     panel.append(controls, preview);
     options.append(trigger, panel);
