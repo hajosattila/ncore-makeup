@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.174
+// @version      0.6.175
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -382,6 +382,44 @@
     .makeup-support-link:hover {
       text-decoration: underline;
     }
+    .makeup-support-dialog {
+      box-sizing: border-box;
+      width: min(440px, calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
+      padding: 12px;
+      color: #eee;
+      background: var(--makeup-options-panel, #282828);
+      border: 1px solid var(--makeup-options-border, #838383);
+      border-radius: 6px;
+      font: 400 12px/1.45 system-ui, sans-serif;
+    }
+    .makeup-support-dialog::backdrop {
+      background: #0008;
+    }
+    .makeup-support-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .makeup-support-header h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+    .makeup-support-dialog a {
+      color: inherit;
+      text-decoration: underline;
+    }
+    .makeup-support-dialog iframe {
+      display: block;
+      width: 100%;
+      height: min(585px, calc(100dvh - 125px));
+      margin-top: 8px;
+      border: 0;
+      border-radius: 4px;
+      background: #fff;
+    }
     .makeup-view-preview h3,
     .makeup-view-preview p {
       margin: 0;
@@ -599,6 +637,32 @@
     support.target = '_blank';
     support.rel = 'noopener noreferrer';
     support.innerHTML = icon('<path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3"/>') + '<span>Fejlesztés támogatása · Ko-fi</span>';
+    support.setAttribute('aria-haspopup', 'dialog');
+    support.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !HTMLDialogElement.prototype.showModal) return;
+      event.preventDefault();
+      setOpen(false);
+      const dialog = document.createElement('dialog');
+      dialog.className = 'makeup-support-dialog';
+      dialog.dataset.makeupOptionsTheme = theme;
+      dialog.setAttribute('aria-labelledby', 'makeup-support-title');
+      dialog.innerHTML = '<div class="makeup-support-header"><h2 id="makeup-support-title">Fejlesztés támogatása</h2><form method="dialog"><button class="makeup-toggle" autofocus>Bezárás</button></form></div>';
+      const directLink = support.cloneNode(false);
+      directLink.removeAttribute('aria-haspopup');
+      directLink.removeAttribute('class');
+      directLink.textContent = 'Megnyitás a Ko-fi oldalán';
+      const frame = document.createElement('iframe');
+      frame.title = 'Ko-fi támogatási űrlap';
+      frame.referrerPolicy = 'no-referrer';
+      frame.src = support.href + '/?hidefeed=true&widget=true&embed=true';
+      dialog.append(directLink, frame);
+      dialog.addEventListener('close', () => {
+        dialog.remove();
+        trigger.focus();
+      }, { once: true });
+      document.body.append(dialog);
+      dialog.showModal();
+    });
     controls.append(support);
     panel.append(controls, preview);
     options.append(trigger, panel);
