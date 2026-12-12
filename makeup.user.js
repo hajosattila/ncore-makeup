@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.12
+// @version      0.7.13
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -484,6 +484,10 @@
     .makeup-preview-table .makeup-preview-cell {
       white-space: nowrap;
     }
+    .makeup-preview-table[data-view="list"] .makeup-preview-cell:not(.makeup-preview-value) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
     .makeup-preview-table .makeup-preview-column {
       background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 17%, transparent);
       font-weight: 600;
@@ -589,7 +593,7 @@
       ['Sorozat címe (2025)', 'S01E03 1080p WEB-DL', 'S01E02 1080p WEB-DL', 'S01E01 1080p WEB-DL'],
     ];
     const sampleRows = [
-      ['Film.Cime.2026.2160p.REMUX', '12. 12.', '62 GiB'],
+      ['Film.Cime.2026.2160p.REMUX.TrueHD.Atmos.7.1', '12. 12.', '62 GiB'],
       ['Film.Cime.2026.1080p.BluRay', '12. 11.', '8 GiB'],
       ['Sorozat.Cime.S01E03.1080p', '12. 10.', '3 GiB'],
     ];
