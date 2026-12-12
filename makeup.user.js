@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.160
+// @version      0.6.161
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -147,6 +147,50 @@
     .makeup-toggle:hover {
       background: var(--makeup-options-hover, #444);
     }
+    .makeup-options[data-makeup-options-theme="xmas"] > .makeup-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px;
+      border-color: #d3b076;
+      background: linear-gradient(#842b36, #551722);
+      color: #fff3da;
+      box-shadow: inset 0 0 0 1px #e8be6c26;
+    }
+    .makeup-options[data-makeup-options-theme="xmas"] > .makeup-toggle:hover {
+      background: linear-gradient(#a23845, #71222e);
+    }
+    .makeup-xmas-gift {
+      position: relative;
+      display: block;
+      width: 14px;
+      height: 11px;
+      margin-top: 4px;
+      border-radius: 2px;
+      background:
+        linear-gradient(#f4d184, #dab069) center / 3px 100% no-repeat,
+        linear-gradient(#fff0b0, #efc46e) center 3px / 100% 2px no-repeat,
+        linear-gradient(#f06b68, #bd3d45);
+    }
+    .makeup-xmas-gift::before,
+    .makeup-xmas-gift::after {
+      content: '';
+      position: absolute;
+      inset-block-start: -4px;
+      width: 4px;
+      height: 3px;
+      border: 1px solid #f4d184;
+    }
+    .makeup-xmas-gift::before {
+      inset-inline-start: 1px;
+      border-radius: 70% 70% 0 70%;
+      transform: rotate(15deg);
+    }
+    .makeup-xmas-gift::after {
+      inset-inline-end: 1px;
+      border-radius: 70% 70% 70% 0;
+      transform: rotate(-15deg);
+    }
     .makeup-toggle:focus-visible {
       outline: 2px solid #eee;
       outline-offset: 2px;
@@ -239,6 +283,12 @@
     trigger.className = 'makeup-toggle';
     trigger.classList.toggle('makeup-toggle-active', enabled);
     trigger.textContent = 'Makeup';
+    if (theme === 'xmas') {
+      const gift = document.createElement('span');
+      gift.className = 'makeup-xmas-gift';
+      gift.setAttribute('aria-hidden', 'true');
+      trigger.prepend(gift);
+    }
     trigger.setAttribute('aria-controls', 'makeup-options-panel');
     const panel = document.createElement('div');
     panel.className = 'makeup-options-panel';
