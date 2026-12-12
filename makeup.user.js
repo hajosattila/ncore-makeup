@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.154
+// @version      0.6.156
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1183,8 +1183,21 @@
       gap: 4px;
       margin-inline-start: auto;
     }
+    .makeup-spooky.makeup-list .makeup-entry :has(> .tabla_szoveg + .makeup-status-icons) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content;
+    }
+    .makeup-spooky.makeup-list .makeup-entry .tabla_szoveg {
+      grid-column: 1;
+    }
     .makeup-spooky.makeup-list .makeup-entry .makeup-status-icons {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
       flex-direction: row-reverse;
+      min-inline-size: 48px;
+      padding-inline-end: 5px;
+      margin-inline-start: 0;
     }
     .makeup-spooky.makeup-list .makeup-entry .makeup-status-icons > :not(.torrent_hidden) {
       scale: 0.9;
@@ -2555,7 +2568,8 @@
         const statusIcons = document.createElement('span');
         statusIcons.className = 'makeup-status-icons';
         statusIcons.append(...badges);
-        titleBar.append(statusIcons);
+        if (isSpooky) titleBar.after(statusIcons);
+        else titleBar.append(statusIcons);
       }
     }
     if (hasCovers) $row.find('.box_feltolto2').remove();
