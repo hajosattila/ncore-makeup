@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.128
+// @version      0.6.129
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1128,9 +1128,16 @@
       gap: 5px;
       padding: 4px 5px;
     }
-    .makeup-list .makeup-entry .tabla_szoveg > .torrent_new {
+    .makeup-list .makeup-entry .makeup-status-icons {
+      display: flex;
       flex: none;
-      margin: 0 0 0 auto;
+      align-items: center;
+      gap: 4px;
+      margin-inline-start: auto;
+    }
+    .makeup-list .makeup-entry .makeup-status-icons > * {
+      flex: none;
+      margin: 0;
     }
     .makeup-list .makeup-entry :is(.torrent_konyvjelzo, .torrent_konyvjelzo2) {
       flex: none;
@@ -2144,8 +2151,17 @@
       hint.textContent = 'ⓘ';
       titleBar.append(hint);
     }
-    const newBadge = torrent.row.querySelector('.box_nev2 .torrent_new');
-    if (titleBar && newBadge) titleBar.append(newBadge);
+    if (titleBar) {
+      const badges = titleBar.parentElement.querySelectorAll(
+        '.torrent_new, .torrent_ok, .torrent_unchecked, .torrent_err, .torrent_gold, .torrent_hidden'
+      );
+      if (badges.length) {
+        const statusIcons = document.createElement('span');
+        statusIcons.className = 'makeup-status-icons';
+        statusIcons.append(...badges);
+        titleBar.append(statusIcons);
+      }
+    }
     if (hasCovers) $row.find('.box_feltolto2').remove();
     if (group.imdbId && !wideList) $row.find('.siterank').remove();
     if (group.cover && torrent.cover) {
