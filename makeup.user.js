@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.176
+// @version      0.6.177
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -733,6 +733,7 @@
   else if ($originalRows.length) document.body.classList.add('makeup-list');
   else document.body.classList.add('makeup-site-page');
   if (theme === 'xmas') document.body.classList.add('makeup-xmas');
+  if (theme === 'brutecore') document.body.classList.add('makeup-brutecore');
   if (isDefaultTheme) document.body.classList.add('makeup-default');
   if (isSpooky && spookySitePages.includes(location.pathname)) document.body.classList.add('makeup-spooky-site');
   if (isSpooky && isRequests) document.body.classList.add('makeup-spooky-requests');
@@ -1713,6 +1714,12 @@
       max-width: 100%;
       vertical-align: middle;
     }
+    .makeup-brutecore.makeup-list .makeup-entry :is(.box_nagy, .box_nagy2) {
+      border-right: 2px solid transparent;
+    }
+    .makeup-brutecore.makeup-list .makeup-entry :is(.box_nagy, .box_nagy2):hover {
+      border-right-color: #84bd00;
+    }
     .makeup-list .makeup-entry .tabla_szoveg {
       display: flex;
       align-items: center;
@@ -2362,6 +2369,9 @@
     .makeup-button[aria-expanded="true"] {
       background: color-mix(in srgb, currentColor 22%, transparent);
     }
+    .makeup-group:not(.makeup-filtering) .makeup-disc-hint {
+      display: none;
+    }
     .makeup-disc-hint {
       flex: none;
       margin-inline: 4px;
@@ -2574,6 +2584,7 @@
     });
     readBlocklist();
   }
+  const collapsedReleaseLimit = 5;
   const groups = [];
   const failedCovers = new Set();
   let coverRefreshFrame;
@@ -2792,10 +2803,11 @@
         activeFilters = selectedReleaseFilters(group);
       }
       const filtering = activeFilters.length > 0;
+      group.element.classList.toggle('makeup-filtering', filtering);
       const showOtherVersions = filtering || group.showOtherVersions;
       if (group.versionsButton) {
         group.versionsButton.hidden = filtering;
-        const expanded = showOtherVersions && group.entries.some(entry => entry.additionalVersion && allowedEntries.has(entry));
+        const expanded = Boolean(showOtherVersions);
         const label = expanded ? 'További kiadások elrejtése' : 'További kiadások';
         if (group.versionsButton.textContent !== label) group.versionsButton.textContent = label;
         group.versionsButton.setAttribute('aria-expanded', String(expanded));
@@ -2804,7 +2816,8 @@
       let matched = 0;
       let firstCover;
       for (const entry of group.entries) {
-        const eligibleEntry = allowedEntries.has(entry) && (!entry.additionalVersion || showOtherVersions);
+        const eligibleEntry = allowedEntries.has(entry) && (showOtherVersions ||
+          (!entry.additionalVersion && (!group.versionsButton || eligible < collapsedReleaseLimit)));
         if (eligibleEntry) eligible++;
         entry.element.hidden = !eligibleEntry || !matchesReleaseFilters(entry, activeFilters);
         if (entry.element.hidden) continue;
@@ -2879,11 +2892,8 @@
       const load = () => loadOtherVersions(group, $entries, source.id, $button, $feedback);
       $button.on('click', () => {
         group.showOtherVersions = $button.attr('aria-expanded') !== 'true';
-        if (group.versionsLoaded) {
-          keepFilterPosition(group.versionsButton, refreshTorrentList);
-        } else {
-          load();
-        }
+        keepFilterPosition(group.versionsButton, refreshTorrentList);
+        if (group.showOtherVersions && !group.versionsLoaded) load();
       });
       group.filterPanel?.addEventListener('toggle', () => {
         if (group.filterPanel.open && !group.versionsLoaded) load();
@@ -3091,7 +3101,18 @@
     if (blocklistEnabled && group.imdbId) group.blocklistYear ||= releaseYear(torrent.title);
     const $row = $(torrent.row);
     const link = torrent.row.querySelector(releaseLink);
-    if (link) showFullTitle(link);
+    if (link) {
+      showFullTitle(link);
+      if (theme === 'brutecore') {
+        const label = link.querySelector('nobr') || link;
+        const parts = label.textContent.split(/(?<=[._])/);
+        label.replaceChildren();
+        parts.forEach((part, index) => {
+          if (index) label.append(document.createElement('wbr'));
+          label.append(part);
+        });
+      }
+    }
     const titleBar = torrent.row.querySelector('.tabla_szoveg');
     const tags = releaseTags(torrent.title);
     if (tags?.inferredDisc && titleBar) {
