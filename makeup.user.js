@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.164
+// @version      0.6.165
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -493,6 +493,26 @@
     }
     .makeup-default #menu_bg #menu_all {
       width: 100%;
+    }
+    .makeup-xmas :is(#fej_csik_felso, #menu_bg) {
+      position: relative;
+      isolation: isolate;
+      background-image: none;
+    }
+    .makeup-xmas #fej_csik_felso {
+      --makeup-xmas-header-strip: url("https://static.ncore.pro/styles/xmas/fej_csik_felso.png");
+    }
+    .makeup-xmas #menu_bg {
+      --makeup-xmas-header-strip: url("https://static.ncore.pro/styles/xmas/menu_bg.png");
+    }
+    .makeup-xmas :is(#fej_csik_felso, #menu_bg)::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline: calc(-1 * min(44px, max(0px, (100vw - 100%) / 2 - 8px)));
+      z-index: -1;
+      pointer-events: none;
+      background: var(--makeup-xmas-header-strip) center / 100% 100% no-repeat;
     }
     .makeup-default #infosav {
       background-size: 100% 100%;
