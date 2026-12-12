@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.10
+// @version      0.7.11
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -478,9 +478,8 @@
       gap: 3px;
     }
     .makeup-preview-table[data-view="original"] {
-      width: 96%;
+      width: 76%;
       margin-inline: auto;
-      grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
     }
     .makeup-preview-table .makeup-preview-cell {
       white-space: nowrap;
@@ -582,17 +581,17 @@
     const currentView = !enabled ? 'original' : wideList ? 'list' : 'covers';
     const views = [
       ['covers', 'Borítós nézet', 'Az azonos filmhez vagy sorozathoz tartozó kiadások közös borító alatt jelennek meg.', '<rect x="3" y="3" width="7" height="7"/><path d="M13 4h8m-8 4h8M3 15h18M3 20h18"/>'],
-      ['list', 'Széles lista', 'Minden kiadás külön sorban jelenik meg a Makeup kiszélesített listájában.', '<path d="M7 5h14M7 12h14M7 19h14M3 5h1M3 12h1m-1 7h1"/>'],
-      ['original', 'Eredeti nézet', 'Az nCore saját, tömörebb elrendezése a feltöltő oszlopával.', '<path d="M3 4h18v16H3zM3 9h18M14 9v11M3 14h18"/>'],
+      ['list', 'Széles lista', 'Minden kiadás külön sorban jelenik meg, több hellyel a teljes fájlnévnek.', '<path d="M7 5h14M7 12h14M7 19h14M3 5h1M3 12h1m-1 7h1"/>'],
+      ['original', 'Eredeti nézet', 'Az nCore tömörebb elrendezésében a hosszú fájlnevek rövidítve jelennek meg.', '<path d="M3 4h18v16H3zM3 9h18M14 9v11M3 14h18"/>'],
     ];
     const sampleGroups = [
       ['Film címe (2026)', '2160p UHD BluRay REMUX', '1080p BluRay x264', '1080p WEB-DL H.264'],
       ['Sorozat címe (2025)', 'S01E03 1080p WEB-DL', 'S01E02 1080p WEB-DL', 'S01E01 1080p WEB-DL'],
     ];
     const sampleRows = [
-      ['Film címe · 2160p REMUX', '12. 12.', '62 GiB', 'media'],
-      ['Film címe · 1080p BluRay', '12. 11.', '8 GiB', 'media'],
-      ['Sorozat címe · S01E03', '12. 10.', '3 GiB', 'series'],
+      ['Film.Cime.2026.2160p.REMUX', '12. 12.', '62 GiB'],
+      ['Film.Cime.2026.1080p.BluRay', '12. 11.', '8 GiB'],
+      ['Sorozat.Cime.S01E03.1080p', '12. 10.', '3 GiB'],
     ];
     const poster = '<svg class="makeup-preview-poster" viewBox="0 0 58 86" aria-hidden="true"><rect width="58" height="86" fill="currentColor" opacity=".34"/><circle cx="29" cy="27" r="13" fill="currentColor" opacity=".83"/><path d="M0 70l24-33 34 39v10H0z" fill="#171c1e" opacity=".85"/></svg>';
     const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' + path + '</svg>';
@@ -601,8 +600,8 @@
       const content = key === 'covers'
         ? sampleGroups.map(([name, ...releases]) => `<div class="makeup-preview-group">${poster}<div><strong>${name}</strong><div class="makeup-preview-releases">${releases.map(release => `<span>${release}</span>`).join('')}</div></div></div>`).join('')
         : `<div class="makeup-preview-table" data-view="${key}">${[
-            ['Név', 'Feltöltve', 'Méret', 'Feltöltő'], ...sampleRows,
-          ].map((cells, row) => cells.slice(0, key === 'original' ? 4 : 3)
+            ['Név', 'Feltöltve', 'Méret'], ...sampleRows,
+          ].map((cells, row) => cells
             .map((cell, column) => `<span class="makeup-preview-cell${row === 0 ? ' makeup-preview-column' : ''}${column ? ' makeup-preview-value' : ''}">${cell}</span>`).join('')
           ).join('')}</div>`;
       preview.innerHTML = `<h2>Előnézet</h2><h3>${title}</h3><div class="makeup-preview-diagram" aria-hidden="true">${content}</div><p>${description}</p>`;
