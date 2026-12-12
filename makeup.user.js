@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.1
+// @version      0.7.4
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -379,7 +379,12 @@
       color: inherit;
       text-decoration: none;
     }
-    .makeup-support-link:hover {
+    .makeup-support-link .makeup-support-arrow {
+      margin-inline-start: auto;
+      opacity: .7;
+    }
+    .makeup-support-link:hover,
+    .makeup-support-link:focus-visible {
       text-decoration: underline;
     }
     .makeup-view-preview h3,
@@ -603,7 +608,8 @@
     support.href = 'https://ko-fi.com/archttila';
     support.target = '_blank';
     support.rel = 'noopener noreferrer';
-    support.innerHTML = icon('<path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3"/>') + '<span>Fejlesztés támogatása · Ko-fi</span>';
+    support.setAttribute('aria-label', 'Fejlesztés támogatása – Ko-fi, új lapon');
+    support.innerHTML = icon('<path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3"/>') + '<span>Fejlesztés támogatása</span><span class="makeup-support-arrow" aria-hidden="true">↗</span>';
     controls.append(support);
     panel.append(controls, preview);
     options.append(trigger, panel);
