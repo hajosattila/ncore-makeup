@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.148
+// @version      0.6.152
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -1104,7 +1104,7 @@
     .makeup-list:not(.makeup-default) .makeup-has-covers .makeup-cover {
       padding-top: 3px;
     }
-    .makeup-list:not(.makeup-default) .makeup-has-covers .makeup-entry .box_alap_img {
+    .makeup-list:not(.makeup-default, .makeup-spooky) .makeup-has-covers .makeup-entry .box_alap_img {
       align-self: start;
     }
     .makeup-list:not(.makeup-default) .makeup-has-covers .makeup-entry .box_alap_img :is(a, img) {
@@ -1205,6 +1205,9 @@
       align-items: center;
       gap: 4px;
       margin-inline-start: auto;
+    }
+    .makeup-spooky.makeup-list .makeup-entry .makeup-status-icons {
+      flex-direction: row-reverse;
     }
     .makeup-list .makeup-entry .makeup-status-icons > * {
       flex: none;
@@ -1616,9 +1619,6 @@
     }
     .makeup-spooky.makeup-list #main_tartalom .makeup-has-covers .makeup-cover {
       padding-top: 2px;
-    }
-    .makeup-spooky.makeup-list #main_tartalom .makeup-has-covers .makeup-entry .box_alap_img {
-      align-self: start;
     }
     .makeup-spooky.makeup-list .makeup-entry > .box_torrent {
       margin-inline: 0;
@@ -2310,7 +2310,7 @@
     const group = { imdbId: first.imdbId, element: $group[0], entries: [] };
     groups.push(group);
 
-    if (first.imdbId || first.cover) {
+    if (hasCovers && (first.imdbId || first.cover)) {
       group.cover = $('<img alt="" hidden>').appendTo($cover)[0];
       group.cover.addEventListener('error', () => {
         const failed = group.cover.getAttribute('src');
@@ -2580,6 +2580,9 @@
     }
     if (hasCovers) $row.find('.box_feltolto2').remove();
     if (group.imdbId && !wideList) $row.find('.siterank').remove();
+    if (wideList) {
+      torrent.row.querySelectorAll('.siterank span[title]').forEach(showFullTitle);
+    }
     if (group.cover && torrent.cover) {
       $row.find('.infobar').remove();
       $row.on('mouseenter', () => {
