@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.163
+// @version      0.6.164
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -465,10 +465,18 @@
     }
     .makeup-xmas {
       --makeup-site-gutter: min(2.4vw, 24px);
+      --makeup-request-border: #3b593b;
+      --makeup-request-icon: #224622;
+      --makeup-request-icon-alt: #244c24;
       background-image: url("https://raw.githubusercontent.com/hajosattila/ncore-makeup-extra/theme/default/images/xmas-page-tile.png");
     }
     .makeup-xmas #container {
-      background: linear-gradient(90deg, #324e31, #1d3d1c var(--makeup-site-gutter), #1d3d1c calc(100% - var(--makeup-site-gutter)), #324e31);
+      background:
+        linear-gradient(to right, #5d855d 0 1px, #375f37 1px, #2c542c 25%, #1b431b 55%, #173f17 82%)
+          left top / var(--makeup-site-gutter) 100% no-repeat,
+        linear-gradient(to left, #5c845c 0 1px, #365e36 1px, #2b532b 25%, #1b431b 55%, #173f17 82%)
+          right top / var(--makeup-site-gutter) 100% no-repeat,
+        #173f17;
     }
     .makeup-default #main {
       background-size: 100% auto;
@@ -590,17 +598,9 @@
       max-width: 100%;
       overflow-wrap: anywhere;
     }
-    .makeup-xmas.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) {
-      border-color: #3b593b;
-    }
-    .makeup-xmas.makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres) {
-      box-shadow: inset -1px 0 #3b593b;
-    }
     .makeup-xmas.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) > .box_alap_img {
-      background-color: #264726;
-    }
-    .makeup-xmas.makeup-site-page .box_torrent_keresek:has(> .box_nagy2 > .box_nev_keres) > .box_alap_img {
-      background-color: #203d20;
+      margin-block: 0;
+      border-inline: 0;
     }
     .makeup-xmas.makeup-site-page #main_tartalom .feltoltes_doboz {
       width: clamp(110px, 20%, 180px);
@@ -790,11 +790,11 @@
       overflow-wrap: anywhere;
     }
     .makeup-default.makeup-site-page .box_torrent_keresek:has(.box_nev_keres) {
-      border-block: 1px solid #828282;
+      border-block: 1px solid var(--makeup-request-border, #828282);
     }
     .makeup-default.makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres) {
       border: 0;
-      box-shadow: inset -1px 0 #828282;
+      box-shadow: inset -1px 0 var(--makeup-request-border, #828282);
     }
     .makeup-default.makeup-site-page .box_torrent_keresek > :is(.box_nagy, .box_nagy2):has(.box_nev_keres) > .users_box_sepa {
       display: none;
@@ -804,10 +804,10 @@
       place-items: center;
       align-self: stretch;
       border-block: 0;
-      background-color: #616161;
+      background-color: var(--makeup-request-icon, #616161);
     }
     .makeup-default.makeup-site-page .box_torrent_keresek:has(> .box_nagy2 > .box_nev_keres) > .box_alap_img {
-      background-color: #545454;
+      background-color: var(--makeup-request-icon-alt, #545454);
     }
     .makeup-default.makeup-site-page .box_torrent_keresek > .box_alap_img img {
       display: block;
