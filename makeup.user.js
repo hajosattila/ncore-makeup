@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.173
+// @version      0.6.174
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -290,7 +290,7 @@
       position: absolute;
       inset: calc(100% + 5px) 0 auto auto;
       display: grid;
-      grid-template-columns: minmax(0, 248px) minmax(0, 334px);
+      grid-template-columns: minmax(0, 334px) minmax(0, 248px);
       align-items: start;
       gap: 8px;
       width: min(590px, calc(100vw - 24px));
@@ -311,6 +311,12 @@
       border-radius: 6px;
       background: var(--makeup-options-panel, #282828);
       font: 400 12px/1.45 system-ui, sans-serif;
+    }
+    .makeup-view-controls {
+      grid-area: 1 / 2;
+    }
+    .makeup-view-preview {
+      grid-area: 1 / 1;
     }
     .makeup-view-preview[hidden] {
       visibility: hidden;
@@ -367,6 +373,7 @@
     .makeup-view-choice .makeup-view-arrow {
       margin-inline-start: auto;
       opacity: .7;
+      rotate: 180deg;
     }
     .makeup-support-link {
       color: inherit;
@@ -442,6 +449,12 @@
       .makeup-options-panel {
         width: min(340px, calc(100vw - 24px));
         grid-template-columns: minmax(0, 1fr);
+      }
+      :is(.makeup-view-controls, .makeup-view-preview) {
+        grid-area: auto;
+      }
+      .makeup-view-choice .makeup-view-arrow {
+        rotate: 90deg;
       }
     }
     @media (prefers-reduced-motion: no-preference) {
