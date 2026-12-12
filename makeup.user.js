@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Brutecore teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.6
+// @version      0.7.7
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -329,7 +329,7 @@
       text-transform: uppercase;
     }
     .makeup-view-controls h2:not(:first-child),
-    .makeup-support-link {
+    .makeup-support-section {
       margin-top: 5px;
       padding-top: 10px;
       border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
@@ -348,7 +348,7 @@
       margin: 0;
       accent-color: var(--makeup-options-accent, #9abb74);
     }
-    .makeup-options-panel .makeup-view-choice {
+    .makeup-options-panel :is(.makeup-view-choice, .makeup-support-link) {
       min-height: 34px;
       padding: 6px 8px;
       border-color: transparent;
@@ -357,8 +357,7 @@
       font: inherit;
       text-align: left;
     }
-    .makeup-options-panel .makeup-view-choice:hover,
-    .makeup-options-panel .makeup-view-choice:focus-visible {
+    .makeup-options-panel :is(.makeup-view-choice, .makeup-support-link):is(:hover, :focus-visible) {
       background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 17%, transparent);
     }
     .makeup-options-panel .makeup-view-choice[aria-pressed="true"] {
@@ -375,21 +374,16 @@
       opacity: .7;
       rotate: 180deg;
     }
-    .makeup-support-link {
-      gap: 4px;
-      color: color-mix(in srgb, currentColor 75%, transparent);
-      font: inherit;
+    .makeup-options-panel .makeup-support-link {
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid transparent;
+      color: color-mix(in srgb, currentColor 82%, transparent);
       text-decoration: none;
     }
-    .makeup-support-link .makeup-support-cup {
-      filter: grayscale(1);
-    }
     .makeup-support-link .makeup-support-arrow {
-      flex: none;
-    }
-    .makeup-support-link:hover,
-    .makeup-support-link:focus-visible {
-      text-decoration: underline;
+      margin-inline-start: auto;
+      opacity: .65;
     }
     .makeup-view-preview h3,
     .makeup-view-preview p {
@@ -613,8 +607,12 @@
     support.target = '_blank';
     support.rel = 'noopener noreferrer';
     support.setAttribute('aria-label', 'Fejlesztés támogatása – Ko-fi, új lapon');
-    support.innerHTML = '<span><span class="makeup-support-cup" aria-hidden="true">☕</span> Fejlesztés támogatása</span><span class="makeup-support-arrow" aria-hidden="true">↗</span>';
-    controls.append(support);
+    support.innerHTML = icon('<path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3"/>') +
+      '<span>Fejlesztés támogatása</span><span class="makeup-support-arrow" aria-hidden="true">↗</span>';
+    const supportSection = document.createElement('div');
+    supportSection.className = 'makeup-support-section';
+    supportSection.append(support);
+    controls.append(supportSection);
     panel.append(controls, preview);
     options.append(trigger, panel);
     headerControl = options;
