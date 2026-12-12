@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.14
+// @version      0.7.15
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -484,6 +484,10 @@
     .makeup-preview-table .makeup-preview-cell {
       white-space: nowrap;
     }
+    .makeup-preview-table[data-view="list"] .makeup-preview-cell:not(.makeup-preview-value) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
     .makeup-preview-table .makeup-preview-column {
       background: color-mix(in srgb, var(--makeup-options-accent, #9abb74) 17%, transparent);
       font-weight: 600;
@@ -590,8 +594,8 @@
     ];
     const sampleRows = [
       ['Film.2160p.REMUX.TrueHD.Atmos.7.1', '12. 12.', '62 GiB'],
-      ['Film.Cime.2026.1080p.BluRay', '12. 11.', '8 GiB'],
-      ['Sorozat.Cime.S01E03.1080p', '12. 10.', '3 GiB'],
+      ['Film.Cime.2026.1080p.BluRay.DTS.x264', '12. 11.', '8 GiB'],
+      ['Sorozat.Cime.S01E03.1080p.WEB-DL.DDP5.1.H.264.HuN', '12. 10.', '3 GiB'],
     ];
     const poster = '<svg class="makeup-preview-poster" viewBox="0 0 58 86" aria-hidden="true"><rect width="58" height="86" fill="currentColor" opacity=".34"/><circle cx="29" cy="27" r="13" fill="currentColor" opacity=".83"/><path d="M0 70l24-33 34 39v10H0z" fill="#171c1e" opacity=".85"/></svg>';
     const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' + path + '</svg>';
