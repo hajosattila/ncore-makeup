@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.158
+// @version      0.6.159
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -37,10 +37,9 @@
 
   if (!document.getElementById('main_all')) return;
 
-  const stylesheetTheme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
+  const theme = [...document.querySelectorAll('link[rel~="stylesheet"][href]')]
     .map(({ href }) => new URL(href).pathname.match(/^\/styles\/(default|brutecore|ncold|nspring|xmas)\//i)?.[1]?.toLowerCase())
     .find(Boolean);
-  const theme = stylesheetTheme === 'xmas' ? 'default' : stylesheetTheme;
 
   const enabledKey = 'makeupEnabled';
   const hideAdsKey = 'hideAdBanners';
@@ -116,6 +115,13 @@
     }
     [data-makeup-options-theme="nspring"] {
       --makeup-options-accent: #7bac70;
+    }
+    [data-makeup-options-theme="xmas"] {
+      --makeup-options-button: linear-gradient(#3c5639, #233b23);
+      --makeup-options-hover: #425f3c;
+      --makeup-options-panel: #253f26;
+      --makeup-options-accent: #d3b076;
+      --makeup-options-border: #64805e;
     }
     .makeup-toggle {
       box-sizing: border-box;
@@ -301,7 +307,7 @@
 
   if (!enabled) return;
 
-  const isDefaultTheme = theme === 'default' || theme === 'ncold' || theme === 'nspring';
+  const isDefaultTheme = theme === 'default' || theme === 'ncold' || theme === 'nspring' || theme === 'xmas';
 
   const params = new URLSearchParams(location.search);
   const isTorrents = location.pathname === '/torrents.php';
@@ -315,6 +321,7 @@
   const detailLink = 'a[href*="torrents.php?action=details"][title]';
 
   document.body.classList.add('makeup-wide');
+  if (theme === 'xmas') document.body.classList.add('makeup-xmas');
   if (location.pathname === '/helpdesk.php') document.body.classList.add('makeup-helpdesk');
   if (location.pathname === '/profile.php') document.body.classList.add('makeup-profile');
   if (isDetails) document.body.classList.add('makeup-details');
@@ -379,6 +386,9 @@
     .makeup-default #container {
       max-width: calc(var(--makeup-site-width) + 2 * var(--makeup-site-gutter));
       background-size: 100% auto;
+    }
+    .makeup-xmas #container {
+      background: linear-gradient(90deg, #324e31, #1d3d1c 32px, #1d3d1c calc(100% - 32px), #324e31);
     }
     .makeup-default #main {
       background-size: 100% auto;
