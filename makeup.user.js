@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Spookye teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.7.5
+// @version      0.7.6
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -376,16 +376,13 @@
       rotate: 180deg;
     }
     .makeup-support-link {
-      color: inherit;
+      gap: 4px;
+      color: color-mix(in srgb, currentColor 75%, transparent);
+      font: inherit;
       text-decoration: none;
     }
-    .makeup-view-controls .makeup-support-link {
-      gap: 4px;
-    }
-    .makeup-support-link > span {
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: color-mix(in srgb, currentColor 12%, transparent);
+    .makeup-support-link .makeup-support-cup {
+      filter: grayscale(1);
     }
     .makeup-support-link .makeup-support-arrow {
       flex: none;
@@ -616,7 +613,7 @@
     support.target = '_blank';
     support.rel = 'noopener noreferrer';
     support.setAttribute('aria-label', 'Fejlesztés támogatása – Ko-fi, új lapon');
-    support.innerHTML = '<span>☕ Fejlesztés támogatása</span><span class="makeup-support-arrow" aria-hidden="true">↗</span>';
+    support.innerHTML = '<span><span class="makeup-support-cup" aria-hidden="true">☕</span> Fejlesztés támogatása</span><span class="makeup-support-arrow" aria-hidden="true">↗</span>';
     controls.append(support);
     panel.append(controls, preview);
     options.append(trigger, panel);
