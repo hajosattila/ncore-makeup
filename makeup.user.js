@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore Makeup Extra (Default teszt)
 // @namespace    https://github.com/hajosattila/ncore-makeup-extra
-// @version      0.6.175
+// @version      0.6.176
 // @description  Userscript az nCore-hoz szélesebb felülettel, IMDb-alapú torrentcsoportosítással és kiadásszűrőkkel.
 // @author       Archttila
 // @license      MIT
@@ -408,13 +408,16 @@
       font-size: 15px;
     }
     .makeup-support-dialog a {
+      display: block;
+      margin-top: 8px;
       color: inherit;
+      font-size: 11px;
       text-decoration: underline;
     }
     .makeup-support-dialog iframe {
       display: block;
       width: 100%;
-      height: min(585px, calc(100dvh - 125px));
+      height: min(640px, calc(100dvh - 120px));
       margin-top: 8px;
       border: 0;
       border-radius: 4px;
@@ -655,7 +658,20 @@
       frame.title = 'Ko-fi támogatási űrlap';
       frame.referrerPolicy = 'no-referrer';
       frame.src = support.href + '/?hidefeed=true&widget=true&embed=true';
-      dialog.append(directLink, frame);
+      dialog.append(frame, directLink);
+      let pointerStartedOnBackdrop = false;
+      const isBackdrop = event => {
+        if (event.target !== dialog) return false;
+        const bounds = dialog.getBoundingClientRect();
+        return event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom;
+      };
+      dialog.addEventListener('pointerdown', event => {
+        pointerStartedOnBackdrop = isBackdrop(event);
+      });
+      dialog.addEventListener('click', event => {
+        if (pointerStartedOnBackdrop && isBackdrop(event)) dialog.close();
+      });
       dialog.addEventListener('close', () => {
         dialog.remove();
         trigger.focus();
